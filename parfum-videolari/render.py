@@ -43,7 +43,7 @@ CAPTION_MARGIN_R = SAFE_RIGHT_PX + 40
 CAPTION_MARGIN_L = 60
 CAPTION_MARGIN_V_FROM_BOTTOM = int(HEIGHT * SAFE_BOTTOM_FRAC) + 40
 
-CHUNK_SIZE = 3
+CHUNK_SIZE = 1
 
 
 def run(cmd, **kw):
@@ -422,7 +422,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Caption,{FONT_NAME},66,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,4,0,5,{CAPTION_MARGIN_L},{CAPTION_MARGIN_R},0,1
+Style: Caption,{FONT_NAME},92,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,5,0,5,{CAPTION_MARGIN_L},{CAPTION_MARGIN_R},0,1
 Style: OnScreen,{FONT_NAME},56,&H00FFFFFF,&H000000FF,&H80000000,&H00000000,1,0,0,0,100,100,0,0,3,20,0,8,60,60,{on_screen_marginv},1
 Style: Hook,{FONT_NAME},78,&H0033C8FF,&H000000FF,&H00101018,&H00000000,1,0,0,0,100,100,0,0,1,6,2,5,60,{CAPTION_MARGIN_R},0,1
 Style: PriceTag,{FONT_NAME},44,&H00102030,&H000000FF,&H1400D4FF,&H00000000,1,0,0,0,100,100,0,0,3,18,0,7,40,40,140,1
@@ -446,42 +446,39 @@ YELLOW = "&H00D4FF&"
 WHITE = "&H00FFFFFF&"
 
 
+STOPWORDS_TR = {
+    "ve", "ama", "de", "da", "ki", "bu", "şu", "o", "bir", "ne", "mi", "mı",
+    "mu", "mü", "ile", "için", "gibi", "çok", "az", "en", "daha", "var",
+    "yok", "sen", "ben", "biz", "siz", "the", "a", "so",
+}
+
+
 def build_caption_events(timings, hook_end: float = 0.0):
-    """hook_end > 0 ise: büyük kanca yazısı ekranda olduğu sürece (0..hook_end)
+    """Referans videolardaki gibi tek tek kelime, patlayarak (pop) beliren
+    altyazı: her kelime ayrı ayrı ve büyük gösterilir, vurgulu (uzun/anahtar)
+    kelimeler sarı, kısa bağlaç/stopword'ler beyaz çıkar.
+    hook_end > 0 ise: büyük kanca yazısı ekranda olduğu sürece (0..hook_end)
     aynı bölgeye denk gelen kelime kelime altyazı bindirilmez (çakışmayı önler)."""
     events = []
     for st in timings:
         words = st.words
         if not words:
             continue
-        chunks = []
-        i = 0
-        while i < len(words):
-            remaining = len(words) - i
-            size = CHUNK_SIZE
-            if remaining == CHUNK_SIZE + 1:
-                size = CHUNK_SIZE + 1  # tek kelimelik bir grup kalmasın
-            chunks.append(words[i:i + size])
-            i += size
-        for chunk in chunks:
-            texts = [escape_ass(w[2]) for w in chunk]
-            for idx, (rel_start, rel_end, _word) in enumerate(chunk):
-                start = st.start + rel_start
-                end = st.start + rel_end
-                if start < hook_end:
-                    continue  # kanca yazısıyla çakışmasın
-                if end <= start:
-                    end = start + 0.05
-                parts = []
-                for k, t in enumerate(texts):
-                    if k == idx:
-                        parts.append(f"{{\\c{YELLOW}}}{t}{{\\c{WHITE}}}")
-                    else:
-                        parts.append(t)
-                line_text = " ".join(parts)
-                events.append(
-                    f"Dialogue: 0,{fmt_ass_time(start)},{fmt_ass_time(end)},Caption,,0,0,0,,{line_text}"
-                )
+        for rel_start, rel_end, word in words:
+            start = st.start + rel_start
+            end = st.start + rel_end
+            if start < hook_end:
+                continue  # kanca yazısıyla çakışmasın
+            if end <= start:
+                end = start + 0.05
+            clean = word.strip(".,!?;:…").lower()
+            color = WHITE if (clean in STOPWORDS_TR or len(clean) <= 2) else YELLOW
+            text = escape_ass(word)
+            pop = r"{\fscx78\fscy78\t(0,90,\fscx102\fscy102)\t(90,150,\fscx100\fscy100)}"
+            line_text = f"{pop}{{\\c{color}}}{text}"
+            events.append(
+                f"Dialogue: 0,{fmt_ass_time(start)},{fmt_ass_time(end)},Caption,,0,0,0,,{line_text}"
+            )
     return events
 
 
