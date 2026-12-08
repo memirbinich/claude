@@ -1,0 +1,100 @@
+{
+  "id": "solomon_paradoksu",
+  "title": "Solomon Paradoksu — Başkasının Hayalini Yaşamak",
+  "research_note": "Solomon Paradoksu gercek bir psikoloji bulgusu: Igor Grossmann ve Ethan Kross'un 2014'te 'Psychological Science' dergisinde yayinladigi arastirma (N=693, uc deney), insanlarin baskalarinin kisisel sorunlari (orn. bir arkadasin iliskisindeki aldatma senaryosu) hakkinda, kendi benzer sorunlarina kiyasla daha 'bilge' (bilginin sinirlarini kabul etme, farkli bakis acilarini dusunme gibi olcumlerle) akil yurüttugunu gosteriyor. Kavrama bu ismi Grossmann veriyor, Kral Suleyman'in baskalarina bilgece hukmetmesine ama kendi kisisel hayatinda sorunlu kararlar vermesine atfen (bu cerceveleme arastirmacinin kendi makale/basin aciklamasindan, tarihsel/dini bir iddia olarak degil psikolojideki yerlesik isimlendirme olarak kullanildi). 'Self-distancing' (kendi sorununu ucuncu sahis dilinde dusunme) bu asimetriyi ortadan kaldiriyor — bu da arastirmanin kendi bulgusu (Studies 2-3). VIDEO ICERIGI: orijinal konu (bir referans TikTok videosundan ilham alinan 'baskasinin hayalini yasama/erteleme' temasi) bagimsiz, orijinal Turkce metinle yeniden yazildi, dogrudan ceviri degil — sadece genel tema/duygu korundu, cumleler ve ornekler yeniden kuruldu.",
+  "scenes": [
+    {
+      "id": "hook_1",
+      "vo": "Saat sabahın dördünde kalkıp sevdiğin sanatçıyı görmek için saatlerce kuyrukta bekleyebiliyorsun.",
+      "on_screen": "SABAHIN 4'ÜNDE KUYRUKTA\nBEKLEYEBİLİYORSUN",
+      "bg": "scene_crowd"
+    },
+    {
+      "id": "hook_2",
+      "vo": "Ama bir arkadaşın senden yardım istediğinde, aynı enerjiyi bulamıyor, iptal tuşuna basıyorsun.",
+      "on_screen": "AMA YARDIM İSTENİNCE\n\"İPTAL\"",
+      "bg": "scene_cancel"
+    },
+    {
+      "id": "hook_3",
+      "vo": "Telefonunu açıp başkasının hayatını izlemek için saatlerini harcıyorsun, ama kendi hayaline beş dakika ayırmak sana ağır geliyor.",
+      "on_screen": "BAŞKASININ HAYATINI İZLEMEK İÇİN\nSAATLER HARCIYORSUN",
+      "bg": "scene_scrolling"
+    },
+    {
+      "id": "hook_4",
+      "vo": "Çünkü günlerinin çoğunu, kendi hayalin için değil, bir başkasının hayali için çalışarak geçiriyorsun.",
+      "on_screen": "KENDİ HAYALİN İÇİN DEĞİL\nBAŞKASININKİ İÇİN ÇALIŞIYORSUN",
+      "bg": "scene_cubicle"
+    },
+    {
+      "id": "reveal_1",
+      "vo": "Bunun bilimsel bir adı var: Solomon Paradoksu.",
+      "on_screen": "SOLOMON PARADOKSU",
+      "bg": "scene_concept"
+    },
+    {
+      "id": "reveal_2",
+      "vo": "Psikolog Igor Grossmann ve Ethan Kross'un 2014'te yayınladığı bir araştırmaya göre, insanlar başkalarının sorunları hakkında kendi sorunlarından çok daha akıllıca düşünüyor.",
+      "on_screen": "BAŞKASININ SORUNUNDA\nDAHA AKILLISIN",
+      "bg": "scene_concept"
+    },
+    {
+      "id": "reveal_3",
+      "vo": "Adını, bilgeliğiyle tanınan ama kendi hayatında hatalı kararlar veren Kral Süleyman'dan alıyor.",
+      "on_screen": "KRAL SÜLEYMAN'DAN GELİYOR",
+      "bg": "scene_solomon"
+    },
+    {
+      "id": "apply_1",
+      "vo": "Sen de arkadaşına harika tavsiyeler veriyorsun, ama aynı tavsiyeyi kendine uygulayamıyorsun.",
+      "on_screen": "TAVSİYEYİ VERİYORSUN\nAMA KENDİNE UYGULAYAMIYORSUN",
+      "bg": "scene_cancel"
+    },
+    {
+      "id": "apply_2",
+      "vo": "Kendine hazır olunca başlarım diyorsun, ama o hazır an hiç gelmiyor.",
+      "on_screen": "\"HAZIR OLUNCA BAŞLARIM\"\nO AN HİÇ GELMİYOR",
+      "bg": "scene_clock"
+    },
+    {
+      "id": "apply_3",
+      "vo": "Ve bir gün dönüp baktığında, bir ömrü başkasının hayalini inşa ederek geçirdiğini fark ediyorsun.",
+      "on_screen": "BİR ÖMRÜ BAŞKASININ HAYALİNE\nVERDİĞİNİ FARK EDİYORSUN",
+      "bg": "scene_cubicle"
+    },
+    {
+      "id": "tip_1",
+      "vo": "Araştırmaya göre bunun basit bir çözümü var: kendi sorununu, bir arkadaşınınmış gibi üçüncü şahıs diliyle düşün.",
+      "on_screen": "ÇÖZÜM: ÜÇÜNCÜ ŞAHIS DİLİ",
+      "bg": "scene_concept"
+    },
+    {
+      "id": "tip_2",
+      "vo": "Ben ne yapmalıyım yerine, kendi adını kullanarak o ne yapmalı diye sor kendine, çünkü mesafe koyduğun an aynı akıl sana da çalışıyor.",
+      "on_screen": "\"BEN\" DEĞİL, KENDİ ADINLA SOR",
+      "bg": "scene_concept"
+    },
+    {
+      "id": "lesson_1",
+      "vo": "Kendi hayatına, bir arkadaşınınkine verdiğin kadar akılla bak.",
+      "on_screen": "KENDİNE, ARKADAŞINA BAKTIĞIN\nKADAR AKILLA BAK",
+      "bg": "scene_lesson"
+    },
+    {
+      "id": "cta_1",
+      "vo": "Hayallerini bir öncelik haline getir, başkasının hayalini inşa etmeyi bırak.",
+      "on_screen": "HAYALLERİNİ ÖNCELİK YAP",
+      "bg": "scene_cta"
+    },
+    {
+      "id": "cta_2",
+      "vo": "Sıradaki video için takip et.",
+      "on_screen": "SIRADAKİ VİDEO İÇİN TAKİP ET →",
+      "bg": "scene_cta"
+    }
+  ],
+  "music": "audio/music/tense_01.mp3",
+  "caption": "Solomon Paradoksu: Neden arkadaşına harika tavsiye veriyorsun ama kendine uygulayamıyorsun? #solomonparadoksu #psikoloji #kişiselgelişim",
+  "hashtags": ["#solomonparadoksu", "#psikoloji", "#kişiselgelişim", "#bilim", "#motivasyon"]
+}
