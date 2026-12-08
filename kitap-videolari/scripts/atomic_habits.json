@@ -1,0 +1,97 @@
+{
+  "id": "atomic_habits",
+  "title": "Atomik Alışkanlıklar — İngiliz Bisiklet Takımının Dönüşümü",
+  "book_title_en": "Atomic Habits",
+  "book_title_tr": "Atomik Alışkanlıklar",
+  "author": "James Clear",
+  "research_note": "Facts web-arastirmasiyla coklu kaynaktan teyit edildi (Cycling Weekly, Wikipedia, Britannica, SBS, Sky Sports). SAGLAM: (1) Tour de France ilk kez 1903'te kosuldu, Bradley Wiggins 2012'de kazanarak tarihte Tour de France'i kazanan ilk Ingiliz bisikletci oldu (yaklasik 109 yil, 2012 itibariyle 99. edisyon) — cok kaynakli, tartismasiz. (2) Dave Brailsford 2003'te British Cycling performans direktoru oldu ve 'aggregation of marginal gains' (kucuk kazanimlarin toplami) yaklasimini benimsedi — yaygin, tartismasiz. (3) 2008 Pekin Olimpiyati'nda Team GB velodromdaki 10 altindan 7'sini kazandi (%70) — Cycling Weekly/Wikipedia ile dogrulandi. (4) Chris Froome 2013, 2015, 2016, 2017'de Tour de France'i kazandi (Wiggins'in 2012 zaferiyle birlikte 2012-2017 arasi 6 yilin 5'inde Ingiliz sampiyon, ama ART ARDA DEGIL — 2014'te Nibali kazandi) — Britannica/Wikipedia ile dogrulandi, script'te 'art arda' denmedi. (5) British Cycling'in kendi aciklamasina gore 2003 oncesi ~76 yilda sadece 1 Olimpiyat altini vardi — Cycling Weekly'nin aktardigi British Cycling'in kendi ifadesi, Clear'in kitabindan BAGIMSIZ bir kaynakla da teyit edildi. BILEREK CIKARILAN: Clear'in kitabindaki 'bir bisiklet ureticisi onlara bisiklet satmayi reddetti' iddiasi KULLANILMADI — arastirmaya gore bu iddia sadece Clear'in kendi anlatimina dayaniyor ve Clear 2018'de bu hikayenin 'ilk yazdigindan daha karmasik oldugunu' kendisi belirtmis, bagimsiz dogrulama bulunamadi. 1.01^365 ≈ 37.78 matematiksel hesap, kitabin kendi 'yuzde bir' argumaninin dogrudan sonucu, bagimsiz dogrulamaya ihtiyac yok.",
+  "scenes": [
+    {
+      "id": "hook_bad",
+      "vo": "İngiliz bisiklet milli takımı, 1903'ten 2003'e kadar yüz yılı aşkın süre boyunca Tour de France'ı bir kez bile kazanamadı.",
+      "on_screen": "İNGİLİZ MİLLİ TAKIMI\n100+ YIL TOUR DE FRANCE KAZANAMADI",
+      "bg": "scene_cycling_bad"
+    },
+    {
+      "id": "hook_good",
+      "vo": "Aynı takımdan bisikletçiler, birkaç yıl sonra altı yılın beşinde Tour de France şampiyonu oldu.",
+      "on_screen": "AYNI TAKIM\n6 YILIN 5'İNDE ŞAMPİYON OLDU",
+      "bg": "scene_cycling_good"
+    },
+    {
+      "id": "law_reveal_1",
+      "vo": "Bu bir tesadüf değil.",
+      "on_screen": "BU BİR TESADÜF DEĞİL",
+      "bg": "scene_book_atomic_habits"
+    },
+    {
+      "id": "law_reveal_2",
+      "vo": "James Clear'ın Atomik Alışkanlıklar kitabı, büyük başarının küçük, yüzde birlik gelişmelerden geldiğini anlatıyor.",
+      "on_screen": "JAMES CLEAR — ATOMİK ALIŞKANLIKLAR",
+      "bg": "scene_book_atomic_habits"
+    },
+    {
+      "id": "story_setup_1",
+      "vo": "2003'e kadar İngiliz Bisiklet Federasyonu'nun yetmiş altı yılda kazandığı tek bir Olimpiyat altını vardı.",
+      "on_screen": "76 YILDA TEK BİR\nOLİMPİYAT ALTINI",
+      "bg": "scene_cycling_bad"
+    },
+    {
+      "id": "story_setup_2",
+      "vo": "O yıl performans direktörü olan Dave Brailsford, küçük kazanımların toplamı adını verdiği bir yaklaşım benimsedi.",
+      "on_screen": "DAVE BRAILSFORD\n\"KÜÇÜK KAZANIMLARIN TOPLAMI\"",
+      "bg": "scene_brailsford"
+    },
+    {
+      "id": "story_turn_1",
+      "vo": "Bisiklet koltuklarından sporcuların el yıkama alışkanlığına kadar yüzlerce küçük detayı tek tek iyileştirdiler.",
+      "on_screen": "YÜZLERCE KÜÇÜK DETAYI\nTEK TEK İYİLEŞTİRDİLER",
+      "bg": "scene_marginal_gains"
+    },
+    {
+      "id": "story_turn_2",
+      "vo": "Her değişiklik tek başına önemsiz görünüyordu, ama hepsi birikince fark yarattı.",
+      "on_screen": "HER BİRİ ÖNEMSİZDİ\nAMA BİRİKİNCE FARK YARATTI",
+      "bg": "scene_marginal_gains"
+    },
+    {
+      "id": "result_1",
+      "vo": "Beş yıl sonra, 2008 Pekin Olimpiyatları'nda İngiltere velodromdaki altın madalyaların yüzde yetmişini kazandı.",
+      "on_screen": "2008 PEKİN'DE\nALTINLARIN %70'İ İNGİLTERE'NİN",
+      "bg": "scene_velodrome"
+    },
+    {
+      "id": "result_2",
+      "vo": "2012'de Bradley Wiggins, Tour de France'ı kazanan tarihteki ilk İngiliz bisikletçi oldu.",
+      "on_screen": "2012: BRADLEY WIGGINS\nTARİHTEKİ İLK İNGİLİZ ŞAMPİYON",
+      "bg": "scene_tour_win"
+    },
+    {
+      "id": "lesson_1",
+      "vo": "Clear'a göre başarı, büyük bir sıçramadan değil, her gün yüzde birlik iyileşmelerin birikmesinden gelir.",
+      "on_screen": "BÜYÜK SIÇRAMA DEĞİL\nHER GÜN %1 İYİLEŞME",
+      "bg": "scene_lesson"
+    },
+    {
+      "id": "lesson_2",
+      "vo": "Her gün yüzde bir daha iyi olmak önemsiz görünür, ama bir yıl sonunda seni neredeyse otuz yedi kat daha iyi yapar.",
+      "on_screen": "1 YILDA %1 İYİLEŞME =\n~37 KAT DAHA İYİ",
+      "bg": "scene_lesson"
+    },
+    {
+      "id": "cta_1",
+      "vo": "Bu ders hâlâ geçerli: büyük hedefler değil, küçük alışkanlıklar kazandırır.",
+      "on_screen": "BÜYÜK HEDEFLER DEĞİL\nKÜÇÜK ALIŞKANLIKLAR KAZANDIRIR",
+      "bg": "scene_lawcard"
+    },
+    {
+      "id": "cta_2",
+      "vo": "Sıradaki kitap için takip et.",
+      "on_screen": "SIRADAKİ KİTAP İÇİN TAKİP ET →",
+      "bg": "scene_cta"
+    }
+  ],
+  "music": "audio/music/tense_01.mp3",
+  "caption": "Atomik Alışkanlıklar: Bir takım nasıl 100 yıllık başarısızlığı yüzde 1'lik değişikliklerle tarihe çevirdi? #atomikaliskanliklar #jamesclear #kişiselgelişim #kitap",
+  "hashtags": ["#atomikaliskanliklar", "#jamesclear", "#kişiselgelişim", "#kitap", "#aliskanlik"]
+}

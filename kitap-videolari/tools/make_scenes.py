@@ -239,16 +239,20 @@ def draw_dollar_emblem(draw, cx, cy, scale=1.0, color=GOLD):
     draw.text((cx - tw / 2 - bbox[0], cy - th / 2 - bbox[1]), "$", font=font, fill=color)
 
 
-def scene_book():
-    """'Kitap' sahnesi: gercek kapak varsa (assets/source/<id>_cover.png ya da
-    book_cover.png) onu kullanir, yoksa jenerik altin kitap cizer."""
+def scene_book(cover_candidates=None, out_name="scene_book.png"):
+    """'Kitap' sahnesi: gercek kapak varsa (assets/source/ icindeki aday
+    dosyalardan ilk bulunani) onu kullanir, yoksa jenerik altin kitap cizer.
+    Her kitap kendi gercek kapagini kullanmali (genel kural)."""
+    if cover_candidates is None:
+        cover_candidates = ["psychology_of_money_cover.png", "book_cover.png"]
     img = vgrad((10, 14, 12), (7, 10, 9), (3, 4, 4), mid_t=0.45)
     img = add_glow(img, W * 0.5, H * 0.46, (120, 170, 110), radius=340, alpha=110, blur=150)
     d = ImageDraw.Draw(img, "RGBA")
     cover_path = None
-    for cand in [SOURCE_DIR / "psychology_of_money_cover.png", SOURCE_DIR / "book_cover.png"]:
-        if cand.exists():
-            cover_path = cand
+    for cand in cover_candidates:
+        p = SOURCE_DIR / cand
+        if p.exists():
+            cover_path = p
             break
     if cover_path:
         cover = Image.open(cover_path).convert("RGB")
@@ -276,7 +280,88 @@ def scene_book():
     draw_ornate_frame(d)
     img = add_vignette(img, 0.45)
     img = add_grain(img)
-    save(img, BG_DIR / "scene_book.png")
+    save(img, BG_DIR / out_name)
+
+
+def scene_cycling_bad():
+    photo = SOURCE_DIR / "wiggins_track.jpg"
+    if photo.exists():
+        img = photo_bg(photo, darken=0.45, tint=(40, 50, 70), tint_amt=0.35)
+        img = Image.blend(img, img.convert("L").convert("RGB"), 0.6)
+        img = photo_bg_finish(img, darken=0.08, grad_from=0.46)
+        save(img, BG_DIR / "scene_cycling_bad.png")
+        return
+    img = vgrad((14, 14, 18), (9, 9, 12), (3, 3, 5), mid_t=0.45)
+    img = add_vignette(img, 0.5)
+    img = add_grain(img)
+    save(img, BG_DIR / "scene_cycling_bad.png")
+
+
+def scene_cycling_good():
+    photo = SOURCE_DIR / "laoshan_velodrome.jpg"
+    if photo.exists():
+        img = photo_bg(photo, darken=0.26, tint=(190, 160, 60), tint_amt=0.14)
+        d = ImageDraw.Draw(img, "RGBA")
+        star_cx, star_cy, r1, r2 = W * 0.82, H * 0.24, 36, 16
+        pts = []
+        for i in range(10):
+            ang = -math.pi / 2 + i * math.pi / 5
+            r = r1 if i % 2 == 0 else r2
+            pts.append((star_cx + r * math.cos(ang), star_cy + r * math.sin(ang)))
+        d.polygon(pts, fill=GOLD_LIGHT)
+        img = add_grain(img, 0.015)
+        save(img, BG_DIR / "scene_cycling_good.png")
+        return
+    img = vgrad((10, 14, 12), (7, 11, 10), (3, 5, 4), mid_t=0.45)
+    img = add_vignette(img, 0.5)
+    img = add_grain(img)
+    save(img, BG_DIR / "scene_cycling_good.png")
+
+
+def scene_brailsford():
+    photo = SOURCE_DIR / "dave_brailsford.jpg"
+    if photo.exists():
+        img = photo_bg(photo, darken=0.30, grad_from=0.42, tint=(60, 50, 15), tint_amt=0.10)
+        save(img, BG_DIR / "scene_brailsford.png")
+        return
+    scene_book(out_name="scene_brailsford.png")
+
+
+def scene_marginal_gains():
+    photo = SOURCE_DIR / "wiggins_track.jpg"
+    if photo.exists():
+        src = Image.open(photo).convert("RGB")
+        sw, sh = src.size
+        src = src.crop((0, 0, sw, int(sh * 0.7)))
+        img = cover_fit(src, W, H)
+        img = Image.blend(img, Image.new("RGB", (W, H), (210, 170, 60)), 0.12)
+        img = photo_bg_finish(img, darken=0.26, grad_from=0.44)
+        d = ImageDraw.Draw(img, "RGBA")
+        draw_dollar_emblem(d, W * 0.84, H * 0.22, scale=0.55)
+        save(img, BG_DIR / "scene_marginal_gains.png")
+        return
+    img = vgrad((12, 15, 14), (8, 11, 10), (3, 4, 4), mid_t=0.45)
+    img = add_vignette(img, 0.5)
+    img = add_grain(img)
+    save(img, BG_DIR / "scene_marginal_gains.png")
+
+
+def scene_velodrome():
+    photo = SOURCE_DIR / "laoshan_velodrome.jpg"
+    if photo.exists():
+        img = photo_bg(photo, darken=0.24, grad_from=0.44, tint=(200, 170, 60), tint_amt=0.10)
+        save(img, BG_DIR / "scene_velodrome.png")
+        return
+    scene_cycling_good()
+
+
+def scene_tour_win():
+    photo = SOURCE_DIR / "wiggins_tour2012.jpg"
+    if photo.exists():
+        img = photo_bg(photo, darken=0.24, grad_from=0.44, tint=(220, 190, 50), tint_amt=0.14)
+        save(img, BG_DIR / "scene_tour_win.png")
+        return
+    scene_cycling_good()
 
 
 def draw_house_row(draw, base_y, color, seed=1):
@@ -436,10 +521,17 @@ def save(img, path):
 def main():
     scene_modern_bad()
     scene_modern_good()
-    scene_book()
+    scene_book(["psychology_of_money_cover.png", "book_cover.png"], "scene_book.png")
+    scene_book(["atomic_habits_cover.png", "book_cover.png"], "scene_book_atomic_habits.png")
     scene_smalltown()
     scene_investing()
     scene_donation()
+    scene_cycling_bad()
+    scene_cycling_good()
+    scene_brailsford()
+    scene_marginal_gains()
+    scene_velodrome()
+    scene_tour_win()
     scene_lesson()
     scene_lawcard()
     scene_cta()

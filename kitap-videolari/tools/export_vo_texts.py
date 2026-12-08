@@ -27,6 +27,14 @@ TTS_PRONUNCIATION_FIXES = [
     (re.compile(r"\bHousel\b"), "Hauzıl"),
     (re.compile(r"\bRead'di\b"), "Rid'di"),
     (re.compile(r"\bRead'in\b"), "Rid'in"),
+    (re.compile(r"\bJames Clear\b"), "Ceyms Klir"),
+    (re.compile(r"\bClear'a\b"), "Klir'a"),
+    (re.compile(r"\bClear'ın\b"), "Klir'ın"),
+    (re.compile(r"\bDave Brailsford\b"), "Deyv Breylsford"),
+    (re.compile(r"\bBrailsford\b"), "Breylsford"),
+    (re.compile(r"\bBradley Wiggins\b"), "Bredli Vigins"),
+    (re.compile(r"\bWiggins\b"), "Vigins"),
+    (re.compile(r"\bTour de France\b"), "Tur dö Frans"),
 ]
 
 
