@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Genç Osman türküsü animasyon videosunu derler.
 
-4 dörtlük, gerçek sözler (kullanıcıdan alındı), 4 el-çizimi sahne (bkz.
-make_scenes.py), gerçek türkü kaydı. Zamanlama, şarkının vokal-bant RMS
-zarfından çıkarılan tahmini satır/dörtlük sınırlarına dayanıyor — KESİN
-DEĞİL, kullanıcının kulaktan onayı/düzeltmesi bekleniyor (ilk taslak).
+4 dörtlük, gerçek sözler (kullanıcıdan alındı), 4 el-çizimi sahne + hareketli
+asker animasyonu (yürüyüş/kılıç sallama döngüleri, bkz. make_scenes.py),
+gerçek türkü kaydı. Zamanlama, kullanıcının belirttiği gerçek söz başlangıcı
+(23.0s) ve şarkının vokal-bant RMS zarfından çıkarılan dörtlük sınırlarına
+dayanıyor — hâlâ TAHMİNİ, kulaktan onay/düzeltme bekleniyor.
 
 Kullanım: python3 tools/render.py
 Çıktı: output/genc_osman.mp4
@@ -14,6 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BG_DIR = ROOT / "assets" / "bg"
+CHAR_DIR = ROOT / "assets" / "char"
 OUT_DIR = ROOT / "output"
 TMP_DIR = ROOT / ".tmp"
 AUDIO = ROOT / "genc_osman.mp3"
@@ -22,12 +24,17 @@ W, H, FPS = 1080, 1920, 30
 FONT = "Inter ExtraBold"
 OUTRO_EXTRA = 6.0  # sarki bittikten sonra tarihsel bilgi karti icin ek sure
 
-# Tahmini dortluk/satir sinirlari (vokal-bant RMS zarfi uzerinden, +-1-2s
-# hata payi olabilir; kullanicinin kulaktan dogrulamasi/ duzeltmesi gerekiyor).
+# Sozlerin gercek baslangici kullanicidan: 23.0s (mp3'te ilk mısra orada
+# basliyor). Dortluk sinirlari, bu çapaya göre vokal-bant RMS zarfindaki
+# (vocal_rms_db.npy) yerel minimumlardan yeniden cikarildi — yine de +-1-2s
+# hata payi olabilir, kulaktan dogrulama/ düzeltme bekleniyor.
 VERSES = [
     {
         "bg": "scene1.png",
-        "bounds": (1.3, 11.8, 28.0),
+        "bounds": (23.0, 34.0, 56.0),
+        "anim": {"dir": "walk", "fps": 8, "height": 620,
+                  "x": "80+(main_w-overlay_w-160)*(t/{dur:.3f})",
+                  "y": "main_h-overlay_h-140"},
         "lines": [
             "Genç Osman dediğin bir küçük uşak",
             "Beline bağlamış ibrişim kuşak",
@@ -37,7 +44,10 @@ VERSES = [
     },
     {
         "bg": "scene2.png",
-        "bounds": (28.0, 50.0, 74.0),
+        "bounds": (56.0, 78.0, 99.0),
+        "anim": {"dir": "walk_far", "fps": 6, "height": 300,
+                  "x": "(main_w-overlay_w)/2-60+40*sin(2*PI*t/6)",
+                  "y": "main_h*0.56-overlay_h/2"},
         "lines": [
             "Bağdadın içine girilmez yastan",
             "Her ana doğurmaz böyle bir aslan",
@@ -47,7 +57,10 @@ VERSES = [
     },
     {
         "bg": "scene3.png",
-        "bounds": (74.0, 96.0, 118.0),
+        "bounds": (99.0, 123.0, 144.0),
+        "anim": {"dir": "fight", "fps": 10, "height": 760,
+                  "x": "(main_w-overlay_w)/2",
+                  "y": "main_h-overlay_h-120"},
         "lines": [
             "Bağdadın kapısın Genç Osman açtı",
             "Düşmanın cümlesi önünden kaçtı",
@@ -57,7 +70,11 @@ VERSES = [
     },
     {
         "bg": "scene4.png",
-        "bounds": (118.0, 140.0, None),  # None -> sarkinin gercek bitisiyle degistirilecek
+        "bounds": (144.0, 161.0, None),  # None -> sarkinin gercek bitisiyle degistirilecek
+        "anim": {"dir": "stagger", "fps": 5, "height": 620,
+                  "x": "(main_w-overlay_w)/2-30*(t/{dur:.3f})",
+                  "y": "main_h-overlay_h-160",
+                  "fade_out": 8.0},
         "lines": [
             "Askerin ucu göründü Van'dan",
             "Kılıcın kabzası görünmez kandan",
@@ -109,8 +126,7 @@ def split_half(lines, start, end):
 
 
 def build_ass(path: Path, song_duration: float):
-    v4_end = song_duration
-    VERSES[3]["bounds"] = (VERSES[3]["bounds"][0], VERSES[3]["bounds"][1], v4_end)
+    VERSES[3]["bounds"] = (VERSES[3]["bounds"][0], VERSES[3]["bounds"][1], song_duration)
 
     header = f"""[Script Info]
 ScriptType: v4.00+
@@ -142,9 +158,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         half1 = split_half(verse["lines"][0:2], start, mid)
         half2 = split_half(verse["lines"][2:4], mid, end)
         for (s, e, text) in half1 + half2:
-            esc = text.replace("'", "\\'")
             lines_out.append(
-                f"Dialogue: 0,{ass_time(s)},{ass_time(e)},Lyric,,0,0,0,,{{\\fad(120,120)}}{esc}\n"
+                f"Dialogue: 0,{ass_time(s)},{ass_time(e)},Lyric,,0,0,0,,{{\\fad(120,120)}}{text}\n"
             )
 
     # kapanis tarihsel bilgi karti (sarki bittikten sonra)
@@ -156,24 +171,56 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     path.write_text("".join(lines_out), encoding="utf-8")
 
 
-def build_background(path: Path, song_duration: float):
-    total = song_duration + OUTRO_EXTRA
+def build_video(path: Path, song_duration: float):
+    """Her dortluk icin: statik arka plan + uzerine binen hareketli asker
+    animasyonu (overlay, x/y zamanla degisebilir) tek bir filter_complex'te
+    birlestirilip, 4 sahne art arda eklenir (concat)."""
     inputs = []
     filters = []
+    n = len(VERSES)
+    input_count = 0
     for i, verse in enumerate(VERSES):
         start, _, end = verse["bounds"]
         end = end if end is not None else song_duration
-        dur = end - start
-        if i == len(VERSES) - 1:
+        eff_start = 0.0 if i == 0 else start  # ilk sahne, girisi (0->start) de kapsasin
+        dur = end - eff_start
+        if i == n - 1:
             dur += OUTRO_EXTRA  # son sahne, tarihsel kart suresince de ekranda kalsin
-        img = BG_DIR / verse["bg"]
-        inputs += ["-loop", "1", "-t", f"{dur:.3f}", "-i", str(img)]
+
+        bg_input_idx = input_count
+        inputs += ["-loop", "1", "-t", f"{dur:.3f}", "-i", str(BG_DIR / verse["bg"])]
+        input_count += 1
+
+        anim = verse["anim"]
+        char_input_idx = input_count
+        inputs += [
+            "-stream_loop", "-1", "-framerate", str(anim["fps"]), "-t", f"{dur:.3f}",
+            "-i", str(CHAR_DIR / anim["dir"] / "frame_%02d.png"),
+        ]
+        input_count += 1
+
+        x_expr = anim["x"].format(dur=dur)
+        y_expr = anim["y"].format(dur=dur) if "{dur" in anim["y"] else anim["y"]
+
+        fade = ""
+        if "fade_out" in anim:
+            fd = anim["fade_out"]
+            fst = max(dur - fd, 0.0)
+            fade = f",fade=t=out:st={fst:.3f}:d={fd:.3f}:alpha=1"
+
         filters.append(
-            f"[{i}:v]scale={W}:{H}:force_original_aspect_ratio=increase,"
-            f"crop={W}:{H},fps={FPS},format=yuv420p[v{i}]"
+            f"[{bg_input_idx}:v]scale={W}:{H}:force_original_aspect_ratio=increase,"
+            f"crop={W}:{H},fps={FPS},format=yuv420p[bg{i}]"
         )
-    concat_inputs = "".join(f"[v{i}]" for i in range(len(VERSES)))
-    filters.append(f"{concat_inputs}concat=n={len(VERSES)}:v=1:a=0[outv]")
+        filters.append(
+            f"[{char_input_idx}:v]scale=-1:{anim['height']},format=rgba{fade}[ch{i}]"
+        )
+        filters.append(
+            f"[bg{i}][ch{i}]overlay=x='{x_expr}':y='{y_expr}'[v{i}]"
+        )
+
+    concat_inputs = "".join(f"[v{i}]" for i in range(n))
+    filters.append(f"{concat_inputs}concat=n={n}:v=1:a=0[outv]")
     filter_complex = ";".join(filters)
 
     cmd = [
@@ -181,7 +228,6 @@ def build_background(path: Path, song_duration: float):
         *inputs,
         "-filter_complex", filter_complex,
         "-map", "[outv]",
-        "-t", f"{total:.3f}",
         str(path),
     ]
     subprocess.run(cmd, check=True)
@@ -215,12 +261,12 @@ def main():
     build_ass(ass_path, song_duration)
     print(f"-> {ass_path}")
 
-    bg_video = TMP_DIR / "bg.mp4"
-    build_background(bg_video, song_duration)
-    print(f"-> {bg_video}")
+    video = TMP_DIR / "bg_char.mp4"
+    build_video(video, song_duration)
+    print(f"-> {video}")
 
     out_path = OUT_DIR / "genc_osman.mp4"
-    mux_final(bg_video, ass_path, song_duration, out_path)
+    mux_final(video, ass_path, song_duration, out_path)
     print(f"-> {out_path}")
 
 

@@ -129,12 +129,17 @@ def mountains(draw, base_y, color, seed, amplitude=140):
     draw.polygon(pts, fill=color)
 
 
-def soldier_silhouette(draw, cx, base_y, scale, color, action="stand"):
-    """Basit, duz bir osmanli asker siluet-figuru (kiyafet detayi degil,
-    aski/tanitim seviyesinde bir forma)."""
+def draw_soldier(draw, cx, base_y, scale=1.0, color=(34, 40, 58), sash_color=(190, 40, 50),
+                  leg_phase=0.0, bob=0.0, sword_angle=8.0):
+    """Parametrik osmanli asker figuru — leg_phase (-1..1) bacaklari karsit
+    yonde acip kapatarak yuruyus efekti verir, bob govdeyi yukari-asagi
+    oynatir, sword_angle kilici omuzdan donduren aci (derece, 0=asagi sarkik).
+    Ayni fonksiyon tek bir kare uretir; farkli parametrelerle ard arda
+    cagirip kare dizisi (yuruyus/kilic sallama dongusu) olusturulur."""
     s = scale
+    by = base_y - bob * s
     head_r = 22 * s
-    head_cy = base_y - 150 * s
+    head_cy = by - 150 * s
     # kavuk/baslik
     draw.ellipse([cx - head_r, head_cy - head_r, cx + head_r, head_cy + head_r], fill=color)
     draw.rectangle([cx - head_r * 1.1, head_cy - head_r * 1.5, cx + head_r * 1.1, head_cy - head_r * 0.6], fill=color)
@@ -150,20 +155,97 @@ def soldier_silhouette(draw, cx, base_y, scale, color, action="stand"):
     ], fill=color)
     # kusak (ibrisim kusak) - vurgu rengi
     sash_y = body_top + body_h * 0.62
-    draw.rectangle([cx - body_w * 0.82, sash_y, cx + body_w * 0.82, sash_y + 14 * s], fill=(190, 40, 50))
-    # bacaklar
-    leg_top = body_top + body_h
+    draw.rectangle([cx - body_w * 0.82, sash_y, cx + body_w * 0.82, sash_y + 14 * s], fill=sash_color)
+
+    # bacaklar: kalca pivotundan donen, birbirine zit yonde sallanan iki bacak
+    hip_y = body_top + body_h
+    leg_len = 90 * s
     leg_w = 22 * s
-    leg_h = 90 * s
-    draw.rectangle([cx - body_w * 0.6, leg_top, cx - body_w * 0.6 + leg_w, leg_top + leg_h], fill=color)
-    draw.rectangle([cx + body_w * 0.6 - leg_w, leg_top, cx + body_w * 0.6, leg_top + leg_h], fill=color)
-    # kilic
-    if action in ("stand", "fight"):
-        sword_x = cx + body_w * 0.95
-        sword_top = body_top - 10 * s
-        sword_bot = body_top + body_h * (1.3 if action == "fight" else 0.9)
-        draw.line([sword_x, sword_top, sword_x + (40 * s if action == "fight" else 0), sword_bot], fill=(222, 222, 230), width=int(7 * s))
-        draw.line([sword_x - 14 * s, sword_top + 6 * s, sword_x + 14 * s, sword_top + 6 * s], fill=(120, 90, 50), width=int(6 * s))
+    max_angle = 26.0
+    for side in (-1, 1):
+        ang = math.radians(leg_phase * max_angle * side)
+        hip_x = cx + side * body_w * 0.32
+        foot_x = hip_x + leg_len * math.sin(ang)
+        foot_y = hip_y + leg_len * math.cos(ang)
+        perp_x = (leg_w / 2) * math.cos(ang)
+        perp_y = -(leg_w / 2) * math.sin(ang)
+        draw.polygon([
+            (hip_x - perp_x, hip_y - perp_y),
+            (hip_x + perp_x, hip_y + perp_y),
+            (foot_x + perp_x * 0.6, foot_y + perp_y * 0.6),
+            (foot_x - perp_x * 0.6, foot_y - perp_y * 0.6),
+        ], fill=color)
+
+    # kilic: omuzdan donen, acisi disaridan kontrol edilen tek kol/silah
+    shoulder = (cx + body_w * 0.55, body_top + 8 * s)
+    rad = math.radians(sword_angle)
+    sword_len = 118 * s
+    tip = (shoulder[0] + sword_len * math.sin(rad), shoulder[1] + sword_len * math.cos(rad))
+    draw.line([shoulder, tip], fill=(222, 222, 230), width=max(1, int(7 * s)))
+    hdx = 14 * s * math.cos(rad)
+    hdy = -14 * s * math.sin(rad)
+    draw.line([(shoulder[0] - hdx, shoulder[1] - hdy), (shoulder[0] + hdx, shoulder[1] + hdy)],
+              fill=(120, 90, 50), width=max(1, int(6 * s)))
+
+
+FRAME_W, FRAME_H = 360, 560
+CHAR_CX, CHAR_BASE_Y = FRAME_W / 2, FRAME_H - 40
+
+
+def _save_frame(canvas, out_dir, idx):
+    out_dir.mkdir(parents=True, exist_ok=True)
+    canvas.save(out_dir / f"frame_{idx:02d}.png")
+
+
+def gen_walk_frames(n=8, scale=1.15, color=(34, 40, 58), ghost=1.0, out_name="walk"):
+    """Yuruyus dongusu: bacaklar karsit yonde sallanir, govde iki kez
+    zipliyormus gibi hafifce bobbing yapar, kilic kolu ters fazda sallanir."""
+    out_dir = CHAR_DIR / out_name
+    for i in range(n):
+        t = i / n
+        phase = math.sin(2 * math.pi * t)
+        bob = (1 - abs(phase)) * 9
+        arm_swing = -phase * 16
+        canvas = Image.new("RGBA", (FRAME_W, FRAME_H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(canvas)
+        draw_soldier(d, CHAR_CX, CHAR_BASE_Y, scale=scale, color=color,
+                     leg_phase=phase, bob=bob, sword_angle=8 + arm_swing)
+        if ghost < 1.0:
+            canvas.putalpha(canvas.split()[-1].point(lambda a, g=ghost: int(a * g)))
+        _save_frame(canvas, out_dir, i)
+    print(f"-> {out_dir} ({n} kare)")
+
+
+def gen_fight_frames(n=8, scale=1.3, color=(34, 40, 58)):
+    """Kilic sallama dongusu: kol genis bir yaydan ileri-geri savrulur,
+    bacaklar hafifce denge icin acilir/kapanir."""
+    out_dir = CHAR_DIR / "fight"
+    for i in range(n):
+        t = i / n
+        sword_angle = math.sin(2 * math.pi * t) * 75
+        leg_phase = math.sin(2 * math.pi * t) * 0.3
+        canvas = Image.new("RGBA", (FRAME_W, FRAME_H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(canvas)
+        draw_soldier(d, CHAR_CX, CHAR_BASE_Y, scale=scale, color=color,
+                     leg_phase=leg_phase, bob=0, sword_angle=sword_angle)
+        _save_frame(canvas, out_dir, i)
+    print(f"-> {out_dir} ({n} kare)")
+
+
+def gen_stagger_frames(n=8, scale=1.3, color=(40, 34, 28)):
+    """Toz sahnesi icin agir, kisa adimli, soluk (hayalet) sendeleme dongusu."""
+    out_dir = CHAR_DIR / "stagger"
+    for i in range(n):
+        t = i / n
+        phase = math.sin(2 * math.pi * t) * 0.55
+        bob = (1 - abs(phase)) * 5
+        canvas = Image.new("RGBA", (FRAME_W, FRAME_H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(canvas)
+        draw_soldier(d, CHAR_CX, CHAR_BASE_Y, scale=scale, color=color,
+                     leg_phase=phase, bob=bob, sword_angle=14)
+        canvas.putalpha(canvas.split()[-1].point(lambda a: int(a * 0.5)))
+        _save_frame(canvas, out_dir, i)
+    print(f"-> {out_dir} ({n} kare)")
 
 
 def save(img, path):
@@ -289,14 +371,8 @@ def scene4_dust_fade():
     d = ImageDraw.Draw(img, "RGBA")
     mountains(d, H * 0.64, (74, 62, 46), seed=71, amplitude=90)
     mountains(d, H * 0.72, (50, 42, 32), seed=72, amplitude=70)
-
-    # asker siluetinin tozun icinde kaybolan, soluk/hayalet hali
-    soldier_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(soldier_layer)
-    soldier_silhouette(sd, W * 0.42, H * 0.84, scale=1.6, color=(40, 34, 28, 255), action="stand")
-    soldier_layer.putalpha(soldier_layer.split()[-1].point(lambda a: int(a * 0.55)))
-    img = Image.alpha_composite(img.convert("RGBA"), soldier_layer).convert("RGB")
-    d = ImageDraw.Draw(img, "RGBA")
+    # not: asker burada artik sabit cizilmiyor — render.py bu sahnenin
+    # uzerine "stagger" animasyon dongusunu hareketli overlay olarak basiyor.
 
     rng = random.Random(81)
     gust = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -327,25 +403,15 @@ def scene4_dust_fade():
     save(img, BG_DIR / "scene4.png")
 
 
-def make_soldier():
-    size = 420
-    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    soldier_silhouette(d, size / 2, size * 0.92, scale=1.0, color=(34, 40, 58), action="fight")
-    glow = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    gd = ImageDraw.Draw(glow)
-    gd.ellipse([size * 0.1, size * 0.1, size * 0.9, size * 0.95], fill=(255, 190, 120, 35))
-    glow = glow.filter(ImageFilter.GaussianBlur(40))
-    out = Image.alpha_composite(glow, img)
-    save(out, CHAR_DIR / "soldier.png")
-
-
 def main():
     scene1_night_march()
     scene2_siege_dawn()
     scene3_gate_broken()
     scene4_dust_fade()
-    make_soldier()
+    gen_walk_frames(n=8, scale=1.15, color=(34, 40, 58), out_name="walk")
+    gen_walk_frames(n=8, scale=0.65, color=(30, 24, 20), ghost=0.85, out_name="walk_far")
+    gen_fight_frames(n=8, scale=1.3, color=(34, 40, 58))
+    gen_stagger_frames(n=8, scale=1.3, color=(40, 34, 28))
 
 
 if __name__ == "__main__":
