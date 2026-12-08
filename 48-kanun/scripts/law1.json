@@ -8,19 +8,25 @@
   "scenes": [
     {
       "id": "hook_bad",
-      "vo": "Bir çalışan terfi almak için patronundan daha parlak görünmeye çalıştı... bir ay sonra işten çıkarıldı.",
+      "vo": "Bir çalışan terfi almak için patronundan daha parlak görünmeye çalıştı, bir ay sonra işten çıkarıldı.",
       "on_screen": "PATRONUNDAN DAHA PARLAK GÖRÜNMEYE ÇALIŞTI\nBİR AY SONRA KOVULDU",
       "bg": "scene_modern_bad"
     },
     {
       "id": "hook_good",
-      "vo": "Bir başkası başarısını hep patronuna mal etti, geri planda kaldı... yıllar sonra o koltuğa o oturdu.",
+      "vo": "Bir başkası başarısını hep patronuna mal etti, geri planda kaldı, yıllar sonra o koltuğa o oturdu.",
       "on_screen": "BAŞARISINI HEP PATRONUNA MAL ETTİ\nYILLAR SONRA O KOLTUĞA O OTURDU",
       "bg": "scene_modern_good"
     },
     {
-      "id": "law_reveal",
-      "vo": "Bu tesadüf değil. Robert Greene'in Gücün 48 Kanunu kitabında bunun bir adı var: Kanun 1, ustanı asla gölgede bırakma.",
+      "id": "law_reveal_1",
+      "vo": "Bu tesadüf değil.",
+      "on_screen": "BU TESADÜF DEĞİL",
+      "bg": "scene_book"
+    },
+    {
+      "id": "law_reveal_2",
+      "vo": "Robert Greene'in Gücün 48 Kanunu kitabında bunun bir adı var: Kanun 1, ustanı asla gölgede bırakma.",
       "on_screen": "ROBERT GREENE — GÜCÜN 48 KANUNU\nKANUN 1",
       "bg": "scene_book"
     },
@@ -32,13 +38,13 @@
     },
     {
       "id": "story_setup_1",
-      "vo": "Nicolas Fouquet, Kral 14. Louis'in maliye bakanıydı.",
+      "vo": "Nicolas Fouquet, Kral 14'üncü Louis'in maliye bakanıydı.",
       "on_screen": "1661, FRANSA\nNICOLAS FOUQUET — KRALIN MALİYE BAKANI",
       "bg": "scene_fouquet"
     },
     {
       "id": "story_setup_2",
-      "vo": "Zengindi, zekiydi... ve bunu herkese göstermek istiyordu.",
+      "vo": "Zengindi, zekiydi, ve bunu herkese göstermek istiyordu.",
       "on_screen": "ZENGİNDİ, ZEKİYDİ\nVE BUNU HERKESE GÖSTERMEK İSTİYORDU",
       "bg": "scene_fouquet"
     },
@@ -86,8 +92,14 @@
     },
     {
       "id": "story_downfall_3",
-      "vo": "Yargılandı, ömür boyu hapse mahkum edildi. Hayatının geri kalanını bir kalede, unutulmuş halde geçirdi.",
-      "on_screen": "ÖMÜR BOYU HAPİS\nPIGNEROL KALESİ'NDE UNUTULDU",
+      "vo": "Yargılandı, ömür boyu hapse mahkum edildi.",
+      "on_screen": "ÖMÜR BOYU HAPİS\nMAHKUM EDİLDİ",
+      "bg": "scene_arrest"
+    },
+    {
+      "id": "story_downfall_4",
+      "vo": "Hayatının geri kalanını bir kalede, unutulmuş halde geçirdi.",
+      "on_screen": "PIGNEROL KALESİ'NDE\nUNUTULMUŞ HALDE GEÇİRDİ",
       "bg": "scene_arrest"
     },
     {

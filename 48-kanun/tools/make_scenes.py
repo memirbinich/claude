@@ -517,11 +517,36 @@ def draw_book(draw, cx, cy, scale=1.0, cover=(18, 26, 48), spine=(12, 18, 36)):
                    fill=GOLD, width=max(1, int(2 * s)))
 
 
+SOURCE_DIR = ROOT / "assets" / "source"
+BOOK_COVER_PATH = SOURCE_DIR / "book_cover.png"
+
+
 def scene_book():
+    """'Kitap' sahnesi: kullanicinin verdigi GERCEK '48 Laws of Power' kapak
+    fotografi, serinin karanlik/altin arka planina oturtulmus halde. Kapak
+    dosyasi yoksa (henuz saglanmadiysa) cizilmis jenerik kitaba duser."""
     img = vgrad((12, 11, 20), (7, 7, 13), (3, 3, 6), mid_t=0.45)
-    img = add_glow(img, W * 0.5, H * 0.46, (170, 140, 70), radius=320, alpha=110, blur=140)
+    img = add_glow(img, W * 0.5, H * 0.46, (170, 140, 70), radius=340, alpha=120, blur=150)
     d = ImageDraw.Draw(img, "RGBA")
-    draw_book(d, W * 0.5, H * 0.46, scale=1.5)
+    if BOOK_COVER_PATH.exists():
+        cover = Image.open(BOOK_COVER_PATH).convert("RGB")
+        target_h = int(H * 0.52)
+        target_w = int(cover.width * target_h / cover.height)
+        cover = cover.resize((target_w, target_h), Image.LANCZOS)
+        cx, cy = W // 2, int(H * 0.46)
+        shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(shadow)
+        pad = 14
+        sd.rectangle([cx - target_w / 2 - pad, cy - target_h / 2 - pad,
+                      cx + target_w / 2 + pad, cy + target_h / 2 + pad], fill=(0, 0, 0, 160))
+        shadow = shadow.filter(ImageFilter.GaussianBlur(30))
+        base = img.convert("RGBA")
+        base.alpha_composite(shadow)
+        base.paste(cover, (cx - target_w // 2, cy - target_h // 2))
+        img = base.convert("RGB")
+        d = ImageDraw.Draw(img, "RGBA")
+    else:
+        draw_book(d, W * 0.5, H * 0.46, scale=1.5)
     draw_ornate_frame(d)
     img = add_vignette(img, 0.45)
     img = add_grain(img)

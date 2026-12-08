@@ -7,45 +7,99 @@
   "research_note": "P.T. Barnum / Amerikan Müzesi hikayesi bir web-araştırma ajanıyla çoklu kaynaktan (Wikipedia, Britannica, Lost Museum Archive/CUNY, Mount Vernon ansiklopedisi, JSTOR Daily, Smithsonian Magazine, Quote Investigator) çapraz kontrol edildi. SAĞLAM/ÇOK KAYNAKLI FACT'LER: Barnum 1841'de New York'ta eski bir müzeyi satın alıp 'Barnum's American Museum' olarak yeniden açtı; 1842'de 'Fiji Denizkızı' (Feejee Mermaid) sergisini koydu — kiralanmış bir taksidermi objesi (maymun gövdesi + balık kuyruğu), 'gerçek mi sahte mi' tartışması yarattı, sonradan sahte olduğu kabul edildi; müze döneminin Amerika'sında en popüler/en çok ziyaret edilen yerlerinden biri oldu (onlarca milyon ziyaret, ama kaynaklar arasında kesin rakam tutarsız — script'te tek bir sayı iddia EDİLMEDİ, genel 'en popüler yerlerden biri' ifadesi kullanıldı). BİLEREK DIŞARIDA BIRAKILAN/DEĞİŞTİRİLEN İKİ ŞEY: (1) Joice Heth hikayesi (Barnum'un 1835-36'daki ilk büyük sergisi, köleleştirilmiş yaşlı bir kadını 'Washington'ın 161 yaşındaki dadısı' diye pazarlaması) kasıtlı olarak KULLANILMADI — kölelik ve insan istismarı içeren, 70 saniyelik hafif bir formatta ciddi şekilde kabalaştırılma riski taşıyan bir konu; araştırma ajanı da bunu önermedi. (2) 'Kötü reklam diye bir şey yoktur' sözü Barnum'a YAYGIN OLARAK YANLIŞ ATFEDİLİYOR — Quote Investigator'a göre bu ifadenin Barnum'a ait olduğuna dair birincil kaynak YOK (ifade Barnum'un ölümünden onlarca yıl sonra, 1910'larda ortaya çıkıyor) — script'te DOĞRUDAN ALINTI olarak kullanılmadı, sadece yaklaşımını özetleyen bir yorum/ders olarak paraflandı.",
   "scenes": [
     {
-      "id": "hook",
-      "vo": "Bir esnaf dükkânını sessizce açtı, kimse fark etmedi, üç ay sonra kapandı. Bir başkası açılış günü ortalığı karıştırdı, tartışma çıktı, telefonlar onu çekti... bir yılda şehrin konuştuğu marka oldu.",
-      "on_screen": "BİRİ SESSİZCE AÇTI, BATTI.\nBİRİ ORTALIĞI KARIŞTIRDI, ÜNLÜ OLDU.",
-      "bg": "scene_attn_hook"
+      "id": "hook_bad",
+      "vo": "Bir esnaf dükkânını sessizce açtı, kimse fark etmedi, üç ay sonra kapandı.",
+      "on_screen": "SESSİZCE AÇTI\nÜÇ AY SONRA KAPANDI",
+      "bg": "scene_modern_bad"
+    },
+    {
+      "id": "hook_good",
+      "vo": "Bir başkası açılış günü ortalığı karıştırdı, tartışma çıktı, telefonlar onu çekti, bir yılda şehrin konuştuğu marka oldu.",
+      "on_screen": "ORTALIĞI KARIŞTIRDI, TARTIŞMA ÇIKTI\nBİR YILDA ŞEHRİN KONUŞTUĞU MARKA OLDU",
+      "bg": "scene_modern_good"
+    },
+    {
+      "id": "law_reveal_1",
+      "vo": "Bu tesadüf değil.",
+      "on_screen": "BU TESADÜF DEĞİL",
+      "bg": "scene_book"
+    },
+    {
+      "id": "law_reveal_2",
+      "vo": "Robert Greene'in Gücün 48 Kanunu kitabında bunun bir adı var: Kanun 6, her ne pahasına olursa olsun dikkat çek.",
+      "on_screen": "ROBERT GREENE — GÜCÜN 48 KANUNU\nKANUN 6",
+      "bg": "scene_book"
     },
     {
       "id": "law_card",
-      "vo": "Bu tesadüf değil. Robert Greene'in Gücün 48 Kanunu kitabında bunun bir adı var: Kanun 6, her ne pahasına olursa olsun dikkat çek.",
+      "vo": "Bu kanunun en çarpıcı örneklerinden biri, 1841'de Amerika'da yaşandı.",
       "on_screen": "GÜCÜN 6. KANUNU\nHER NE PAHASINA OLURSA OLSUN DİKKAT ÇEK",
       "bg": "scene_lawcard"
     },
     {
-      "id": "story_setup",
-      "vo": "1841, New York. P.T. Barnum eski bir müzeyi satın aldı. Sıradan bir yerdi, kimse umursamıyordu.",
-      "on_screen": "1841, NEW YORK\nBARNUM SIRADAN BİR MÜZE SATIN ALDI",
+      "id": "story_setup_1",
+      "vo": "1841, New York'ta Barnum eski bir müzeyi satın aldı.",
+      "on_screen": "1841, NEW YORK\nBARNUM ESKİ BİR MÜZE SATIN ALDI",
       "bg": "scene_museum"
     },
     {
-      "id": "story_turn",
-      "vo": "Barnum müzesine garip bir sergi koydu: yarı maymun yarı balık görünen, 'Fiji Denizkızı' dedikleri bir yaratık. Gerçek mi sahte mi diye herkes tartışmaya başladı. Gazeteler yazdı, insanlar merak etti... kimse susmadı.",
-      "on_screen": "\"FİJİ DENİZKIZI\" SERGİLENDİ\nGERÇEK Mİ, SAHTE Mİ? HERKES TARTIŞTI",
+      "id": "story_setup_2",
+      "vo": "Sıradan bir yerdi, kimse umursamıyordu.",
+      "on_screen": "SIRADAN BİR YERDİ\nKİMSE UMURSAMIYORDU",
+      "bg": "scene_museum"
+    },
+    {
+      "id": "story_turn_1",
+      "vo": "Barnum müzesine garip bir sergi koydu: yarı maymun yarı balık görünen, 'Fiji Denizkızı' dedikleri bir yaratık.",
+      "on_screen": "\"FİJİ DENİZKIZI\" SERGİLENDİ",
       "bg": "scene_mermaid"
     },
     {
-      "id": "result",
-      "vo": "Yıllar sonra bunun bir sahtekârlık olduğu anlaşıldı: maymun gövdesi, balık kuyruğuna dikilmişti. Ama artık önemi yoktu — Barnum'un müzesi Amerika'nın en popüler yerlerinden biri olmuştu.",
-      "on_screen": "YILLAR SONRA SAHTE OLDUĞU ANLAŞILDI\nAMA MÜZE ARTIK AMERİKA'NIN EN POPÜLER YERİYDİ",
+      "id": "story_turn_2",
+      "vo": "Gerçek mi sahte mi diye herkes tartışmaya başladı.",
+      "on_screen": "GERÇEK Mİ, SAHTE Mİ?\nHERKES TARTIŞTI",
+      "bg": "scene_mermaid"
+    },
+    {
+      "id": "story_turn_3",
+      "vo": "Gazeteler yazdı, insanlar merak etti, kimse susmadı.",
+      "on_screen": "GAZETELER YAZDI, İNSANLAR MERAK ETTİ\nKİMSE SUSMADI",
+      "bg": "scene_mermaid"
+    },
+    {
+      "id": "result_1",
+      "vo": "Yıllar sonra bunun bir sahtekârlık olduğu anlaşıldı: maymun gövdesi, balık kuyruğuna dikilmişti.",
+      "on_screen": "YILLAR SONRA SAHTE OLDUĞU ANLAŞILDI",
       "bg": "scene_crowd"
     },
     {
-      "id": "lesson",
-      "vo": "Barnum'a göre önemli olan ne söylendiği değil, konuşulmasıydı. Unutulmaktansa tartışılmak her zaman daha güçlüdür.",
+      "id": "result_2",
+      "vo": "Ama artık önemi yoktu, Barnum'un müzesi Amerika'nın en popüler yerlerinden biri olmuştu.",
+      "on_screen": "MÜZE ARTIK AMERİKA'NIN\nEN POPÜLER YERİYDİ",
+      "bg": "scene_crowd"
+    },
+    {
+      "id": "lesson_1",
+      "vo": "Barnum'a göre önemli olan ne söylendiği değil, konuşulmasıydı.",
       "on_screen": "ÖNEMLİ OLAN NE SÖYLENDİĞİ DEĞİL\nKONUŞULMASIYDI",
       "bg": "scene_lesson"
     },
     {
-      "id": "cta",
-      "vo": "Bu kanun hâlâ geçerli: sessiz kalma, dikkat çek. Sıradaki kanun için takip et.",
-      "on_screen": "SESSİZ KALMA, DİKKAT ÇEK\nSIRADAKİ KANUN İÇİN TAKİP ET →",
+      "id": "lesson_2",
+      "vo": "Unutulmaktansa tartışılmak her zaman daha güçlüdür.",
+      "on_screen": "UNUTULMAKTANSA TARTIŞILMAK\nHER ZAMAN DAHA GÜÇLÜDÜR",
+      "bg": "scene_lesson"
+    },
+    {
+      "id": "cta_1",
+      "vo": "Bu kanun hâlâ geçerli: sessiz kalma, dikkat çek.",
+      "on_screen": "GÜCÜN 6. KANUNU\nHER NE PAHASINA OLURSA OLSUN DİKKAT ÇEK",
+      "bg": "scene_lawcard"
+    },
+    {
+      "id": "cta_2",
+      "vo": "Sıradaki kanun için takip et.",
+      "on_screen": "SIRADAKİ KANUN İÇİN TAKİP ET →",
       "bg": "scene_cta"
     }
   ],
