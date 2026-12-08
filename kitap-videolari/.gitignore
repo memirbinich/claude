@@ -1,0 +1,7 @@
+*.mp3
+*.wav
+pcm.raw
+*.npy
+__pycache__/
+.tmp/
+output/

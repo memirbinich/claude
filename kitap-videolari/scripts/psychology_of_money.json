@@ -1,0 +1,97 @@
+{
+  "id": "psychology_of_money",
+  "title": "Para Psikolojisi — Benzinci vs. Wall Street Yöneticisi",
+  "book_title_en": "The Psychology of Money",
+  "book_title_tr": "Para Psikolojisi",
+  "author": "Morgan Housel",
+  "research_note": "Ronald Read / Wall Street yoneticisi kontrasti bir web-arastirma ajaniyla coklu kaynaktan (CNBC, Boston Globe, NBC News, AJC) dogrulandi. SAGLAM/COK KAYNAKLI: Ronald Read 2014'te 92 yasinda Vermont'ta oldu; benzin istasyonu gorevlisi ve JCPenney'de hademe olarak calisti; ~8 milyon dolar servet birakti; bunun buyuk kismini (~4.8M hastane, ~1.2M kutuphane) kasabasina bagisladi; komsulari zengin oldugunu olumunden sonra ogrendi. Kitap (Morgan Housel, 'The Psychology of Money', 2020) gercekten bu kontrastla aciliyor, ana tez: finansal basari zekadan degil davranis/sabirdan gelir. BILEREK DEGISTIRILEN/CIKARILAN KISIM: Kitapta kontrast kisisi olarak gecen gercek Wall Street yoneticisinin adi (arastirma ajaninin bulgusuna gore 'Richard Fuscone') KASITLI OLARAK KULLANILMADI — gercek, belirlenebilir bir ozel sahis, iflasi buyuk olcude sadece bu kitap uzerinden taninir hale geldi, ve iflas tarihi/rakamlari (malikane buyuklugu, borc miktari) kaynaklar arasinda tutarsiz (internet'te yaygin '2012' tarihi muhtemelen yanlis, dogrusu 2010 gibi gorunuyor ama tek bir birincil kaynakla kesin teyit edilemedi). Script'te bu kisi jenerik 'bir Wall Street yoneticisi' olarak birakildi, tarih '2010' kullanildi, hicbir kesin mali rakam (malikane/borc) verilmedi. 'Harvard mezunu' detayi SADECE kitabin kendi anlatimina dayaniyor (bagimsiz dogrulanamadi) — kitabi ozetledigimiz icin kullanildi ama bagimsiz dogrulanmis bir fact olarak degil.",
+  "scenes": [
+    {
+      "id": "hook_bad",
+      "vo": "Harvard mezunu bir Wall Street yöneticisi milyonlarca dolar kazandı, 2010'da iflas etti.",
+      "on_screen": "HARVARD MEZUNU WALL STREET YÖNETİCİSİ\n2010'DA İFLAS ETTİ",
+      "bg": "scene_modern_bad"
+    },
+    {
+      "id": "hook_good",
+      "vo": "Bir benzinci görevlisi hayatı boyunca sessizce yaşadı, öldüğünde 8 milyon dolar bıraktı.",
+      "on_screen": "BİR BENZİNCİ GÖREVLİSİ\nÖLDÜĞÜNDE 8 MİLYON DOLAR BIRAKTI",
+      "bg": "scene_modern_good"
+    },
+    {
+      "id": "law_reveal_1",
+      "vo": "Bu tesadüf değil.",
+      "on_screen": "BU TESADÜF DEĞİL",
+      "bg": "scene_book"
+    },
+    {
+      "id": "law_reveal_2",
+      "vo": "Morgan Housel'ın Para Psikolojisi kitabı, gerçek zenginliğin zekadan değil davranıştan geldiğini anlatıyor.",
+      "on_screen": "MORGAN HOUSEL — PARA PSİKOLOJİSİ",
+      "bg": "scene_book"
+    },
+    {
+      "id": "story_setup_1",
+      "vo": "Adı Ronald Read'di, Vermont'ta yaşayan sıradan bir adamdı.",
+      "on_screen": "RONALD READ\nVERMONT'TA SIRADAN BİR ADAM",
+      "bg": "scene_smalltown"
+    },
+    {
+      "id": "story_setup_2",
+      "vo": "Yıllarca benzin istasyonunda ve bir mağazada hademelik yaptı.",
+      "on_screen": "BENZİN İSTASYONUNDA VE MAĞAZADA ÇALIŞTI",
+      "bg": "scene_smalltown"
+    },
+    {
+      "id": "story_turn_1",
+      "vo": "Kimse fark etmeden, kazandığı her kuruşu hisse senedine yatırdı.",
+      "on_screen": "KAZANDIĞI HER KURUŞU\nHİSSE SENEDİNE YATIRDI",
+      "bg": "scene_investing"
+    },
+    {
+      "id": "story_turn_2",
+      "vo": "2014'te öldüğünde, komşuları onun zengin olduğunu bile bilmiyordu.",
+      "on_screen": "2014'TE ÖLDÜĞÜNDE\nKOMŞULARI BİLE BİLMİYORDU",
+      "bg": "scene_investing"
+    },
+    {
+      "id": "result_1",
+      "vo": "Geride 8 milyon dolarlık bir servet bıraktı.",
+      "on_screen": "GERİDE 8 MİLYON DOLAR BIRAKTI",
+      "bg": "scene_donation"
+    },
+    {
+      "id": "result_2",
+      "vo": "Parasının büyük kısmını kasabasındaki hastaneye ve kütüphaneye bağışladı.",
+      "on_screen": "HASTANEYE VE KÜTÜPHANEYE BAĞIŞLADI",
+      "bg": "scene_donation"
+    },
+    {
+      "id": "lesson_1",
+      "vo": "Housel'a göre zenginlik zekayla değil, sabırla ve disiplinle kazanılır.",
+      "on_screen": "ZENGİNLİK ZEKAYLA DEĞİL\nSABIRLA KAZANILIR",
+      "bg": "scene_lesson"
+    },
+    {
+      "id": "lesson_2",
+      "vo": "Wall Street yöneticisinin diploması vardı, ama Read'in sabrı vardı.",
+      "on_screen": "DİPLOMA DEĞİL, SABIR KAZANDIRDI",
+      "bg": "scene_lesson"
+    },
+    {
+      "id": "cta_1",
+      "vo": "Bu ders hâlâ geçerli: zengin olmak akıldan değil, alışkanlıktan geçer.",
+      "on_screen": "ZENGİNLİK AKILDAN DEĞİL\nALIŞKANLIKTAN GEÇER",
+      "bg": "scene_lawcard"
+    },
+    {
+      "id": "cta_2",
+      "vo": "Sıradaki kitap için takip et.",
+      "on_screen": "SIRADAKİ KİTAP İÇİN TAKİP ET →",
+      "bg": "scene_cta"
+    }
+  ],
+  "music": "audio/music/tense_01.mp3",
+  "caption": "Para Psikolojisi: Bir benzinci nasıl bir Wall Street yöneticisinden daha zengin öldü? #parapsikolojisi #kişiselgelişim #kitap",
+  "hashtags": ["#parapsikolojisi", "#morganhousel", "#kişiselgelişim", "#kitap", "#finans"]
+}
