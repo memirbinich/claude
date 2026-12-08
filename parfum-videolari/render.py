@@ -137,7 +137,7 @@ def split_into_punct_chunks(text: str):
     return [p.strip() for p in PUNCT_CHUNK_RE.findall(text) if p.strip()]
 
 
-def detect_silence_gaps(path: Path, noise_db: float = -30.0, min_dur: float = 0.12):
+def detect_silence_gaps(path: Path, noise_db: float = -30.0, min_dur: float = 0.08):
     """ffmpeg silencedetect ile sessizlik aralıklarını (start, end) olarak döner."""
     try:
         out = run([
