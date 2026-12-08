@@ -7,3 +7,4 @@ audio/vo/*.srt
 audio/music/*.mp3
 fonts/*.ttf
 fonts/*.otf
+.tts_models/

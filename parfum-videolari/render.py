@@ -8,10 +8,13 @@ Kullanım:
 """
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -62,6 +65,22 @@ def escape_ass(text: str) -> str:
     return text.replace("\\", "\\\\").replace("\n", "\\N")
 
 
+PLACEHOLDER_RE = re.compile(r"\s*[·•]?\s*\[[^\]\n]+\]\s*(?:TL)?")
+
+
+def strip_placeholders(text):
+    """Script henüz [FİYAT] gibi doldurulmamış köşeli parantezli bir yer tutucu
+    içeriyorsa, bunu ekranda kırık görünen ham metin olarak göstermek yerine
+    temizler (ör. 'TATLI · KHAMRAH · [FİYAT] TL' -> 'TATLI · KHAMRAH').
+    Sonuç boşsa None döner."""
+    if not text:
+        return text
+    cleaned = PLACEHOLDER_RE.sub("", text)
+    cleaned = re.sub(r"^\s*[·•]\s*|\s*[·•]\s*$", "", cleaned)
+    cleaned = re.sub(r"\s{2,}", " ", cleaned).strip()
+    return cleaned or None
+
+
 SRT_TIME_RE = re.compile(r"(\d+):(\d+):(\d+)[,.](\d+)")
 
 
@@ -109,8 +128,60 @@ def estimate_word_boundaries(text: str, duration: float):
     return out
 
 
-def synthesize_scene_vo(text: str, out_mp3: Path, out_srt: Path, voice: str) -> bool:
-    """edge-tts ile seslendirme üretir. Ağ erişimi yoksa False döner."""
+OPENAI_TTS_URL = "https://api.openai.com/v1/audio/speech"
+OPENAI_TTS_MODEL = "tts-1"
+OPENAI_TTS_VOICE = "onyx"
+
+
+def synthesize_with_openai(text: str, out_mp3: Path) -> bool:
+    """OpenAI TTS (düz HTTPS, edge-tts'in websocket'inin aksine bu ortamın
+    proxy'sinden geçer). OPENAI_API_KEY yoksa veya istek başarısız olursa
+    False döner."""
+    api_key = os.environ.get("OPENAI_API_KEY")
+    if not api_key:
+        return False
+    payload = json.dumps({
+        "model": OPENAI_TTS_MODEL,
+        "voice": OPENAI_TTS_VOICE,
+        "input": text,
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        OPENAI_TTS_URL, data=payload, method="POST",
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            out_mp3.write_bytes(resp.read())
+        return out_mp3.exists() and out_mp3.stat().st_size > 0
+    except Exception as e:  # noqa: BLE001 - TTS ağ hatası, fallback'e düş
+        print(f"  [uyarı] OpenAI TTS başarısız oldu ({e})")
+        return False
+
+
+def synthesize_with_gtts(text: str, out_mp3: Path) -> bool:
+    """Ücretsiz Google Translate TTS (gTTS kütüphanesi). API key gerektirmez,
+    düz HTTPS kullanır (edge-tts'in websocket'inin aksine bu ortamda çalışır)."""
+    try:
+        from gtts import gTTS
+        gTTS(text=text, lang="tr").save(str(out_mp3))
+        return out_mp3.exists() and out_mp3.stat().st_size > 0
+    except Exception as e:  # noqa: BLE001 - TTS ağ hatası, fallback'e düş
+        print(f"  [uyarı] gTTS başarısız oldu ({e})")
+        return False
+
+
+def synthesize_scene_vo(text: str, out_mp3: Path, out_srt: Path, voice: str):
+    """Seslendirme üretir. Sırayla: OpenAI TTS (OPENAI_API_KEY varsa, en
+    kaliteli) -> ücretsiz gTTS -> edge-tts (normal internetli ortamda).
+    (ok, has_word_timing) döner — has_word_timing yalnızca edge-tts'in
+    kelime-kelime zamanlı SRT çıktısı olduğunda True'dur."""
+    if synthesize_with_openai(text, out_mp3):
+        return True, False
+    if synthesize_with_gtts(text, out_mp3):
+        return True, False
     try:
         run([
             "edge-tts", "--voice", voice, "--rate", TTS_RATE,
@@ -118,10 +189,12 @@ def synthesize_scene_vo(text: str, out_mp3: Path, out_srt: Path, voice: str) -> 
             "--write-media", str(out_mp3),
             "--write-subtitles", str(out_srt),
         ], timeout=60)
-        return out_mp3.exists() and out_mp3.stat().st_size > 0
+        if out_mp3.exists() and out_mp3.stat().st_size > 0:
+            return True, True
     except Exception as e:  # noqa: BLE001 - TTS ağ hatası, offline fallback'a düş
-        print(f"  [uyarı] edge-tts başarısız oldu ({e}); sessiz/sahte süre ile devam ediliyor.")
-        return False
+        print(f"  [uyarı] edge-tts başarısız oldu ({e})")
+    print("  [uyarı] seslendirme üretilemedi; sessiz/sahte süre ile devam ediliyor.")
+    return False, False
 
 
 def make_silence(out_path: Path, duration: float):
@@ -189,10 +262,10 @@ def build_scene_audio_and_timing(video_id: str, data: dict, tmp_dir: Path):
         voice = data.get("voice", DEFAULT_VOICE)
         out_mp3 = tmp_dir / f"vo_scene{i:02d}.mp3"
         out_srt = tmp_dir / f"vo_scene{i:02d}.srt"
-        ok = synthesize_scene_vo(text, out_mp3, out_srt, voice)
+        ok, has_word_timing = synthesize_scene_vo(text, out_mp3, out_srt, voice)
         if ok:
             dur = ffprobe_duration(out_mp3)
-            words = parse_srt_word_boundaries(out_srt)
+            words = parse_srt_word_boundaries(out_srt) if has_word_timing else []
             if not words:
                 words = estimate_word_boundaries(text, dur)
         else:
@@ -533,6 +606,9 @@ def build_audio_mix(vo_full: Path, data: dict, timings, total_duration: float, t
 def render_video(video_id: str, json_path: Path):
     print(f"\n== {video_id} render ediliyor ({json_path.name}) ==")
     data = json.loads(json_path.read_text(encoding="utf-8"))
+    for scene in data["scenes"]:
+        scene["on_screen"] = strip_placeholders(scene.get("on_screen"))
+        scene["price_tag"] = strip_placeholders(scene.get("price_tag"))
     tmp_dir = TMP_ROOT / video_id
     if tmp_dir.exists():
         shutil.rmtree(tmp_dir)
