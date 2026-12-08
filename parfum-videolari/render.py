@@ -483,8 +483,76 @@ def build_stage_scene_video(product_name, duration, out_path):
     run(cmd)
 
 
+def build_clip_bg_with_product(clip_path, product_name, duration, out_path):
+    """Gerçek bir video arka plan (nota/ingredient b-roll: narenciye, lavanta,
+    odun, kahve vb.) üzerine, varsa ürün kesimini (PNG) bindirir. Arka plan
+    biraz koyultulup/yumuşatılır ki ürün ve yazılar öne çıksın; ürünü kaybetmeden
+    sahneye gerçek görsel doku ekler (sadece düz klip ya da sadece statik stage
+    arasında seçmek zorunda kalmadan)."""
+    src_dur = ffprobe_duration(clip_path)
+    if src_dur >= duration:
+        cmd = ["ffmpeg", "-y", "-i", str(clip_path)]
+        bg_vf = (
+            f"scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,"
+            f"crop={WIDTH}:{HEIGHT},fps={FPS},trim=duration={duration:.3f}"
+        )
+    else:
+        cmd = ["ffmpeg", "-y", "-stream_loop", "-1", "-i", str(clip_path)]
+        bg_vf = f"scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,crop={WIDTH}:{HEIGHT},fps={FPS}"
+
+    bg_chain = f"[0:v]{bg_vf},eq=brightness=-0.12:saturation=0.75,boxblur=3:1[bg]"
+
+    names = list(product_name) if isinstance(product_name, (list, tuple)) else ([product_name] if product_name else [])
+    paths = [CUTOUTS_DIR / f"{n}.png" for n in names if n]
+    paths = [p for p in paths if p.exists()]
+
+    if len(paths) >= 2:
+        p1, p2 = paths[0], paths[1]
+        cmd += ["-loop", "1", "-i", str(p1), "-loop", "1", "-i", str(p2)]
+        half_w = int(WIDTH * 0.40)
+        filter_complex = (
+            f"{bg_chain};"
+            f"[1:v]scale={half_w}:-1[prod1];"
+            f"[2:v]scale={half_w}:-1[prod2];"
+            f"[bg][prod1]overlay="
+            f"x='(W*0.27-w/2)':"
+            f"y='(H*0.27-h/2)+14*sin(2*PI*t/3.3)':"
+            f"eval=frame:shortest=1[bg1];"
+            f"[bg1][prod2]overlay="
+            f"x='(W*0.73-w/2)':"
+            f"y='(H*0.27-h/2)+14*sin(2*PI*t/3.3+PI)':"
+            f"eval=frame:shortest=1[v]"
+        )
+        map_out = "[v]"
+    elif len(paths) == 1:
+        cmd += ["-loop", "1", "-i", str(paths[0])]
+        filter_complex = (
+            f"{bg_chain};"
+            f"[1:v]scale={int(WIDTH * 0.62)}:-1[prod];"
+            f"[bg][prod]overlay="
+            f"x='(W-w)/2':"
+            f"y='(H*0.27-h/2)+16*sin(2*PI*t/3.3)':"
+            f"eval=frame:shortest=1[v]"
+        )
+        map_out = "[v]"
+    else:
+        filter_complex = bg_chain
+        map_out = "[bg]"
+
+    cmd += [
+        "-filter_complex", filter_complex, "-map", map_out,
+        "-t", f"{duration:.3f}", "-r", str(FPS), "-an",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+        str(out_path),
+    ]
+    run(cmd)
+
+
 def build_scene_video(clip_path, duration, out_path, product_image=None):
     if clip_path and clip_path.exists():
+        if product_image:
+            build_clip_bg_with_product(clip_path, product_image, duration, out_path)
+            return
         src_dur = ffprobe_duration(clip_path)
         if src_dur >= duration:
             vf = f"scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,crop={WIDTH}:{HEIGHT},fps={FPS}"
