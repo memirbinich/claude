@@ -30,6 +30,7 @@ SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
 # "Y'ye" gibi script'teki mevcut ekler), sona "e" eklemek ekleri bozmuyor.
 TTS_PRONUNCIATION_FIXES = [
     (re.compile(r"\bY\b"), "Ye"),
+    (re.compile(r"\bFrançois Demachy\b"), "Fransua Dömaşi"),
 ]
 
 
