@@ -129,23 +129,105 @@ def mountains(draw, base_y, color, seed, amplitude=140):
     draw.polygon(pts, fill=color)
 
 
-def draw_soldier(draw, cx, base_y, scale=1.0, color=(34, 40, 58), sash_color=(190, 40, 50),
-                  leg_phase=0.0, bob=0.0, sword_angle=8.0):
-    """Parametrik osmanli asker figuru — leg_phase (-1..1) bacaklari karsit
+def draw_face(draw, cx, cy, scale, skin=(224, 178, 140), beard=False, mustache=True):
+    """Basit duz-stil yuz: ten rengi oval + iki goz noktasi + bastik/
+    biyik; sultan icin kisa sakal eklenebilir."""
+    s = scale
+    r = 13 * s
+    draw.ellipse([cx - r, cy - r * 0.95, cx + r, cy + r * 1.05], fill=skin)
+    eye_y = cy - r * 0.1
+    eye_dx = r * 0.45
+    eye_r = max(1.0, r * 0.14)
+    for side in (-1, 1):
+        ex = cx + side * eye_dx
+        draw.ellipse([ex - eye_r, eye_y - eye_r, ex + eye_r, eye_y + eye_r], fill=(35, 28, 22))
+    if mustache:
+        mw = r * 0.85
+        my = cy + r * 0.4
+        mwidth = max(1, int(r * 0.22))
+        draw.line([(cx - mw, my - r * 0.05), (cx, my + r * 0.12)], fill=(45, 33, 24), width=mwidth)
+        draw.line([(cx, my + r * 0.12), (cx + mw, my - r * 0.05)], fill=(45, 33, 24), width=mwidth)
+    if beard:
+        draw.polygon([
+            (cx - r * 0.75, cy + r * 0.25), (cx + r * 0.75, cy + r * 0.25),
+            (cx + r * 0.45, cy + r * 1.7), (cx - r * 0.45, cy + r * 1.7),
+        ], fill=(58, 46, 34))
+
+
+def draw_hat(draw, faction, cx, head_cy, head_r, s):
+    """Fraksiyona ozgu baslik: yeniceri boku (beyaz kece, arkada kumas
+    kanadi), safevi taci (kizil taj-i haydari), ya da padisahin sorgucclu
+    buyuk sarigi."""
+    if faction == "safavid":
+        base_w = head_r * 1.8
+        draw.ellipse([cx - base_w / 2, head_cy - head_r * 0.15, cx + base_w / 2, head_cy + head_r * 0.65],
+                     fill=(232, 224, 205))
+        top_w = head_r * 0.95
+        top_h = head_r * 2.7
+        draw.polygon([
+            (cx - top_w / 2, head_cy - head_r * 0.05),
+            (cx + top_w / 2, head_cy - head_r * 0.05),
+            (cx + top_w * 0.28, head_cy - head_r * 0.05 - top_h),
+            (cx - top_w * 0.28, head_cy - head_r * 0.05 - top_h),
+        ], fill=(142, 22, 24))
+        for k in (0.3, 0.55, 0.8):
+            yk = head_cy - head_r * 0.05 - top_h * k
+            draw.line([(cx - top_w * 0.5 * (1 - k * 0.6), yk), (cx + top_w * 0.5 * (1 - k * 0.6), yk)],
+                      fill=(232, 224, 205), width=max(1, int(2 * s)))
+    elif faction == "sultan":
+        base_w = head_r * 2.3
+        turban_bottom = head_cy - head_r * 0.35  # yuzun ustunde dursun, kapatmasin
+        draw.ellipse([cx - base_w / 2, head_cy - head_r * 1.75, cx + base_w / 2, turban_bottom],
+                     fill=(247, 242, 228))
+        draw.rectangle([cx - base_w * 0.08, turban_bottom - head_r * 0.4, cx + base_w * 0.08, turban_bottom],
+                        fill=(205, 165, 40))
+        plume_base = (cx + base_w * 0.22, head_cy - head_r * 1.5)
+        plume_tip = (cx + base_w * 0.42, head_cy - head_r * 3.0)
+        draw.line([plume_base, plume_tip], fill=(250, 250, 244), width=max(1, int(4 * s)))
+        draw.ellipse([plume_base[0] - 6 * s, plume_base[1] - 6 * s, plume_base[0] + 6 * s, plume_base[1] + 6 * s],
+                     fill=(60, 140, 180))
+    else:  # janissary
+        top_w = head_r * 1.55
+        hat_h = head_r * 2.15
+        hat_top = head_cy - head_r * 0.65 - hat_h
+        draw.rectangle([cx - top_w / 2, hat_top, cx + top_w / 2, head_cy - head_r * 0.45], fill=(238, 233, 220))
+        draw.ellipse([cx - top_w / 2, hat_top - top_w * 0.22, cx + top_w / 2, hat_top + top_w * 0.22],
+                     fill=(238, 233, 220))
+        # arkaya sarkan kumas kanadi (bork'un ayirt edici ozelligi)
+        draw.polygon([
+            (cx + top_w * 0.28, head_cy - head_r * 0.55),
+            (cx + top_w * 0.52, head_cy - head_r * 0.55),
+            (cx + top_w * 0.42, head_cy + head_r * 1.5),
+            (cx + top_w * 0.14, head_cy + head_r * 1.2),
+        ], fill=(238, 233, 220))
+        draw.rectangle([cx - 3 * s, hat_top + hat_h * 0.15, cx + 3 * s, head_cy - head_r * 0.45],
+                       fill=(160, 140, 70))
+
+
+def draw_character(draw, cx, base_y, scale=1.0, faction="janissary", color=None, sash_color=None,
+                    leg_phase=0.0, bob=0.0, sword_angle=8.0):
+    """Parametrik asker/padisah figuru — leg_phase (-1..1) bacaklari karsit
     yonde acip kapatarak yuruyus efekti verir, bob govdeyi yukari-asagi
-    oynatir, sword_angle kilici omuzdan donduren aci (derece, 0=asagi sarkik).
-    Ayni fonksiyon tek bir kare uretir; farkli parametrelerle ard arda
-    cagirip kare dizisi (yuruyus/kilic sallama dongusu) olusturulur."""
+    oynatir, sword_angle kilici/asayi omuzdan donduren aci (derece).
+    faction: 'janissary' | 'safavid' | 'sultan' — baslik, renk ve yuz
+    (sakal) buna gore degisir. Ayni fonksiyon tek bir kare uretir; farkli
+    parametrelerle ard arda cagirip kare dizisi (dongusu) olusturulur."""
+    defaults = {
+        "janissary": {"color": (34, 40, 58), "sash": (190, 40, 50)},
+        "safavid": {"color": (96, 28, 26), "sash": (40, 32, 26)},
+        "sultan": {"color": (52, 38, 80), "sash": (205, 165, 40)},
+    }[faction]
+    color = color or defaults["color"]
+    sash_color = sash_color or defaults["sash"]
+
     s = scale
     by = base_y - bob * s
     head_r = 22 * s
     head_cy = by - 150 * s
-    # kavuk/baslik
-    draw.ellipse([cx - head_r, head_cy - head_r, cx + head_r, head_cy + head_r], fill=color)
-    draw.rectangle([cx - head_r * 1.1, head_cy - head_r * 1.5, cx + head_r * 1.1, head_cy - head_r * 0.6], fill=color)
-    # govde (kaftan)
+
+    # govde (kaftan) - once govde, sonra uzerine yuz+baslik
     body_top = head_cy + head_r * 0.8
-    body_w = 48 * s
+    body_w = (58 * s) if faction == "sultan" else (48 * s)
     body_h = 150 * s
     draw.polygon([
         (cx - body_w * 0.55, body_top),
@@ -153,7 +235,12 @@ def draw_soldier(draw, cx, base_y, scale=1.0, color=(34, 40, 58), sash_color=(19
         (cx + body_w * 0.85, body_top + body_h),
         (cx - body_w * 0.85, body_top + body_h),
     ], fill=color)
-    # kusak (ibrisim kusak) - vurgu rengi
+    if faction == "sultan":
+        # alti sade, ic kafan ustune ince altin seritler (sade "suslu" izlenimi)
+        for frac in (0.3, 0.6, 0.9):
+            yy = body_top + body_h * frac
+            draw.line([(cx - body_w * 0.8, yy), (cx + body_w * 0.8, yy)], fill=(205, 165, 40), width=max(1, int(2 * s)))
+    # kusak - vurgu rengi
     sash_y = body_top + body_h * 0.62
     draw.rectangle([cx - body_w * 0.82, sash_y, cx + body_w * 0.82, sash_y + 14 * s], fill=sash_color)
 
@@ -176,16 +263,21 @@ def draw_soldier(draw, cx, base_y, scale=1.0, color=(34, 40, 58), sash_color=(19
             (foot_x - perp_x * 0.6, foot_y - perp_y * 0.6),
         ], fill=color)
 
-    # kilic: omuzdan donen, acisi disaridan kontrol edilen tek kol/silah
+    # kilic/asa: omuzdan donen, acisi disaridan kontrol edilen tek kol/silah
     shoulder = (cx + body_w * 0.55, body_top + 8 * s)
     rad = math.radians(sword_angle)
-    sword_len = 118 * s
+    sword_len = (90 * s) if faction == "sultan" else (118 * s)
     tip = (shoulder[0] + sword_len * math.sin(rad), shoulder[1] + sword_len * math.cos(rad))
-    draw.line([shoulder, tip], fill=(222, 222, 230), width=max(1, int(7 * s)))
+    blade_color = (205, 165, 40) if faction == "sultan" else (222, 222, 230)
+    draw.line([shoulder, tip], fill=blade_color, width=max(1, int(7 * s)))
     hdx = 14 * s * math.cos(rad)
     hdy = -14 * s * math.sin(rad)
     draw.line([(shoulder[0] - hdx, shoulder[1] - hdy), (shoulder[0] + hdx, shoulder[1] + hdy)],
               fill=(120, 90, 50), width=max(1, int(6 * s)))
+
+    # yuz + baslik (govdenin uzerine, en son)
+    draw_face(draw, cx, head_cy + head_r * 0.1, s, beard=(faction == "sultan"))
+    draw_hat(draw, faction, cx, head_cy, head_r, s)
 
 
 FRAME_W, FRAME_H = 360, 560
@@ -197,7 +289,8 @@ def _save_frame(canvas, out_dir, idx):
     canvas.save(out_dir / f"frame_{idx:02d}.png")
 
 
-def gen_walk_frames(n=8, scale=1.15, color=(34, 40, 58), ghost=1.0, out_name="walk"):
+def gen_walk_frames(n=8, scale=1.15, faction="janissary", color=None, sash_color=None,
+                     ghost=1.0, out_name="walk"):
     """Yuruyus dongusu: bacaklar karsit yonde sallanir, govde iki kez
     zipliyormus gibi hafifce bobbing yapar, kilic kolu ters fazda sallanir."""
     out_dir = CHAR_DIR / out_name
@@ -208,31 +301,48 @@ def gen_walk_frames(n=8, scale=1.15, color=(34, 40, 58), ghost=1.0, out_name="wa
         arm_swing = -phase * 16
         canvas = Image.new("RGBA", (FRAME_W, FRAME_H), (0, 0, 0, 0))
         d = ImageDraw.Draw(canvas)
-        draw_soldier(d, CHAR_CX, CHAR_BASE_Y, scale=scale, color=color,
-                     leg_phase=phase, bob=bob, sword_angle=8 + arm_swing)
+        draw_character(d, CHAR_CX, CHAR_BASE_Y, scale=scale, faction=faction, color=color,
+                        sash_color=sash_color, leg_phase=phase, bob=bob, sword_angle=8 + arm_swing)
         if ghost < 1.0:
             canvas.putalpha(canvas.split()[-1].point(lambda a, g=ghost: int(a * g)))
         _save_frame(canvas, out_dir, i)
     print(f"-> {out_dir} ({n} kare)")
 
 
-def gen_fight_frames(n=8, scale=1.3, color=(34, 40, 58)):
+def gen_flee_frames(n=8, scale=0.8, faction="safavid", color=None, sash_color=None, out_name="flee"):
+    """Panikle kacan dusman askeri: yuruyustekinden daha genis/hizli bacak
+    salinimi ve daha belirgin govde bobbing'i ile 'koşuyor' hissi verir."""
+    out_dir = CHAR_DIR / out_name
+    for i in range(n):
+        t = i / n
+        phase = math.sin(2 * math.pi * t)
+        bob = (1 - abs(phase)) * 14
+        arm_swing = phase * 55  # kilic/kol panikle sallaniyor
+        canvas = Image.new("RGBA", (FRAME_W, FRAME_H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(canvas)
+        draw_character(d, CHAR_CX, CHAR_BASE_Y, scale=scale, faction=faction, color=color,
+                        sash_color=sash_color, leg_phase=phase * 1.3, bob=bob, sword_angle=20 + arm_swing)
+        _save_frame(canvas, out_dir, i)
+    print(f"-> {out_dir} ({n} kare)")
+
+
+def gen_fight_frames(n=8, scale=1.3, faction="janissary", color=None, sash_color=None, out_name="fight"):
     """Kilic sallama dongusu: kol genis bir yaydan ileri-geri savrulur,
     bacaklar hafifce denge icin acilir/kapanir."""
-    out_dir = CHAR_DIR / "fight"
+    out_dir = CHAR_DIR / out_name
     for i in range(n):
         t = i / n
         sword_angle = math.sin(2 * math.pi * t) * 75
         leg_phase = math.sin(2 * math.pi * t) * 0.3
         canvas = Image.new("RGBA", (FRAME_W, FRAME_H), (0, 0, 0, 0))
         d = ImageDraw.Draw(canvas)
-        draw_soldier(d, CHAR_CX, CHAR_BASE_Y, scale=scale, color=color,
-                     leg_phase=leg_phase, bob=0, sword_angle=sword_angle)
+        draw_character(d, CHAR_CX, CHAR_BASE_Y, scale=scale, faction=faction, color=color,
+                        sash_color=sash_color, leg_phase=leg_phase, bob=0, sword_angle=sword_angle)
         _save_frame(canvas, out_dir, i)
     print(f"-> {out_dir} ({n} kare)")
 
 
-def gen_stagger_frames(n=8, scale=1.3, color=(40, 34, 28)):
+def gen_stagger_frames(n=8, scale=1.3, faction="janissary", color=None, sash_color=None):
     """Toz sahnesi icin agir, kisa adimli, soluk (hayalet) sendeleme dongusu."""
     out_dir = CHAR_DIR / "stagger"
     for i in range(n):
@@ -241,9 +351,25 @@ def gen_stagger_frames(n=8, scale=1.3, color=(40, 34, 28)):
         bob = (1 - abs(phase)) * 5
         canvas = Image.new("RGBA", (FRAME_W, FRAME_H), (0, 0, 0, 0))
         d = ImageDraw.Draw(canvas)
-        draw_soldier(d, CHAR_CX, CHAR_BASE_Y, scale=scale, color=color,
-                     leg_phase=phase, bob=bob, sword_angle=14)
+        draw_character(d, CHAR_CX, CHAR_BASE_Y, scale=scale, faction=faction, color=color,
+                        sash_color=sash_color, leg_phase=phase, bob=bob, sword_angle=14)
         canvas.putalpha(canvas.split()[-1].point(lambda a: int(a * 0.5)))
+        _save_frame(canvas, out_dir, i)
+    print(f"-> {out_dir} ({n} kare)")
+
+
+def gen_sultan_idle_frames(n=6, scale=1.5):
+    """4. Murad icin sakin, otoriter bir 'bekleme' animasyonu: hafif nefes
+    alma bobbing'i + elindeki asayi yavasca one-arkaya oynatma."""
+    out_dir = CHAR_DIR / "sultan"
+    for i in range(n):
+        t = i / n
+        bob = (math.sin(2 * math.pi * t) + 1) * 2.5
+        sway = math.sin(2 * math.pi * t) * 10
+        canvas = Image.new("RGBA", (FRAME_W, FRAME_H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(canvas)
+        draw_character(d, CHAR_CX, CHAR_BASE_Y, scale=scale, faction="sultan",
+                        leg_phase=0.0, bob=bob, sword_angle=25 + sway)
         _save_frame(canvas, out_dir, i)
     print(f"-> {out_dir} ({n} kare)")
 
@@ -408,10 +534,26 @@ def main():
     scene2_siege_dawn()
     scene3_gate_broken()
     scene4_dust_fade()
-    gen_walk_frames(n=8, scale=1.15, color=(34, 40, 58), out_name="walk")
-    gen_walk_frames(n=8, scale=0.65, color=(30, 24, 20), ghost=0.85, out_name="walk_far")
-    gen_fight_frames(n=8, scale=1.3, color=(34, 40, 58))
-    gen_stagger_frames(n=8, scale=1.3, color=(40, 34, 28))
+
+    # Genc Osman: yeniceri, kirmizi ibrisim kusagiyla grup icinde one cikan figur
+    gen_walk_frames(n=8, scale=1.15, faction="janissary", sash_color=(190, 40, 50), out_name="walk")
+    gen_walk_frames(n=8, scale=0.65, faction="janissary", color=(40, 44, 60), sash_color=(70, 46, 40),
+                     ghost=0.85, out_name="walk_far")
+    gen_fight_frames(n=8, scale=1.3, faction="janissary", sash_color=(190, 40, 50))
+    gen_stagger_frames(n=8, scale=1.3, faction="janissary", sash_color=(190, 40, 50))
+
+    # arkadaki sade yeniceri yoldaslari (kirmizi kusak yok, Genc Osman'i one cikarmak icin)
+    gen_walk_frames(n=8, scale=0.95, faction="janissary", sash_color=(70, 70, 78),
+                     out_name="companion_a")
+    gen_walk_frames(n=8, scale=0.85, faction="janissary", sash_color=(70, 70, 78),
+                     out_name="companion_b")
+
+    # safevi dusman askeri: kapidan kacisan, kucuk/arka plandaki dusmanlar dahil
+    gen_flee_frames(n=8, scale=0.75, faction="safavid", out_name="flee_a")
+    gen_flee_frames(n=8, scale=0.6, faction="safavid", out_name="flee_b")
+
+    # IV. Murad: kusatmayi yoneten padisah, sakin/otoriter bekleme animasyonu
+    gen_sultan_idle_frames(n=6, scale=1.5)
 
 
 if __name__ == "__main__":

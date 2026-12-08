@@ -32,9 +32,19 @@ VERSES = [
     {
         "bg": "scene1.png",
         "bounds": (23.0, 34.0, 56.0),
-        "anim": {"dir": "walk", "fps": 8, "height": 620,
-                  "x": "80+(main_w-overlay_w-160)*(t/{dur:.3f})",
-                  "y": "main_h-overlay_h-140"},
+        # Genc Osman yeniceri alayi icinde yuruyor — iki yoldasi arkada/daha
+        # kucuk (grubun parcasi oldugunu gostermek icin), kendisi onde/buyuk.
+        "anims": [
+            {"dir": "companion_b", "fps": 8, "height": 360,
+             "x": "10+(main_w-overlay_w-220)*(t/{dur:.3f})*1.05",
+             "y": "980-overlay_h"},
+            {"dir": "companion_a", "fps": 8, "height": 410,
+             "x": "180+(main_w-overlay_w-260)*(t/{dur:.3f})*0.95",
+             "y": "1040-overlay_h"},
+            {"dir": "walk", "fps": 8, "height": 620,
+             "x": "80+(main_w-overlay_w-160)*(t/{dur:.3f})",
+             "y": "main_h-overlay_h-140"},
+        ],
         "lines": [
             "Genç Osman dediğin bir küçük uşak",
             "Beline bağlamış ibrişim kuşak",
@@ -45,9 +55,15 @@ VERSES = [
     {
         "bg": "scene2.png",
         "bounds": (56.0, 78.0, 99.0),
-        "anim": {"dir": "walk_far", "fps": 6, "height": 300,
-                  "x": "(main_w-overlay_w)/2-60+40*sin(2*PI*t/6)",
-                  "y": "main_h*0.56-overlay_h/2"},
+        # IV. Murad kusatmayi yonetiyor (on planda), uzakta ordu sutunu yuruyor.
+        "anims": [
+            {"dir": "walk_far", "fps": 6, "height": 300,
+             "x": "(main_w-overlay_w)/2-60+40*sin(2*PI*t/6)",
+             "y": "main_h*0.56-overlay_h/2"},
+            {"dir": "sultan", "fps": 4, "height": 700,
+             "x": "(main_w-overlay_w)/2+60",
+             "y": "main_h-overlay_h-130"},
+        ],
         "lines": [
             "Bağdadın içine girilmez yastan",
             "Her ana doğurmaz böyle bir aslan",
@@ -58,9 +74,18 @@ VERSES = [
     {
         "bg": "scene3.png",
         "bounds": (99.0, 123.0, 144.0),
-        "anim": {"dir": "fight", "fps": 10, "height": 760,
-                  "x": "(main_w-overlay_w)/2",
-                  "y": "main_h-overlay_h-120"},
+        # Genc Osman kapida savasiyor, iki safevi askeri onunden kacisiyor.
+        "anims": [
+            {"dir": "flee_b", "fps": 9, "height": 340,
+             "x": "main_w*0.72+120*(t/{dur:.3f})",
+             "y": "main_h-overlay_h-100"},
+            {"dir": "flee_a", "fps": 9, "height": 400,
+             "x": "main_w*0.12-140*(t/{dur:.3f})",
+             "y": "main_h-overlay_h-90"},
+            {"dir": "fight", "fps": 10, "height": 760,
+             "x": "(main_w-overlay_w)/2",
+             "y": "main_h-overlay_h-120"},
+        ],
         "lines": [
             "Bağdadın kapısın Genç Osman açtı",
             "Düşmanın cümlesi önünden kaçtı",
@@ -71,10 +96,12 @@ VERSES = [
     {
         "bg": "scene4.png",
         "bounds": (144.0, 161.0, None),  # None -> sarkinin gercek bitisiyle degistirilecek
-        "anim": {"dir": "stagger", "fps": 5, "height": 620,
-                  "x": "(main_w-overlay_w)/2-30*(t/{dur:.3f})",
-                  "y": "main_h-overlay_h-160",
-                  "fade_out": 8.0},
+        "anims": [
+            {"dir": "stagger", "fps": 5, "height": 620,
+             "x": "(main_w-overlay_w)/2-30*(t/{dur:.3f})",
+             "y": "main_h-overlay_h-160",
+             "fade_out": 8.0},
+        ],
         "lines": [
             "Askerin ucu göründü Van'dan",
             "Kılıcın kabzası görünmez kandan",
@@ -191,33 +218,39 @@ def build_video(path: Path, song_duration: float):
         inputs += ["-loop", "1", "-t", f"{dur:.3f}", "-i", str(BG_DIR / verse["bg"])]
         input_count += 1
 
-        anim = verse["anim"]
-        char_input_idx = input_count
-        inputs += [
-            "-stream_loop", "-1", "-framerate", str(anim["fps"]), "-t", f"{dur:.3f}",
-            "-i", str(CHAR_DIR / anim["dir"] / "frame_%02d.png"),
-        ]
-        input_count += 1
-
-        x_expr = anim["x"].format(dur=dur)
-        y_expr = anim["y"].format(dur=dur) if "{dur" in anim["y"] else anim["y"]
-
-        fade = ""
-        if "fade_out" in anim:
-            fd = anim["fade_out"]
-            fst = max(dur - fd, 0.0)
-            fade = f",fade=t=out:st={fst:.3f}:d={fd:.3f}:alpha=1"
-
         filters.append(
             f"[{bg_input_idx}:v]scale={W}:{H}:force_original_aspect_ratio=increase,"
-            f"crop={W}:{H},fps={FPS},format=yuv420p[bg{i}]"
+            f"crop={W}:{H},fps={FPS},format=yuv420p[bg{i}_0]"
         )
-        filters.append(
-            f"[{char_input_idx}:v]scale=-1:{anim['height']},format=rgba{fade}[ch{i}]"
-        )
-        filters.append(
-            f"[bg{i}][ch{i}]overlay=x='{x_expr}':y='{y_expr}'[v{i}]"
-        )
+
+        # birden fazla karakter ust uste binebilir (ana figur + yoldaslar/
+        # dusmanlar); her biri bir onceki katmanin uzerine overlay edilir.
+        layer_label = f"bg{i}_0"
+        for j, anim in enumerate(verse["anims"]):
+            char_input_idx = input_count
+            inputs += [
+                "-stream_loop", "-1", "-framerate", str(anim["fps"]), "-t", f"{dur:.3f}",
+                "-i", str(CHAR_DIR / anim["dir"] / "frame_%02d.png"),
+            ]
+            input_count += 1
+
+            x_expr = anim["x"].format(dur=dur)
+            y_expr = anim["y"].format(dur=dur) if "{dur" in anim["y"] else anim["y"]
+
+            fade = ""
+            if "fade_out" in anim:
+                fd = anim["fade_out"]
+                fst = max(dur - fd, 0.0)
+                fade = f",fade=t=out:st={fst:.3f}:d={fd:.3f}:alpha=1"
+
+            filters.append(
+                f"[{char_input_idx}:v]scale=-1:{anim['height']},format=rgba{fade}[ch{i}_{j}]"
+            )
+            next_label = f"v{i}" if j == len(verse["anims"]) - 1 else f"bg{i}_{j + 1}"
+            filters.append(
+                f"[{layer_label}][ch{i}_{j}]overlay=x='{x_expr}':y='{y_expr}'[{next_label}]"
+            )
+            layer_label = next_label
 
     concat_inputs = "".join(f"[v{i}]" for i in range(n))
     filters.append(f"{concat_inputs}concat=n={n}:v=1:a=0[outv]")
