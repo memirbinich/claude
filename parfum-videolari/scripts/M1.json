@@ -2,7 +2,7 @@
   "id": "M1",
   "title": "YSL Y'nin muadili: Bargello 707",
   "hook_text": "BARGELLO 707 🆚 YSL Y",
-  "research_note": "Bargello 707, Bargello'nun yaygın kod-muadil eşleşme tablolarında (karekod.org, eniyilerden.com) YSL Y Eau de Parfum'un muadili olarak listeleniyor; ürün de 'woody edp erkek' olarak satılıyor (Akakçe). YSL Y EDP'nin nota piramidi birden fazla perakendeci sayfasında (Lookfantastic, Selfridges, Proshop) çapraz kontrol edildi: üst=bergamot/zencefil/elma, orta=adaçayı/ardıç/sardunya, alt=tonka fasulyesi/günlük(olibanum)/vetiver — kaynaklar birebir aynı değil ama bu üçü tutarlı çıkıyor. ÖNEMLİ: Kalıcılık ve 'orijinale ne kadar yakın kokuyor' gibi duyusal iddialar video metnine KONULMADI çünkü bunlar ancak kendi testinle doğrulanabilir (brif kuralı); script bilinen nota profiline ve kime uygun olabileceğine odaklanıyor, izleyiciyi kendi deneyimini yorumlara yazmaya davet ediyor. Fiyatı çekim günü teyit et. İlk sahnede Bargello 707 ile orijinal YSL Y görseli yan yana gösteriliyor (kullanıcı tarafından sağlanan ürün fotoğrafı).",
+  "research_note": "Bargello 707, Bargello'nun yaygın kod-muadil eşleşme tablolarında (karekod.org, eniyilerden.com) YSL Y Eau de Parfum'un muadili olarak listeleniyor; ürün de 'woody edp erkek' olarak satılıyor (Akakçe). YSL Y EDP'nin nota piramidi birden fazla perakendeci sayfasında (Lookfantastic, Selfridges, Proshop) çapraz kontrol edildi: üst=bergamot/zencefil/elma, orta=adaçayı/ardıç/sardunya, alt=tonka fasulyesi/günlük(olibanum)/vetiver — kaynaklar birebir aynı değil ama bu üçü tutarlı çıkıyor. ÖNEMLİ: Kalıcılık ve 'orijinale ne kadar yakın kokuyor' gibi duyusal iddialar video metnine KONULMADI çünkü bunlar ancak kendi testinle doğrulanabilir (brif kuralı); script bilinen nota profiline ve kime uygun olabileceğine odaklanıyor, izleyiciyi kendi deneyimini yorumlara yazmaya davet ediyor. Fiyatı çekim günü teyit et. İlk sahnede Bargello 707 ile orijinal YSL Y görseli yan yana gösteriliyor (kullanıcı tarafından sağlanan ürün fotoğrafı). Not sırası açılış→kalp→dip olacak şekilde düzenlendi (açılışı atlayıp direkt kalbe geçmek mantıksız kaçıyordu); her nota sahnesinde orijinal YSL Y ile paylaşılan ortak nota/akor açıkça söyleniyor (bu da piramit kaynaklarına dayanıyor, duyusal bir 'ne kadar benzer kokuyor' iddiası değil).",
   "scenes": [
     {
       "vo": "YSL Y'nin muadili olarak gösterilen bir ürün var: Bargello 707.",
@@ -12,14 +12,21 @@
       "price_tag": null
     },
     {
-      "vo": "Orta notasında adaçayı, ardıç ve sardunya var. Y'yi tanıyanların bildiği o ferah, baharatlı kalp burada da duruyor.",
+      "vo": "Açılışta bergamot, zencefil ve elma var. Y'nin ilk saniyelerdeki o ferah açılışıyla aynı aileden.",
+      "on_screen": "AÇILIŞ 🍊 BERGAMOT · ZENCEFİL · ELMA",
+      "clip": "06.mp4",
+      "note_icon": "citrus",
+      "price_tag": null
+    },
+    {
+      "vo": "Kalp notasında adaçayı, ardıç ve sardunya var. Y'yi tanıyanların bildiği o ferah, baharatlı kalp burada da duruyor.",
       "on_screen": "KALP NOTASI 🌿 ADAÇAYI · ARDIÇ · SARDUNYA",
       "clip": "02.mp4",
       "note_icon": "leaf",
       "price_tag": null
     },
     {
-      "vo": "Alt notada tonka fasulyesi, günlük ve vetiver var. Sıcak ve biraz tatlı bir iz bırakan taraf bu.",
+      "vo": "Dip notada tonka fasulyesi, günlük ve vetiver var. Y'nin imzası sayılan o vetiver burada da var; sıcak ve biraz tatlı bir iz bırakıyor.",
       "on_screen": "DİP NOTA 🔥 TONKA · GÜNLÜK · VETİVER",
       "clip": "03.mp4",
       "note_icon": "amber",
