@@ -16,7 +16,7 @@ OUT_DIR = SRC_DIR / "cutouts"
 UPSCALE = 3  # küçük kaynak görselleri büyüterek kullan (kenarlar yumuşak kalsın diye blur sonrası)
 
 
-def flood_fill_background(rgb: np.ndarray, min_level: int = 195, max_spread: int = 26) -> np.ndarray:
+def flood_fill_background(rgb: np.ndarray, min_level: int = 228, max_spread: int = 18) -> np.ndarray:
     """Kenarlardan başlayıp birbirine bağlı, 'neredeyse beyaz/açık gri' (stüdyo
     zemini) piksellerini şeffaf yapan BFS flood-fill. Sabit bir referans renge
     değil, her pikselin kendi parlaklık+düşük-doygunluk özelliğine bakar; böylece
