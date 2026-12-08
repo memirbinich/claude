@@ -66,22 +66,60 @@ def compute_scene_durations_proportional(scenes, total_audio_dur):
     return durs
 
 
+SNAP_WINDOW = 2.0  # orantili tahminin, gercek bir duraklamaya "yapisabilecegi" azami mesafe (s)
+
+
 def compute_scene_durations(scenes, total_audio_dur, audio_path: Path):
+    """Once karakter-uzunluguna orantili kaba sinir tahminleri cikarilir.
+    Sesteki GERCEK uzun duraklama sayisi tam beklenen sinir sayisina esitse
+    (normal durum — her sahne tek cumle oldugu icin), tespit edilen
+    duraklamalar SIRAYLA dogrudan sinir olarak kullanilir (en guvenilir yol).
+    Sayi tutmazsa, orantili tahminler sese gore MONOTONIK (sirayi bozmadan)
+    en yakin duraklamaya yapistirilir; o da bulunamazsa o tek sinir icin
+    orantili tahminde kalinir."""
     expected_gaps = len(scenes) - 1
+    prop_durs = compute_scene_durations_proportional(scenes, total_audio_dur)
+    prop_boundaries = []
+    acc = 0.0
+    for d in prop_durs[:-1]:
+        acc += d
+        prop_boundaries.append(acc)
+
     silences = detect_long_silences(audio_path)
-    if len(silences) != expected_gaps:
-        print(
-            f"UYARI: seste {len(silences)} uzun duraklama bulundu, "
-            f"{expected_gaps} bekleniyordu (sahne sayisi={len(scenes)}). "
-            f"Orantili (daha az kesin) yonteme dusuluyor — script'i tek-cumlelik "
-            f"sahnelere bolmek senkronu duzeltir."
-        )
-        return compute_scene_durations_proportional(scenes, total_audio_dur)
-    boundaries = [(s + e) / 2 for s, e in silences]
+    # seste konusma bitince kalan "kuyruk sessizligi" bir sahne siniri degildir
+    TAIL_MARGIN = 2.0
+    silences = [(s, e) for s, e in silences if (total_audio_dur - s) > TAIL_MARGIN]
+    mids = sorted((s + e) / 2 for s, e in silences)
+    print(f"Tespit edilen uzun duraklama: {len(mids)} (beklenen sinir sayisi: {expected_gaps})")
+
+    if len(mids) == expected_gaps:
+        snapped = mids
+    else:
+        print("UYARI: duraklama sayisi tutmuyor, sirayi bozmayan en-yakin-eslestirmeye dusuluyor.")
+        snapped = []
+        ptr = 0
+        unmatched = 0
+        for pb in prop_boundaries:
+            best_i, best_dist = None, None
+            for i in range(ptr, len(mids)):
+                dist = abs(mids[i] - pb)
+                if dist < SNAP_WINDOW and (best_dist is None or dist < best_dist):
+                    best_i, best_dist = i, dist
+                elif best_i is not None and mids[i] - pb > SNAP_WINDOW:
+                    break
+            if best_i is not None:
+                snapped.append(mids[best_i])
+                ptr = best_i + 1
+            else:
+                unmatched += 1
+                snapped.append(pb)
+        if unmatched:
+            print(f"  ({unmatched} sinir icin yakinda duraklama bulunamadi, orantili tahmine dusuldu.)")
+
     durs = []
     prev = 0.0
-    for b in boundaries:
-        durs.append(b - prev)
+    for b in snapped:
+        durs.append(max(b - prev, 0.05))
         prev = b
     durs.append(total_audio_dur - prev)
     durs[-1] += OUTRO_EXTRA
