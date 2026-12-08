@@ -22,6 +22,8 @@ AUDIO_MUSIC_DIR = ROOT / "audio" / "music"
 FONTS_DIR = ROOT / "fonts"
 OUTPUT_DIR = ROOT / "output"
 TMP_ROOT = ROOT / ".tmp"
+STAGE_BG = ROOT / "assets" / "bg" / "stage_bg.png"
+CUTOUTS_DIR = ROOT / "assets" / "products" / "cutouts"
 
 WIDTH, HEIGHT, FPS = 1080, 1920, 30
 WORDS_PER_SEC = 2.5
@@ -230,7 +232,46 @@ def build_scene_audio_and_timing(video_id: str, data: dict, tmp_dir: Path):
     return vo_full, timings
 
 
-def build_scene_video(clip_path, duration, out_path):
+def build_stage_scene_video(product_name, duration, out_path):
+    """Klip yoksa: koyu spotlight/stage arka planı + (varsa) ürün kesimi (PNG,
+    şeffaf arka plan) ile 'yüzsüz motion graphic' sahnesi üretir. Arka plan
+    yavaşça yakınlaşır (zoompan); ürün hafifçe yüzer (sinüs ile y bobbing)."""
+    nframes = max(int(round(duration * FPS)), 1)
+    cmd = ["ffmpeg", "-y", "-loop", "1", "-i", str(STAGE_BG)]
+
+    product_path = (CUTOUTS_DIR / f"{product_name}.png") if product_name else None
+    have_product = bool(product_path and product_path.exists())
+    if have_product:
+        cmd += ["-loop", "1", "-i", str(product_path)]
+
+    bg_chain = (
+        f"[0:v]scale={WIDTH}:{HEIGHT},"
+        f"zoompan=z='min(zoom+0.0006,1.07)':d={nframes}:s={WIDTH}x{HEIGHT}:fps={FPS}[bg]"
+    )
+    if have_product:
+        filter_complex = (
+            f"{bg_chain};"
+            f"[1:v]scale={int(WIDTH * 0.62)}:-1[prod];"
+            f"[bg][prod]overlay="
+            f"x='(W-w)/2':"
+            f"y='(H*0.27-h/2)+16*sin(2*PI*t/3.3)':"
+            f"eval=frame:shortest=1[v]"
+        )
+        map_out = "[v]"
+    else:
+        filter_complex = bg_chain
+        map_out = "[bg]"
+
+    cmd += [
+        "-filter_complex", filter_complex, "-map", map_out,
+        "-t", f"{duration:.3f}", "-r", str(FPS), "-an",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+        str(out_path),
+    ]
+    run(cmd)
+
+
+def build_scene_video(clip_path, duration, out_path, product_image=None):
     if clip_path and clip_path.exists():
         src_dur = ffprobe_duration(clip_path)
         if src_dur >= duration:
@@ -254,6 +295,10 @@ def build_scene_video(clip_path, duration, out_path):
                 str(out_path),
             ]
         run(cmd)
+    elif STAGE_BG.exists():
+        # Gerçek klip yok: yüzsüz "spotlight/stage" motion-graphic şablonunu kullan
+        # (koyu arka plan + varsa ürün kesimi, hafif zoom/bobbing animasyonlu).
+        build_stage_scene_video(product_image, duration, out_path)
     else:
         label = clip_path.name if clip_path else "klip yok"
         text = f"KLİP EKSİK\n{label}".replace("'", "")
@@ -285,7 +330,7 @@ ScaledBorderAndShadow: yes
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Caption,{FONT_NAME},66,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,4,0,5,{CAPTION_MARGIN_L},{CAPTION_MARGIN_R},0,1
 Style: OnScreen,{FONT_NAME},56,&H00FFFFFF,&H000000FF,&H80000000,&H00000000,1,0,0,0,100,100,0,0,3,20,0,8,60,60,{on_screen_marginv},1
-Style: Hook,{FONT_NAME},78,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,5,0,5,60,{CAPTION_MARGIN_R},0,1
+Style: Hook,{FONT_NAME},78,&H0033C8FF,&H000000FF,&H00101018,&H00000000,1,0,0,0,100,100,0,0,1,6,2,5,60,{CAPTION_MARGIN_R},0,1
 Style: PriceTag,{FONT_NAME},44,&H00102030,&H000000FF,&H1400D4FF,&H00000000,1,0,0,0,100,100,0,0,3,18,0,7,40,40,140,1
 
 [Events]
@@ -370,7 +415,7 @@ def build_hook_event(data, timings):
         return [], 0.0  # zaten ilk sahnenin ekran yazısıyla aynı, tekrar gösterme
     end = min(3.0, timings[0].end)
     text = escape_ass(hook_text)
-    event = f"Dialogue: 1,{fmt_ass_time(0)},{fmt_ass_time(end)},Hook,,0,0,0,,{text}"
+    event = f"Dialogue: 1,{fmt_ass_time(0)},{fmt_ass_time(end)},Hook,,0,0,0,,{{\\blur2}}{text}"
     return [event], end
 
 
@@ -502,8 +547,9 @@ def render_video(video_id: str, json_path: Path):
         for st in timings:
             clip_name = st.scene.get("clip")
             clip_path = (clips_dir / clip_name) if clip_name else None
+            product_image = st.scene.get("product_image")
             seg_path = tmp_dir / f"scene_{st.index:02d}.mp4"
-            build_scene_video(clip_path, st.duration, seg_path)
+            build_scene_video(clip_path, st.duration, seg_path, product_image=product_image)
             scene_video_paths.append(seg_path)
 
         concat_list = tmp_dir / "concat.txt"
