@@ -128,6 +128,119 @@ def estimate_word_boundaries(text: str, duration: float):
     return out
 
 
+PUNCT_CHUNK_RE = re.compile(r"[^.,:;?!]+[.,:;?!]|[^.,:;?!]+$")
+
+
+def split_into_punct_chunks(text: str):
+    """Metni nokta/virgül/iki nokta/soru/ünlem gibi işaretlerden böler.
+    Speechma gibi bir TTS her işaretten sonra kısa bir duraklama yapar;
+    bu da ses dosyasındaki gerçek sessizlik aralıklarıyla eşleştirilecek
+    'doğal' metin parçalarını verir."""
+    return [p.strip() for p in PUNCT_CHUNK_RE.findall(text) if p.strip()]
+
+
+def detect_silence_gaps(path: Path, noise_db: float = -30.0, min_dur: float = 0.12):
+    """ffmpeg silencedetect ile sessizlik aralıklarını (start, end) olarak döner."""
+    try:
+        out = run([
+            "ffmpeg", "-i", str(path),
+            "-af", f"silencedetect=noise={noise_db}dB:d={min_dur}",
+            "-f", "null", "-",
+        ], check=False).stdout.decode(errors="ignore")
+    except Exception:  # noqa: BLE001
+        return []
+    starts = [float(m) for m in re.findall(r"silence_start:\s*(-?[0-9.]+)", out)]
+    end_dur_pairs = re.findall(r"silence_end:\s*(-?[0-9.]+)\s*\|\s*silence_duration:\s*(-?[0-9.]+)", out)
+    ends = [float(e) for e, _d in end_dur_pairs]
+    return list(zip(starts, ends))
+
+
+def build_timings_from_silence(prerecorded: Path, scenes, total_dur: float):
+    """Sahne/kelime zamanlamasını, mp3'teki gerçek sessizlik aralıklarını
+    metnin noktalama-parçalarıyla eşleştirerek kurar (oranlı/tahmini bölme
+    yerine). Uygun değilse (sessizlik sayısı metinle uyuşmuyorsa) None döner,
+    çağıran taraf oranlı tahmine düşer."""
+    chunk_meta = []  # (scene_index, chunk_text)
+    for i, scene in enumerate(scenes):
+        chunks = split_into_punct_chunks(scene["vo"])
+        if not chunks:
+            chunks = [scene["vo"]]
+        for c in chunks:
+            chunk_meta.append((i, c))
+
+    if len(chunk_meta) < 2:
+        return None
+
+    raw_gaps = detect_silence_gaps(prerecorded)
+    interior = [(s, e) for s, e in raw_gaps if s > 0.05 and e < total_dur - 0.05]
+    interior.sort(key=lambda g: g[0])
+
+    needed = len(chunk_meta) - 1
+    found = len(interior)
+
+    if found > needed:
+        # en kısa (muhtemelen gürültü) aralıkları at, zamana göre sırala
+        interior.sort(key=lambda g: g[1] - g[0], reverse=True)
+        interior = interior[:needed]
+        interior.sort(key=lambda g: g[0])
+    elif found < needed:
+        # eksik aralıkları, aynı sahne içindeki en küçük komşu parçaları
+        # birleştirerek telafi et (sahne sınırlarını asla birleştirme)
+        deficit = needed - found
+        if deficit > 2:
+            return None  # fark çok büyük, güvenli tahmine düş
+        merges_done = 0
+        guard = 0
+        while merges_done < deficit and guard < 50:
+            guard += 1
+            best_idx = None
+            best_len = None
+            for i in range(len(chunk_meta) - 1):
+                si, ti = chunk_meta[i]
+                sj, tj = chunk_meta[i + 1]
+                if si != sj:
+                    continue  # sahne sınırını koru
+                total_len = len(ti) + len(tj)
+                if best_len is None or total_len < best_len:
+                    best_len = total_len
+                    best_idx = i
+            if best_idx is None:
+                return None  # birleştirilecek aynı-sahne komşu kalmadı
+            si, ti = chunk_meta[best_idx]
+            _sj, tj = chunk_meta[best_idx + 1]
+            chunk_meta[best_idx:best_idx + 2] = [(si, f"{ti} {tj}")]
+            merges_done += 1
+        needed = len(chunk_meta) - 1
+        if needed != found:
+            return None
+
+    # Sınır noktaları: her aralığın orta noktası
+    edges = [0.0] + [(s + e) / 2.0 for s, e in interior] + [total_dur]
+    if len(edges) != len(chunk_meta) + 1:
+        return None
+
+    scene_chunks = {}
+    for idx, (scene_idx, chunk_text) in enumerate(chunk_meta):
+        seg_start, seg_end = edges[idx], edges[idx + 1]
+        scene_chunks.setdefault(scene_idx, []).append((seg_start, seg_end, chunk_text))
+
+    timings = []
+    for i, scene in enumerate(scenes):
+        chunks = scene_chunks.get(i)
+        if not chunks:
+            return None
+        scene_start = chunks[0][0]
+        scene_end = chunks[-1][1]
+        words = []
+        for seg_start, seg_end, chunk_text in chunks:
+            chunk_dur = max(seg_end - seg_start, 0.01)
+            rel_offset = seg_start - scene_start
+            for a, b, w in estimate_word_boundaries(chunk_text, chunk_dur):
+                words.append((rel_offset + a, rel_offset + b, w))
+        timings.append(SceneTiming(scene, i, scene_start, scene_end - scene_start, words))
+    return timings
+
+
 OPENAI_TTS_URL = "https://api.openai.com/v1/audio/speech"
 OPENAI_TTS_MODEL = "tts-1"
 OPENAI_TTS_VOICE = "onyx"
@@ -239,6 +352,13 @@ def build_scene_audio_and_timing(video_id: str, data: dict, tmp_dir: Path):
     if prerecorded.exists():
         print(f"  Mevcut seslendirme kullanılıyor: {prerecorded}")
         total_dur = ffprobe_duration(prerecorded)
+
+        timings = build_timings_from_silence(prerecorded, scenes, total_dur)
+        if timings is not None:
+            print("  (sahne/kelime zamanlaması mp3'teki gerçek duraklamalara göre hizalandı)")
+            return prerecorded, timings
+
+        print("  [uyarı] duraklama hizalaması tutmadı, oranlı tahmine düşülüyor.")
         word_counts = [max(len(s["vo"].split()), 1) for s in scenes]
         total_words = sum(word_counts)
         timings = []
