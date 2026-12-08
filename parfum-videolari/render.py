@@ -308,20 +308,41 @@ def build_scene_audio_and_timing(video_id: str, data: dict, tmp_dir: Path):
 def build_stage_scene_video(product_name, duration, out_path):
     """Klip yoksa: koyu spotlight/stage arka planı + (varsa) ürün kesimi (PNG,
     şeffaf arka plan) ile 'yüzsüz motion graphic' sahnesi üretir. Arka plan
-    yavaşça yakınlaşır (zoompan); ürün hafifçe yüzer (sinüs ile y bobbing)."""
+    yavaşça yakınlaşır (zoompan); ürün hafifçe yüzer (sinüs ile y bobbing).
+    product_name bir liste/tuple ise (örn. [muadil, orijinal]) iki ürün
+    yan yana gösterilir (karşılaştırma/"muadili" sahnesi için)."""
     nframes = max(int(round(duration * FPS)), 1)
     cmd = ["ffmpeg", "-y", "-loop", "1", "-i", str(STAGE_BG)]
 
-    product_path = (CUTOUTS_DIR / f"{product_name}.png") if product_name else None
-    have_product = bool(product_path and product_path.exists())
-    if have_product:
-        cmd += ["-loop", "1", "-i", str(product_path)]
+    names = list(product_name) if isinstance(product_name, (list, tuple)) else ([product_name] if product_name else [])
+    paths = [CUTOUTS_DIR / f"{n}.png" for n in names if n]
+    paths = [p for p in paths if p.exists()]
 
     bg_chain = (
         f"[0:v]scale={WIDTH}:{HEIGHT},"
         f"zoompan=z='min(zoom+0.0006,1.07)':d={nframes}:s={WIDTH}x{HEIGHT}:fps={FPS}[bg]"
     )
-    if have_product:
+
+    if len(paths) >= 2:
+        p1, p2 = paths[0], paths[1]
+        cmd += ["-loop", "1", "-i", str(p1), "-loop", "1", "-i", str(p2)]
+        half_w = int(WIDTH * 0.40)
+        filter_complex = (
+            f"{bg_chain};"
+            f"[1:v]scale={half_w}:-1[prod1];"
+            f"[2:v]scale={half_w}:-1[prod2];"
+            f"[bg][prod1]overlay="
+            f"x='(W*0.27-w/2)':"
+            f"y='(H*0.27-h/2)+14*sin(2*PI*t/3.3)':"
+            f"eval=frame:shortest=1[bg1];"
+            f"[bg1][prod2]overlay="
+            f"x='(W*0.73-w/2)':"
+            f"y='(H*0.27-h/2)+14*sin(2*PI*t/3.3+PI)':"
+            f"eval=frame:shortest=1[v]"
+        )
+        map_out = "[v]"
+    elif len(paths) == 1:
+        cmd += ["-loop", "1", "-i", str(paths[0])]
         filter_complex = (
             f"{bg_chain};"
             f"[1:v]scale={int(WIDTH * 0.62)}:-1[prod];"
