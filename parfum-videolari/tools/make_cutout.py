@@ -3,6 +3,15 @@
 yumuşak gölgeli, büyütülmüş PNG kesimler üretir.
 
 Kullanım: python3 tools/make_cutout.py bargello_707 khamrah club_de_nuit_intense laventure
+
+Bazı resmi marka görselleri (örn. Dior) düz beyaz yerine şişenin etrafında
+yumuşak renkli bir "halo" ışığıyla geliyor; bu durumda varsayılan eşik o
+halo'yu zemin saymayıp şeffaflaştıramaz. Böyle görseller için eşiği gevşet:
+    python3 tools/make_cutout.py --min-level 150 --max-spread 90 dior_sauvage
+
+Gevşetilmiş eşik, zeminin bir köşesinde ürünle bağlantısız küçük bir
+gölge/yansıma adası bırakabilir; --largest-only sadece en büyük bağlı
+parçayı (ürünün kendisi) tutar, geri kalan adacıkları atar.
 """
 import sys
 from pathlib import Path
@@ -63,7 +72,43 @@ def flood_fill_background(rgb: np.ndarray, min_level: int = 228, max_spread: int
     return mask_bg
 
 
-def process(name: str):
+def keep_largest_component(mask: np.ndarray) -> np.ndarray:
+    """Ön plan maskesinde (True=ürün) en büyük bağlı bileşen dışındaki her şeyi
+    kaldırır. Bazı resmi marka fotoğraflarında arka plan temizliği sonrası
+    zeminin köşelerinde/altında kopuk, ürünle bağlantısız küçük adacıklar
+    (gölge/yansıma kalıntısı) kalabiliyor; bunlar ürün değil, atılır."""
+    from collections import deque
+    h, w = mask.shape
+    visited = np.zeros((h, w), dtype=bool)
+    best_pixels: list = []
+    best_size = 0
+    ys, xs = np.where(mask)
+    for y0, x0 in zip(ys, xs):
+        if visited[y0, x0]:
+            continue
+        q = deque([(y0, x0)])
+        visited[y0, x0] = True
+        pixels = [(y0, x0)]
+        while q:
+            y, x = q.popleft()
+            for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                ny, nx = y + dy, x + dx
+                if 0 <= ny < h and 0 <= nx < w and mask[ny, nx] and not visited[ny, nx]:
+                    visited[ny, nx] = True
+                    pixels.append((ny, nx))
+                    q.append((ny, nx))
+        if len(pixels) > best_size:
+            best_size = len(pixels)
+            best_pixels = pixels
+    out = np.zeros((h, w), dtype=bool)
+    if best_pixels:
+        yy = [p[0] for p in best_pixels]
+        xx = [p[1] for p in best_pixels]
+        out[yy, xx] = True
+    return out
+
+
+def process(name: str, min_level: int = 228, max_spread: int = 18, largest_only: bool = False):
     src = None
     for ext in (".jpg", ".jpeg", ".png"):
         p = SRC_DIR / f"{name}{ext}"
@@ -78,9 +123,12 @@ def process(name: str):
     img = img.resize((img.width * UPSCALE, img.height * UPSCALE), Image.LANCZOS)
     rgb = np.array(img)
 
-    bg_mask = flood_fill_background(rgb)
+    bg_mask = flood_fill_background(rgb, min_level=min_level, max_spread=max_spread)
+    fg_mask = ~bg_mask
+    if largest_only:
+        fg_mask = keep_largest_component(fg_mask)
 
-    alpha = np.where(bg_mask, 0, 255).astype(np.uint8)
+    alpha = np.where(fg_mask, 255, 0).astype(np.uint8)
     alpha_img = Image.fromarray(alpha, mode="L")
     # kenarları yumuşat (keskin pixel-art kenar olmasın)
     alpha_img = alpha_img.filter(ImageFilter.GaussianBlur(2.2))
@@ -128,12 +176,30 @@ def process(name: str):
 
 
 def main():
-    names = sys.argv[1:]
+    args = sys.argv[1:]
+    min_level = 228
+    max_spread = 18
+    largest_only = False
+    names = []
+    i = 0
+    while i < len(args):
+        if args[i] == "--min-level":
+            min_level = int(args[i + 1])
+            i += 2
+        elif args[i] == "--max-spread":
+            max_spread = int(args[i + 1])
+            i += 2
+        elif args[i] == "--largest-only":
+            largest_only = True
+            i += 1
+        else:
+            names.append(args[i])
+            i += 1
     if not names:
-        print("Kullanım: make_cutout.py <isim1> <isim2> ...")
+        print("Kullanım: make_cutout.py [--min-level N] [--max-spread N] [--largest-only] <isim1> <isim2> ...")
         sys.exit(1)
     for n in names:
-        process(n)
+        process(n, min_level=min_level, max_spread=max_spread, largest_only=largest_only)
 
 
 if __name__ == "__main__":
