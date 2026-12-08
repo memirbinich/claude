@@ -17,6 +17,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from PIL import Image
+
 ROOT = Path(__file__).resolve().parent
 SCRIPTS_DIR = ROOT / "scripts"
 CLIPS_DIR = ROOT / "clips"
@@ -424,6 +426,29 @@ def build_scene_audio_and_timing(video_id: str, data: dict, tmp_dir: Path):
     return vo_full, timings
 
 
+def fit_product_wh(path: Path, target_w: int, max_h: int) -> tuple:
+    """Ürün kesiminin gerçek piksel boyutuna bakıp, hem hedef genişliğe HEM de
+    (dikey bobbing animasyonunun ortalandığı noktaya göre) izin verilen azami
+    yüksekliğe sığacak şekilde en-boy oranını koruyarak ölçekler. Önceki sabit
+    'genişliğe göre ölçekle, yükseklik ne çıkarsa çıksın' yaklaşımı, dior_sauvage
+    gibi alışılmadık dar/uzun şişelerde kapağın kare dışına taşmasına yol
+    açıyordu; bu artık her kesim için (sabit en-boy oranlı eski kesimler dahil)
+    aynı sonucu verip sadece aşırı uzun olanları küçültüyor."""
+    with Image.open(path) as im:
+        src_w, src_h = im.size
+    scale = min(target_w / src_w, max_h / src_h)
+    w = max(2, int(round(src_w * scale)))
+    h = max(2, int(round(src_h * scale)))
+    return w, h
+
+
+# Tek/çift ürün sahnelerinde dikey bobbing animasyonunun ortalandığı nokta
+# (H*PRODUCT_ANCHOR_Y_FRAC) ve bob genliği + üstten güvenlik payı düşülerek
+# hesaplanan azami ürün yüksekliği: kapağın kare dışına taşmasını engeller.
+PRODUCT_ANCHOR_Y_FRAC = 0.27
+PRODUCT_MAX_H = int(HEIGHT * PRODUCT_ANCHOR_Y_FRAC * 2 - 80)
+
+
 def build_stage_scene_video(product_name, duration, out_path):
     """Klip yoksa: koyu spotlight/stage arka planı + (varsa) ürün kesimi (PNG,
     şeffaf arka plan) ile 'yüzsüz motion graphic' sahnesi üretir. Arka plan
@@ -445,11 +470,12 @@ def build_stage_scene_video(product_name, duration, out_path):
     if len(paths) >= 2:
         p1, p2 = paths[0], paths[1]
         cmd += ["-loop", "1", "-i", str(p1), "-loop", "1", "-i", str(p2)]
-        half_w = int(WIDTH * 0.40)
+        w1, h1 = fit_product_wh(p1, int(WIDTH * 0.40), PRODUCT_MAX_H)
+        w2, h2 = fit_product_wh(p2, int(WIDTH * 0.40), PRODUCT_MAX_H)
         filter_complex = (
             f"{bg_chain};"
-            f"[1:v]scale={half_w}:-1[prod1];"
-            f"[2:v]scale={half_w}:-1[prod2];"
+            f"[1:v]scale={w1}:{h1}[prod1];"
+            f"[2:v]scale={w2}:{h2}[prod2];"
             f"[bg][prod1]overlay="
             f"x='(W*0.27-w/2)':"
             f"y='(H*0.27-h/2)+14*sin(2*PI*t/3.3)':"
@@ -462,9 +488,10 @@ def build_stage_scene_video(product_name, duration, out_path):
         map_out = "[v]"
     elif len(paths) == 1:
         cmd += ["-loop", "1", "-i", str(paths[0])]
+        w, h = fit_product_wh(paths[0], int(WIDTH * 0.62), PRODUCT_MAX_H)
         filter_complex = (
             f"{bg_chain};"
-            f"[1:v]scale={int(WIDTH * 0.62)}:-1[prod];"
+            f"[1:v]scale={w}:{h}[prod];"
             f"[bg][prod]overlay="
             f"x='(W-w)/2':"
             f"y='(H*0.27-h/2)+16*sin(2*PI*t/3.3)':"
@@ -510,11 +537,12 @@ def build_clip_bg_with_product(clip_path, product_name, duration, out_path):
     if len(paths) >= 2:
         p1, p2 = paths[0], paths[1]
         cmd += ["-loop", "1", "-i", str(p1), "-loop", "1", "-i", str(p2)]
-        half_w = int(WIDTH * 0.40)
+        w1, h1 = fit_product_wh(p1, int(WIDTH * 0.40), PRODUCT_MAX_H)
+        w2, h2 = fit_product_wh(p2, int(WIDTH * 0.40), PRODUCT_MAX_H)
         filter_complex = (
             f"{bg_chain};"
-            f"[1:v]scale={half_w}:-1[prod1];"
-            f"[2:v]scale={half_w}:-1[prod2];"
+            f"[1:v]scale={w1}:{h1}[prod1];"
+            f"[2:v]scale={w2}:{h2}[prod2];"
             f"[bg][prod1]overlay="
             f"x='(W*0.27-w/2)':"
             f"y='(H*0.27-h/2)+14*sin(2*PI*t/3.3)':"
@@ -527,9 +555,10 @@ def build_clip_bg_with_product(clip_path, product_name, duration, out_path):
         map_out = "[v]"
     elif len(paths) == 1:
         cmd += ["-loop", "1", "-i", str(paths[0])]
+        w, h = fit_product_wh(paths[0], int(WIDTH * 0.62), PRODUCT_MAX_H)
         filter_complex = (
             f"{bg_chain};"
-            f"[1:v]scale={int(WIDTH * 0.62)}:-1[prod];"
+            f"[1:v]scale={w}:{h}[prod];"
             f"[bg][prod]overlay="
             f"x='(W-w)/2':"
             f"y='(H*0.27-h/2)+16*sin(2*PI*t/3.3)':"
