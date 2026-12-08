@@ -22,6 +22,22 @@ OUT_DIR = ROOT / ".tmp" / "vo_texts"
 
 SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
 
+# Speechma (ve benzer TTS'ler) tek harfli özel isimleri (örn. YSL'nin "Y"
+# parfümü) düzgün okuyamıyor, harfi sessizce yutuyor. Bu sadece SESE giden
+# metni düzeltir (ekranda/altyazıda görünen script metni "Y'nin" vs. olarak
+# aynı kalır) — TTS'e "Ye" olarak gönderip doğru telaffuzu zorluyoruz.
+# Not: "Y" zaten Türkçe'de ince (e) ünlü uyumuyla okunduğu için (bkz. "Y'nin",
+# "Y'ye" gibi script'teki mevcut ekler), sona "e" eklemek ekleri bozmuyor.
+TTS_PRONUNCIATION_FIXES = [
+    (re.compile(r"\bY\b"), "Ye"),
+]
+
+
+def apply_tts_pronunciation_fixes(text: str) -> str:
+    for pattern, repl in TTS_PRONUNCIATION_FIXES:
+        text = pattern.sub(repl, text)
+    return text
+
 
 def export_one(json_path: Path, out_dir: Path):
     data = json.loads(json_path.read_text(encoding="utf-8"))
@@ -31,7 +47,8 @@ def export_one(json_path: Path, out_dir: Path):
     # sahneler arasında değil, bir sahnenin içindeki her cümleden sonra da).
     scene_blocks = []
     for s in data["scenes"]:
-        sentences = [p.strip() for p in SENTENCE_SPLIT_RE.split(s["vo"].strip()) if p.strip()]
+        vo = apply_tts_pronunciation_fixes(s["vo"])
+        sentences = [p.strip() for p in SENTENCE_SPLIT_RE.split(vo.strip()) if p.strip()]
         scene_blocks.append("\n\n".join(sentences))
     text = "\n\n".join(scene_blocks)
     out_path = out_dir / f"{video_id}.txt"
