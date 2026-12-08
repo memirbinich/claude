@@ -7,51 +7,111 @@
   "research_note": "Nicolas Fouquet / Vaux-le-Vicomte hikayesi, bir web-araştırma ajanıyla çoklu kaynaktan (Wikipedia, Hérodote.net, Vaux-le-Vicomte resmi sitesi, Britannica, Fransa Adalet Bakanlığı sitesi, Universalis, Larousse) çapraz kontrol edildi. Çekirdek zaman çizelgesi (17 Ağustos 1661 parti, ~5 Eylül 1661 tutuklama, d'Artagnan'ın tutuklaması, 22 Aralık 1664 ömür boyu hapis kararı, 23 Mart 1680 Pignerol'de ölüm, Voltaire'in 'akşam altıda kral, gece ikide hiç kimse' özeti) sağlam ve çok kaynaklı — script'te fact olarak kullanıldı. İKİ DETAY BİLEREK DIŞARIDA BIRAKILDI çünkü doğrulanamadı/tartışmalı: (1) Fouquet'nin sincap amblemi ile Colbert'in yılan amblemi arasındaki 'sincabı yılan yuttu' sembolizmi — eski ikincil kaynaklarda bir versiyonu 'sincap' bir versiyonu 'dağ keçisi' diyor, birincil kaynakla doğrulanamadı. (2) 'Kraliçe anne/saray mensupları kralı o gece tutuklamaktan caydırdı' anekdotu — iki kaynak farklı kişiye atfediyor (anne vs. saray mensupları), doğrulanmamış popüler anlatı. Ayrıca önemli bir nüans: partinin düşüşe TEK SEBEP olduğu anlatımı (kitabın popüler versiyonu) Vaux-le-Vicomte'nin kendi resmi sitesi ve Wikipedia tarafından 'efsane' olarak işaretleniyor — Colbert'in Fouquet'yi devirme kampanyası partiden AYLAR ÖNCE (4 Mayıs 1661'de kralı tutuklama fikrine ikna etmeye başlamış) başlamıştı. Script bu nüansı 'twist' sahnesinde dahil ediyor (parti sebep değil, son kanıt/bahane olarak sunuluyor) — tarihsel doğruluk için önemli.",
   "scenes": [
     {
-      "id": "hook",
-      "vo": "Bu adam bir gecede kralı gölgede bıraktı. Üç hafta sonra hayatı boyunca hapisteydi.",
-      "on_screen": "BİR GECEDE KRALI GÖLGEDE BIRAKTI.\nÜÇ HAFTA SONRA HAYATI BOYUNCA HAPİSTE.",
-      "bg": "scene_hook"
+      "id": "hook_bad",
+      "vo": "Bir çalışan terfi almak için patronundan daha parlak görünmeye çalıştı... bir ay sonra işten çıkarıldı.",
+      "on_screen": "PATRONUNDAN DAHA PARLAK GÖRÜNMEYE ÇALIŞTI\nBİR AY SONRA KOVULDU",
+      "bg": "scene_modern_bad"
+    },
+    {
+      "id": "hook_good",
+      "vo": "Bir başkası başarısını hep patronuna mal etti, geri planda kaldı... yıllar sonra o koltuğa o oturdu.",
+      "on_screen": "BAŞARISINI HEP PATRONUNA MAL ETTİ\nYILLAR SONRA O KOLTUĞA O OTURDU",
+      "bg": "scene_modern_good"
+    },
+    {
+      "id": "law_reveal",
+      "vo": "Bu tesadüf değil. Robert Greene'in Gücün 48 Kanunu kitabında bunun bir adı var: Kanun 1, ustanı asla gölgede bırakma.",
+      "on_screen": "ROBERT GREENE — GÜCÜN 48 KANUNU\nKANUN 1",
+      "bg": "scene_book"
     },
     {
       "id": "law_card",
-      "vo": "Gücün birinci kanunu: ustanı asla gölgede bırakma.",
+      "vo": "Tarihin en pahalıya patlayan örneklerinden biri, 1661'de Fransa'da yaşandı.",
       "on_screen": "GÜCÜN 1. KANUNU\nUSTANI ASLA GÖLGEDE BIRAKMA",
       "bg": "scene_lawcard"
     },
     {
-      "id": "story_setup",
-      "vo": "1661, Fransa. Nicolas Fouquet, Kral 14. Louis'in maliye bakanıydı. Zengindi, zekiydi... ve bunu herkese göstermek istiyordu.",
+      "id": "story_setup_1",
+      "vo": "Nicolas Fouquet, Kral 14. Louis'in maliye bakanıydı.",
       "on_screen": "1661, FRANSA\nNICOLAS FOUQUET — KRALIN MALİYE BAKANI",
       "bg": "scene_fouquet"
     },
     {
-      "id": "story_party",
-      "vo": "17 Ağustos 1661'de kralı kendi şatosunda ağırladı. Ziyafeti dönemin en ünlü şefi hazırladı, havai fişekler gökyüzünü aydınlattı, Molière özel bir oyun sahneledi. Kralın o güne dek gördüğü en görkemli geceydi.",
-      "on_screen": "17 AĞUSTOS 1661\nVAUX-LE-VICOMTE ŞATOSU'NDA EFSANEVİ BİR PARTİ",
+      "id": "story_setup_2",
+      "vo": "Zengindi, zekiydi... ve bunu herkese göstermek istiyordu.",
+      "on_screen": "ZENGİNDİ, ZEKİYDİ\nVE BUNU HERKESE GÖSTERMEK İSTİYORDU",
+      "bg": "scene_fouquet"
+    },
+    {
+      "id": "story_party_1",
+      "vo": "17 Ağustos 1661'de kralı kendi şatosunda ağırladı.",
+      "on_screen": "17 AĞUSTOS 1661\nKRALI KENDİ ŞATOSUNDA AĞIRLADI",
       "bg": "scene_party"
     },
     {
-      "id": "story_twist",
-      "vo": "Ama kralın baş danışmanı Colbert, aylardır Fouquet'den kurtulmanın yolunu arıyordu. Bu gece, ona ihtiyacı olan son kanıtı verdi: bu adam kraldan daha zengin yaşıyordu.",
-      "on_screen": "DANIŞMAN COLBERT AYLARDIR FIRSAT KOLLUYORDU\nBU GECE ONA KANITI VERDİ",
+      "id": "story_party_2",
+      "vo": "Ziyafeti dönemin en ünlü şefi hazırladı, havai fişekler gökyüzünü aydınlattı, Molière özel bir oyun sahneledi.",
+      "on_screen": "EN ÜNLÜ ŞEF, HAVAİ FİŞEKLER\nMOLIÈRE'DEN ÖZEL OYUN",
+      "bg": "scene_party"
+    },
+    {
+      "id": "story_party_3",
+      "vo": "Kralın o güne dek gördüğü en görkemli geceydi.",
+      "on_screen": "KRALIN O GÜNE DEK GÖRDÜĞÜ\nEN GÖRKEMLİ GECEYDİ",
+      "bg": "scene_party"
+    },
+    {
+      "id": "story_twist_1",
+      "vo": "Ama kralın baş danışmanı Colbert, aylardır Fouquet'den kurtulmanın yolunu arıyordu.",
+      "on_screen": "DANIŞMAN COLBERT AYLARDIR\nFIRSAT KOLLUYORDU",
       "bg": "scene_colbert"
     },
     {
-      "id": "story_downfall",
-      "vo": "Üç hafta sonra Fouquet tutuklandı. Kralın kendi muhafızları bile güvenilir bulunmadığı için, tutuklamayı ünlü silahşör d'Artagnan'ın kendisi yaptı. Yargılandı, ömür boyu hapse mahkum edildi. Hayatının geri kalanını bir kalede, unutulmuş halde geçirdi.",
-      "on_screen": "3 HAFTA SONRA: TUTUKLANDI\nÖMÜR BOYU HAPİS — PIGNEROL KALESİ'NDE UNUTULDU",
+      "id": "story_twist_2",
+      "vo": "Bu gece, ona ihtiyacı olan son kanıtı verdi: bu adam kraldan daha zengin yaşıyordu.",
+      "on_screen": "BU GECE ONA KANITI VERDİ:\nKRALDAN DAHA ZENGİN YAŞIYORDU",
+      "bg": "scene_colbert"
+    },
+    {
+      "id": "story_downfall_1",
+      "vo": "Üç hafta sonra Fouquet tutuklandı.",
+      "on_screen": "3 HAFTA SONRA: TUTUKLANDI",
       "bg": "scene_arrest"
     },
     {
-      "id": "lesson",
-      "vo": "Voltaire sonradan şöyle yazdı: akşam altıda Fouquet Fransa'nın en güçlü adamıydı, gece ikide hiç kimseydi. Güç, ne kadar parladığınla değil, ustanı hep bir adım önde tutabilmenle ölçülür.",
-      "on_screen": "\"AKŞAM ALTIDA KRALDI, GECE İKİDE HİÇ KİMSE\" — VOLTAIRE",
+      "id": "story_downfall_2",
+      "vo": "Kralın kendi muhafızları bile güvenilir bulunmadığı için, tutuklamayı ünlü silahşör d'Artagnan'ın kendisi yaptı.",
+      "on_screen": "TUTUKLAMAYI BİZZAT ÜNLÜ SİLAHŞÖR\nD'ARTAGNAN YAPTI",
+      "bg": "scene_arrest"
+    },
+    {
+      "id": "story_downfall_3",
+      "vo": "Yargılandı, ömür boyu hapse mahkum edildi. Hayatının geri kalanını bir kalede, unutulmuş halde geçirdi.",
+      "on_screen": "ÖMÜR BOYU HAPİS\nPIGNEROL KALESİ'NDE UNUTULDU",
+      "bg": "scene_arrest"
+    },
+    {
+      "id": "lesson_1",
+      "vo": "Voltaire sonradan şöyle yazdı: akşam altıda Fouquet Fransa'nın en güçlü adamıydı, gece ikide hiç kimseydi.",
+      "on_screen": "\"AKŞAM ALTIDA KRALDI\nGECE İKİDE HİÇ KİMSE\" — VOLTAIRE",
       "bg": "scene_lesson"
     },
     {
-      "id": "cta",
-      "vo": "Bu kanun hâlâ geçerli: patronunu, yöneticini asla gölgede bırakma. Sıradaki kanun için takip et.",
-      "on_screen": "PATRONUNU ASLA GÖLGEDE BIRAKMA\nSIRADAKİ KANUN İÇİN TAKİP ET →",
+      "id": "lesson_2",
+      "vo": "Güç, ne kadar parladığınla değil, ustanı hep bir adım önde tutabilmenle ölçülür.",
+      "on_screen": "GÜÇ NE KADAR PARLADIĞINLA DEĞİL\nUSTANI ÖNDE TUTABİLMENLE ÖLÇÜLÜR",
+      "bg": "scene_lesson"
+    },
+    {
+      "id": "cta_1",
+      "vo": "Bu kanun hâlâ geçerli: patronunu, yöneticini asla gölgede bırakma.",
+      "on_screen": "GÜCÜN 1. KANUNU\nUSTANI ASLA GÖLGEDE BIRAKMA",
+      "bg": "scene_lawcard"
+    },
+    {
+      "id": "cta_2",
+      "vo": "Sıradaki kanun için takip et.",
+      "on_screen": "SIRADAKİ KANUN İÇİN TAKİP ET →",
       "bg": "scene_cta"
     }
   ],

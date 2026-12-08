@@ -495,6 +495,89 @@ def scene_crowd():
     save(img, BG_DIR / "scene_crowd.png")
 
 
+def draw_book(draw, cx, cy, scale=1.0, cover=(18, 26, 48), spine=(12, 18, 36)):
+    """Serinin HER videosunda ayni sekilde gorunen jenerik 'Gucun 48 Kanunu'
+    kitap illustrasyonu (gercek kapak taklidi degil, orijinal tasarim)."""
+    s = scale
+    w, h, d = 260 * s, 360 * s, 30 * s
+    draw.polygon([
+        (cx - w / 2 - d, cy - h / 2 - d * 0.5), (cx + w / 2 - d, cy - h / 2 - d * 0.5),
+        (cx + w / 2, cy - h / 2), (cx - w / 2, cy - h / 2),
+    ], fill=spine)
+    draw.polygon([
+        (cx - w / 2 - d, cy - h / 2 - d * 0.5), (cx - w / 2, cy - h / 2),
+        (cx - w / 2, cy + h / 2), (cx - w / 2 - d, cy + h / 2 - d * 0.5),
+    ], fill=(8, 12, 24))
+    draw.rectangle([cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], fill=cover)
+    draw.rectangle([cx - w / 2 + 14 * s, cy - h / 2 + 14 * s, cx + w / 2 - 14 * s, cy + h / 2 - 14 * s],
+                   outline=GOLD, width=max(1, int(2 * s)))
+    draw_crown(draw, cx, cy - 10 * s, scale=0.55 * s, color=GOLD)
+    for dx in (-1, 1):
+        draw.line([(cx + dx * w * 0.32, cy + h * 0.22), (cx + dx * w * 0.32, cy + h * 0.38)],
+                   fill=GOLD, width=max(1, int(2 * s)))
+
+
+def scene_book():
+    img = vgrad((12, 11, 20), (7, 7, 13), (3, 3, 6), mid_t=0.45)
+    img = add_glow(img, W * 0.5, H * 0.46, (170, 140, 70), radius=320, alpha=110, blur=140)
+    d = ImageDraw.Draw(img, "RGBA")
+    draw_book(d, W * 0.5, H * 0.46, scale=1.5)
+    draw_ornate_frame(d)
+    img = add_vignette(img, 0.45)
+    img = add_grain(img)
+    save(img, BG_DIR / "scene_book.png")
+
+
+def draw_stick_figure(draw, cx, base_y, scale=1.0, color=(12, 10, 16)):
+    s = scale
+    head_r = 22 * s
+    head_cy = base_y - 160 * s
+    draw.ellipse([cx - head_r, head_cy - head_r, cx + head_r, head_cy + head_r], fill=color)
+    draw.line([(cx, head_cy + head_r), (cx, base_y - 40 * s)], fill=color, width=max(2, int(9 * s)))
+    draw.line([(cx, base_y - 40 * s), (cx - 30 * s, base_y)], fill=color, width=max(2, int(9 * s)))
+    draw.line([(cx, base_y - 40 * s), (cx + 30 * s, base_y)], fill=color, width=max(2, int(9 * s)))
+    return head_cy, head_r
+
+
+def scene_modern_bad():
+    img = vgrad((18, 10, 10), (12, 7, 8), (4, 3, 5), mid_t=0.45)
+    cx = W * 0.5
+    base_y = H * 0.66
+    img = backlight_figure(img, cx, base_y - 180, base_y, color=(150, 40, 40), alpha=110)
+    d = ImageDraw.Draw(img, "RGBA")
+    draw_stick_figure(d, cx, base_y, scale=1.6, color=(10, 8, 10))
+    arrow_x = cx + 140
+    d.line([(arrow_x, base_y - 260), (arrow_x, base_y - 60)], fill=(210, 60, 55), width=10)
+    d.polygon([(arrow_x - 22, base_y - 90), (arrow_x + 22, base_y - 90), (arrow_x, base_y - 50)], fill=(210, 60, 55))
+    d.ellipse([cx - 130, base_y - 300, cx + 10, base_y - 170], outline=(210, 60, 55), width=8)
+    d.line([(cx - 95, base_y - 200), (cx - 35, base_y - 260)], fill=(210, 60, 55), width=8)
+    img = add_vignette(img, 0.55)
+    img = add_grain(img)
+    save(img, BG_DIR / "scene_modern_bad.png")
+
+
+def scene_modern_good():
+    img = vgrad((10, 14, 12), (7, 11, 10), (3, 5, 4), mid_t=0.45)
+    cx = W * 0.5
+    base_y = H * 0.66
+    img = backlight_figure(img, cx, base_y - 180, base_y, color=(190, 170, 70), alpha=120)
+    d = ImageDraw.Draw(img, "RGBA")
+    draw_stick_figure(d, cx, base_y, scale=1.6, color=(10, 10, 8))
+    arrow_x = cx + 140
+    d.line([(arrow_x, base_y - 60), (arrow_x, base_y - 260)], fill=GOLD, width=10)
+    d.polygon([(arrow_x - 22, base_y - 230), (arrow_x + 22, base_y - 230), (arrow_x, base_y - 270)], fill=GOLD)
+    star_cx, star_cy, r1, r2 = cx - 60, base_y - 300, 34, 15
+    pts = []
+    for i in range(10):
+        ang = -math.pi / 2 + i * math.pi / 5
+        r = r1 if i % 2 == 0 else r2
+        pts.append((star_cx + r * math.cos(ang), star_cy + r * math.sin(ang)))
+    d.polygon(pts, fill=GOLD)
+    img = add_vignette(img, 0.5)
+    img = add_grain(img)
+    save(img, BG_DIR / "scene_modern_good.png")
+
+
 def main():
     scene_hook()
     scene_lawcard()
@@ -508,6 +591,9 @@ def main():
     scene_museum()
     scene_mermaid()
     scene_crowd()
+    scene_book()
+    scene_modern_bad()
+    scene_modern_good()
 
 
 if __name__ == "__main__":
