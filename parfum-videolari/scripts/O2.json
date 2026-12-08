@@ -1,0 +1,58 @@
+{
+  "id": "O2",
+  "title": "YSL Y — orijinal parfüm serisi #2",
+  "hook_text": "ARKASINDA PARFÜM DÜNYASININ EFSANE BURNU VAR ✍️",
+  "research_note": "Perfumer: YSL'nin kendi resmi sitesi Dominique Ropion'u (bircok ikonik parfumun -ornegin Frederic Malle Portrait of a Lady, Flowerbomb- parfumoru) Y'nin yaraticisi olarak gosteriyor, 'beyaz/modern fougere' olarak tanimliyor — SAGLAM, resmi kaynak. Nota piramidi: ust=elma, zencefil, bergamot (coklu perakendeci sayfasi + resmi site ozeti tutarli); orta=adacayi, sedef otu (geranium), ardic/lavanta (kaynaklar arasinda ardic/lavanta siralamasinda kucuk fark var ama adacayi-sedef otu ikilisi tum kaynaklarda sabit); alt=vetiver, tonka fasulyesi, tutsu/sedir ailesi (bazi kaynaklar 'amberwood+incense+tonka' bazilari 'vetiver+frankincense+oakmoss' diyor — tam liste kaynaga gore degisiyor, ortak payda vetiver+tonka). 'Dunyanin en cok satani' gibi bir superlative Y icin BAGIMSIZ DOGRULANAMADI (Sauvage'daki gibi degil) — KULLANILMADI, onun yerine dogrulanmis 'Dominique Ropion imzasi' hook olarak kullanildi. Kalicilik/yayilim brif kurali geregi KONULMADI, placeholder birakildi. Fiyat cekim gunu teyit edilecek, [FIYAT] placeholder. Urun fotografi mevcut: assets/products/ysl_y.jpg + cutout.",
+  "scenes": [
+    {
+      "vo": "Yves Saint Laurent'ın Y Eau de Parfum'u, parfüm dünyasının efsane burunlarından Dominique Ropion imzasını taşıyor.",
+      "on_screen": "DOMINIQUE ROPION İMZASI ✍️",
+      "clip": "01.mp4",
+      "product_image": ["ysl_y"],
+      "price_tag": null
+    },
+    {
+      "vo": "Ropion onu, klasik bir fougère'i modern bir dokunuşla yeniden yorumlayarak tasarladı.",
+      "on_screen": "MODERN BİR FOUGÈRE YORUMU 🧪",
+      "clip": "02.mp4",
+      "product_image": ["ysl_y"],
+      "price_tag": null
+    },
+    {
+      "vo": "Açılışta elma, zencefil ve bergamot var. İlk sıkışta taze ve hafif meyveli bir vuruş hissediyorsun.",
+      "on_screen": "AÇILIŞ 🍏 ELMA · ZENCEFİL · BERGAMOT",
+      "clip": "03.mp4",
+      "note_icon": "apple",
+      "price_tag": null
+    },
+    {
+      "vo": "Kalp notasında adaçayı, sedef otu ve ardıç var. Y'nin imzası sayılan bu adaçayı sedef otu ikilisi, kokunun fougère karakterini burada oturtuyor.",
+      "on_screen": "KALP NOTASI 🌿 ADAÇAYI · SEDEF OTU · ARDIÇ",
+      "clip": "04.mp4",
+      "note_icon": "leaf",
+      "price_tag": null
+    },
+    {
+      "vo": "Dip notada vetiver, tonka fasulyesi ve tütsü var. Y'yi Y yapan imza bu: vetiverin kuru, odunsu iziyle kapanan derin bir dip.",
+      "on_screen": "DİP NOTA 🪵 VETİVER · TONKA · TÜTSÜ",
+      "clip": "05.mp4",
+      "note_icon": "wood",
+      "price_tag": "[FİYAT] TL"
+    },
+    {
+      "vo": "Kalıcılık ve yayılımı kendi testimle paylaşacağım, şimdilik rakamla konuşmuyorum.",
+      "on_screen": "KALICILIK & YAYILIM 🧴 [KENDİ TESTİM YAKINDA]",
+      "clip": "06.mp4",
+      "price_tag": null
+    },
+    {
+      "vo": "Sen Y kullandın mı? Elma mı yoksa vetiver mı daha baskın geliyor sana, yorumlara yaz.",
+      "on_screen": "SEN NE DÜŞÜNÜYORSUN? 👇",
+      "clip": "07.mp4",
+      "price_tag": null
+    }
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "Yves Saint Laurent Y Eau de Parfum — Dominique Ropion imzalı modern bir fougère. Sen kullandın mı? 👇",
+  "hashtags": ["#ysly", "#yslbeauty", "#parfümönerisi", "#erkekparfümü"]
+}
