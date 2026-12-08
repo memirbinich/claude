@@ -2,3 +2,6 @@
 *.wav
 pcm.raw
 *.npy
+__pycache__/
+.tmp/
+output/
