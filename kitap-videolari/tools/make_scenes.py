@@ -73,6 +73,48 @@ def add_glow(img, cx, cy, color, radius=260, alpha=90, blur=120):
     return base.convert("RGB")
 
 
+def cover_fit(img, w, h):
+    """Goruntuyu w x h'yi tam kaplayacak sekilde buyutup ortadan kirpar."""
+    img = img.convert("RGB")
+    src_w, src_h = img.size
+    scale = max(w / src_w, h / src_h)
+    new_w, new_h = max(1, round(src_w * scale)), max(1, round(src_h * scale))
+    img = img.resize((new_w, new_h), Image.LANCZOS)
+    left = (new_w - w) // 2
+    top = (new_h - h) // 2
+    return img.crop((left, top, left + w, top + h))
+
+
+def photo_bg_finish(img, darken=0.30, grad_from=0.46):
+    """Zaten W x H kompoze edilmis bir goruntuye altyazi-gradyani +
+    vinyet + tane ekler (photo_bg'nin ortak kuyruk kismi)."""
+    overlay = Image.new("L", (W, H), 0)
+    od = ImageDraw.Draw(overlay)
+    top_y = int(H * grad_from)
+    for y in range(top_y, H):
+        t = (y - top_y) / max(1, (H - top_y))
+        od.line([(0, y), (W, y)], fill=int(235 * (t ** 1.3)))
+    black = Image.new("RGB", (W, H), (4, 4, 6))
+    img = Image.composite(black, img, overlay)
+    if darken:
+        wash = Image.new("RGB", (W, H), (4, 4, 6))
+        img = Image.blend(img, wash, darken)
+    img = add_vignette(img, 0.42)
+    img = add_grain(img, 0.02)
+    return img
+
+
+def photo_bg(path, darken=0.30, grad_from=0.46, tint=None, tint_amt=0.12):
+    """Gercek fotografi tam ekran arka plan yapar: alta altyazi icin koyu
+    gradyan, hafif genel karartma, isteğe bagli renk dokusu, sonra
+    projenin diger sahneleriyle ayni vinyet/tane dokusu."""
+    img = cover_fit(Image.open(path), W, H)
+    if tint:
+        wash = Image.new("RGB", (W, H), tint)
+        img = Image.blend(img, wash, tint_amt)
+    return photo_bg_finish(img, darken=darken, grad_from=grad_from)
+
+
 def backlight_figure(img, cx, head_cy, body_bottom, color=(255, 170, 90), alpha=120):
     cy = (head_cy + body_bottom) / 2
     ry = (body_bottom - head_cy) / 2 + 60
@@ -125,6 +167,16 @@ def draw_stick_figure(draw, cx, base_y, scale=1.0, color=(12, 10, 16)):
 
 
 def scene_modern_bad():
+    photo = SOURCE_DIR / "nyse_wall_street.jpg"
+    if photo.exists():
+        img = photo_bg(photo, darken=0.32, tint=(120, 20, 20), tint_amt=0.16)
+        d = ImageDraw.Draw(img, "RGBA")
+        arrow_x, base_y = W * 0.84, H * 0.30
+        d.line([(arrow_x, base_y - 100), (arrow_x, base_y + 100)], fill=(225, 70, 65), width=12)
+        d.polygon([(arrow_x - 26, base_y + 60), (arrow_x + 26, base_y + 60), (arrow_x, base_y + 110)], fill=(225, 70, 65))
+        img = add_grain(img, 0.015)
+        save(img, BG_DIR / "scene_modern_bad.png")
+        return
     img = vgrad((18, 10, 10), (12, 7, 8), (4, 3, 5), mid_t=0.45)
     cx = W * 0.5
     base_y = H * 0.66
@@ -142,6 +194,20 @@ def scene_modern_bad():
 
 
 def scene_modern_good():
+    photo = SOURCE_DIR / "brattleboro_vermont.jpg"
+    if photo.exists():
+        img = photo_bg(photo, darken=0.30, tint=(60, 50, 10), tint_amt=0.12)
+        d = ImageDraw.Draw(img, "RGBA")
+        star_cx, star_cy, r1, r2 = W * 0.82, H * 0.26, 36, 16
+        pts = []
+        for i in range(10):
+            ang = -math.pi / 2 + i * math.pi / 5
+            r = r1 if i % 2 == 0 else r2
+            pts.append((star_cx + r * math.cos(ang), star_cy + r * math.sin(ang)))
+        d.polygon(pts, fill=GOLD_LIGHT)
+        img = add_grain(img, 0.015)
+        save(img, BG_DIR / "scene_modern_good.png")
+        return
     img = vgrad((10, 14, 12), (7, 11, 10), (3, 5, 4), mid_t=0.45)
     cx = W * 0.5
     base_y = H * 0.66
@@ -235,6 +301,11 @@ def draw_gas_station(draw, cx, base_y, color=GOLD):
 
 
 def scene_smalltown():
+    photo = SOURCE_DIR / "brattleboro_vermont.jpg"
+    if photo.exists():
+        img = photo_bg(photo, darken=0.34, tint=(40, 35, 15), tint_amt=0.10, grad_from=0.40)
+        save(img, BG_DIR / "scene_smalltown.png")
+        return
     img = vgrad((16, 14, 22), (10, 9, 15), (3, 3, 6), mid_t=0.42)
     base_y = H * 0.70
     img = draw_horizon_glow(img, base_y, color=(255, 175, 90), band_h=400, alpha=120)
@@ -248,6 +319,14 @@ def scene_smalltown():
 
 
 def scene_investing():
+    photo = SOURCE_DIR / "stock_board.jpg"
+    if photo.exists():
+        img = photo_bg(photo, darken=0.22, tint=(10, 40, 30), tint_amt=0.10)
+        d = ImageDraw.Draw(img, "RGBA")
+        draw_dollar_emblem(d, W * 0.80, H * 0.28, scale=0.85)
+        img = add_grain(img, 0.015)
+        save(img, BG_DIR / "scene_investing.png")
+        return
     img = vgrad((10, 14, 16), (6, 10, 11), (2, 4, 4), mid_t=0.45)
     img = add_glow(img, W * 0.5, H * 0.45, (90, 170, 140), radius=300, alpha=90, blur=130)
     d = ImageDraw.Draw(img, "RGBA")
@@ -280,6 +359,22 @@ def draw_building(draw, cx, base_y, w, h, color, cross=False):
 
 
 def scene_donation():
+    hosp_p = SOURCE_DIR / "brattleboro_hospital.jpg"
+    lib_p = SOURCE_DIR / "brooks_library.jpg"
+    if hosp_p.exists() and lib_p.exists():
+        from PIL import ImageOps
+        half_w = W // 2
+        left = cover_fit(Image.open(hosp_p), half_w, H).convert("L")
+        right = cover_fit(Image.open(lib_p), half_w, H).convert("L")
+        gray = Image.new("L", (W, H))
+        gray.paste(left, (0, 0))
+        gray.paste(right, (half_w, 0))
+        img = ImageOps.colorize(gray, black=(18, 14, 8), white=(235, 205, 150), mid=(120, 100, 60))
+        d = ImageDraw.Draw(img, "RGBA")
+        d.line([(half_w, 0), (half_w, H)], fill=(*GOLD, 160), width=4)
+        img = photo_bg_finish(img, darken=0.20, grad_from=0.46)
+        save(img, BG_DIR / "scene_donation.png")
+        return
     img = vgrad((12, 15, 14), (8, 11, 10), (3, 4, 4), mid_t=0.45)
     base_y = H * 0.68
     img = draw_horizon_glow(img, base_y, color=(255, 185, 100), band_h=380, alpha=120)
