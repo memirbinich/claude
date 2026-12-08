@@ -42,15 +42,17 @@ def apply_tts_pronunciation_fixes(text: str) -> str:
 def export_one(json_path: Path, out_dir: Path):
     data = json.loads(json_path.read_text(encoding="utf-8"))
     video_id = data["id"]
-    # Her cumleden sonra bos satir birak: Speechma noktadan sonra boşlukla
-    # karşılaşınca daha belirgin, tutarlı bir duraklama veriyor (sadece
-    # sahneler arasında değil, bir sahnenin içindeki her cümleden sonra da).
+    # Speechma'nın yapıştırma kutusu boş satırları (paragraf arası) bazen
+    # hiçe sayıp iki cümleyi boşluksuz birleştiriyor (örn. "707.Açılışta"),
+    # bu da noktadan sonra boşluk olmadan okunmasına yol açıyor. Bunu
+    # engellemek için her zaman TEK boşlukla ayırıyoruz (nokta + boşluk),
+    # satır sonuna bırakmıyoruz.
     scene_blocks = []
     for s in data["scenes"]:
         vo = apply_tts_pronunciation_fixes(s["vo"])
         sentences = [p.strip() for p in SENTENCE_SPLIT_RE.split(vo.strip()) if p.strip()]
-        scene_blocks.append("\n\n".join(sentences))
-    text = "\n\n".join(scene_blocks)
+        scene_blocks.append(" ".join(sentences))
+    text = " ".join(scene_blocks)
     out_path = out_dir / f"{video_id}.txt"
     out_path.write_text(text, encoding="utf-8")
     has_placeholder = "[" in text and "]" in text
