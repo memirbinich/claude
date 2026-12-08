@@ -1,48 +1,49 @@
 {
   "id": "O1",
   "title": "Dior Sauvage — orijinal parfüm serisi #1",
-  "hook_text": "DÜNYANIN EN ÇOK SATILAN ERKEK PARFÜMÜ 🌍",
-  "research_note": "Bu script, muadil/dupe serisinden farklı olarak orijinal bir parfümü tanıtıyor (seri: 'O' — orijinal). Dior Sauvage EDT'nin nota piramidi ve parfümör bilgisi birden fazla kaynakta (resmi Dior sayfası, The Perfume Shop, Parfumo) çapraz kontrol edildi: üst=Kalabriya bergamotu, biber; orta=lavanta, Sichuan/pembe biber, vetiver, patchouli, sedef otu(geranium), elemi; alt=amber/ambroksan, sedir, labdanum. Parfümör: François Demachy (Dior'un kendi parfümörü). Kaynaklar notalarda küçük farklılıklar gösteriyor (bazı sayfalar vetiver/patchouli'yi orta yerine alt notaya koyuyor) ama bergamot-biber açılışı, lavanta-biber kalbi ve amber/ambroksan-sedir dibi tüm kaynaklarda tutarlı. ÖNEMLİ: Kalıcılık/yayılım/'gerçekten bu kadar güçlü mü' gibi duyusal iddialar brif kuralı gereği KONULMADI — kendi testimiz olmadan rakam/karşılaştırma verilmiyor, placeholder ile bırakıldı. Fiyatı çekim günü teyit et. Ürün fotoğrafı eksik: assets/products/dior_sauvage.jpg henüz yok, gerçek bir şişe fotoğrafı gerekiyor (kullanıcıdan ya da kendi çekimimizden).",
+  "hook_text": "AÇILIŞ (0-15 DK) 🍊 BERGAMOT · BİBER",
+  "research_note": "Bu script, muadil/dupe serisinden farklı olarak orijinal bir parfümü tanıtıyor (seri: 'O' — orijinal). Dior Sauvage EDT'nin nota piramidi ve parfümör bilgisi birden fazla kaynakta (resmi Dior sayfası, The Perfume Shop, Parfumo) çapraz kontrol edildi: üst=Kalabriya bergamotu, biber; orta=lavanta, Sichuan/pembe biber, vetiver, patchouli, sedef otu(geranium), elemi; alt=amber/ambroksan, sedir, labdanum. Parfümör: François Demachy (Dior'un kendi parfümörü). Kaynaklar notalarda küçük farklılıklar gösteriyor (bazı sayfalar vetiver/patchouli'yi orta yerine alt notaya koyuyor) ama bergamot-biber açılışı, lavanta-biber kalbi ve amber/ambroksan-sedir dibi tüm kaynaklarda tutarlı. ÖNEMLİ: Kalıcılık/yayılım/'gerçekten bu kadar güçlü mü' gibi duyusal iddialar brif kuralı gereği KONULMADI — kendi testimiz olmadan rakam/karşılaştırma verilmiyor, placeholder ile bırakıldı. Fiyatı çekim günü teyit et. Ürün fotoğrafı: assets/products/dior_sauvage.png. Kullanıcı geri bildirimi üzerine sahne sırası değiştirildi (önce açılış notası/hook, sonra parfüm adı+foto) ve kalıcılık sahnesi 'timeline' animasyonuna çevrildi; VO ses dosyası da bu yeni sıraya göre fiziksel olarak yeniden dizildi (içerik/cümleler değişmedi).",
   "scenes": [
     {
-      "vo": "Dünyanın en çok satan erkek parfümlerinden biri bu: Dior Sauvage.",
-      "on_screen": "DÜNYANIN EN ÇOK SATILAN ERKEK PARFÜMÜ 🌍",
+      "vo": "Açılışta Kalabriya bergamotu ve biber var. İlk sıkışta ferah ama baharatlı bir vuruş hissediyorsun.",
+      "on_screen": "AÇILIŞ (0-15 DK) 🍊 BERGAMOT · BİBER",
       "clip": "01.mp4",
+      "note_icon": "citrus",
+      "price_tag": null
+    },
+    {
+      "vo": "Dünyanin en çok satan erkek parfümlerinden biri bu: Dior Sauvage.",
+      "on_screen": "DÜNYANIN EN ÇOK SATILAN ERKEK PARFÜMÜ 🌍",
+      "clip": "02.mp4",
       "product_image": ["dior_sauvage"],
       "price_tag": null
     },
     {
       "vo": "Arkasında Dior'un kendi parfümörü François Demachy var. Bu kokunun imzası sayılır.",
       "on_screen": "PARFÜMÖR: FRANÇOIS DEMACHY ✍️",
-      "clip": "02.mp4",
+      "clip": "03.mp4",
       "product_image": ["dior_sauvage"],
       "price_tag": null
     },
     {
-      "vo": "Açılışta Kalabriya bergamotu ve biber var. İlk sıkışta ferah ama baharatlı bir vuruş hissediyorsun.",
-      "on_screen": "AÇILIŞ 🍊 BERGAMOT · BİBER",
-      "clip": "03.mp4",
-      "note_icon": "citrus",
-      "price_tag": null
-    },
-    {
       "vo": "Kalp notasında lavanta, pembe biber ve vetiver var. Kokunun taze ama baharatlı karakteri burada oturuyor.",
-      "on_screen": "KALP NOTASI 💜 LAVANTA · PEMBE BİBER · VETİVER",
+      "on_screen": "KALP NOTASI (15 DK - 4 SAAT) 💜 LAVANTA · PEMBE BİBER · VETİVER",
       "clip": "04.mp4",
       "note_icon": "flower",
       "price_tag": null
     },
     {
       "vo": "Dip notada amber, sedir ve labdanum var. Sauvage'ı Sauvage yapan imza bu: o pürüzsüz, iz bırakan amber dokunuşu.",
-      "on_screen": "DİP NOTA ✨ AMBER · SEDİR · LABDANUM",
+      "on_screen": "DİP NOTA (4 SAAT+) ✨ AMBER · SEDİR · LABDANUM",
       "clip": "05.mp4",
       "note_icon": "amber",
       "price_tag": "[FİYAT] TL"
     },
     {
       "vo": "Kalıcılık ve yayılımı kendi testimle paylaşacağım, şimdilik rakamla konuşmuyorum.",
-      "on_screen": "KALICILIK & YAYILIM 🧴 [KENDİ TESTİM YAKINDA]",
+      "on_screen": "KALICILIK TAKİBİ 🕐 0-15 DK · 15 DK-4 SA · 4 SA+ [KENDİ TESTİM YAKINDA]",
       "clip": "06.mp4",
+      "timeline": true,
       "price_tag": null
     },
     {

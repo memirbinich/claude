@@ -1,48 +1,49 @@
 {
   "id": "O2",
   "title": "YSL Y — orijinal parfüm serisi #2",
-  "hook_text": "ARKASINDA PARFÜM DÜNYASININ EFSANE BURNU VAR ✍️",
-  "research_note": "Perfumer: YSL'nin kendi resmi sitesi Dominique Ropion'u (bircok ikonik parfumun -ornegin Frederic Malle Portrait of a Lady, Flowerbomb- parfumoru) Y'nin yaraticisi olarak gosteriyor, 'beyaz/modern fougere' olarak tanimliyor — SAGLAM, resmi kaynak. Nota piramidi: ust=elma, zencefil, bergamot (coklu perakendeci sayfasi + resmi site ozeti tutarli); orta=adacayi, sedef otu (geranium), ardic/lavanta (kaynaklar arasinda ardic/lavanta siralamasinda kucuk fark var ama adacayi-sedef otu ikilisi tum kaynaklarda sabit); alt=vetiver, tonka fasulyesi, tutsu/sedir ailesi (bazi kaynaklar 'amberwood+incense+tonka' bazilari 'vetiver+frankincense+oakmoss' diyor — tam liste kaynaga gore degisiyor, ortak payda vetiver+tonka). 'Dunyanin en cok satani' gibi bir superlative Y icin BAGIMSIZ DOGRULANAMADI (Sauvage'daki gibi degil) — KULLANILMADI, onun yerine dogrulanmis 'Dominique Ropion imzasi' hook olarak kullanildi. Kalicilik/yayilim brif kurali geregi KONULMADI, placeholder birakildi. Fiyat cekim gunu teyit edilecek, [FIYAT] placeholder. Urun fotografi mevcut: assets/products/ysl_y.jpg + cutout.",
+  "hook_text": "AÇILIŞ (0-15 DK) 🍏 ELMA · ZENCEFİL · BERGAMOT",
+  "research_note": "Perfumer: YSL'nin kendi resmi sitesi Dominique Ropion'u (bircok ikonik parfumun -ornegin Frederic Malle Portrait of a Lady, Flowerbomb- parfumoru) Y'nin yaraticisi olarak gosteriyor, 'beyaz/modern fougere' olarak tanimliyor — SAGLAM, resmi kaynak. Nota piramidi: ust=elma, zencefil, bergamot (coklu perakendeci sayfasi + resmi site ozeti tutarli); orta=adacayi, sedef otu (geranium), ardic/lavanta (kaynaklar arasinda ardic/lavanta siralamasinda kucuk fark var ama adacayi-sedef otu ikilisi tum kaynaklarda sabit); alt=vetiver, tonka fasulyesi, tutsu/sedir ailesi (bazi kaynaklar 'amberwood+incense+tonka' bazilari 'vetiver+frankincense+oakmoss' diyor — tam liste kaynaga gore degisiyor, ortak payda vetiver+tonka). 'Dunyanin en cok satani' gibi bir superlative Y icin BAGIMSIZ DOGRULANAMADI (Sauvage'daki gibi degil) — KULLANILMADI, onun yerine dogrulanmis 'Dominique Ropion imzasi' hook olarak kullanildi. Kalicilik/yayilim brif kurali geregi KONULMADI, placeholder birakildi. Fiyat cekim gunu teyit edilecek, [FIYAT] placeholder. Urun fotografi mevcut: assets/products/ysl_y.jpg + cutout. Kullanici geri bildirimi uzerine sahne sirasi degistirildi (once acilis notasi/hook, sonra parfum adi+foto) ve kalicilik sahnesi 'timeline' animasyonuna cevrildi; VO ses dosyasi da bu yeni siraya gore fiziksel olarak yeniden dizildi (icerik/cumleler degismedi). Not: dip notadaki vetiver gercek/dogrulanmis bir nota (CLAUDE.md'deki eski ornek metninden degil).",
   "scenes": [
+    {
+      "vo": "Açılışta elma, zencefil ve bergamot var. İlk sıkışta taze ve hafif meyveli bir vuruş hissediyorsun.",
+      "on_screen": "AÇILIŞ (0-15 DK) 🍏 ELMA · ZENCEFİL · BERGAMOT",
+      "clip": "01.mp4",
+      "note_icon": "apple",
+      "price_tag": null
+    },
     {
       "vo": "Yves Saint Laurent'ın Y Eau de Parfum'u, parfüm dünyasının efsane burunlarından Dominique Ropion imzasını taşıyor.",
       "on_screen": "DOMINIQUE ROPION İMZASI ✍️",
-      "clip": "01.mp4",
+      "clip": "02.mp4",
       "product_image": ["ysl_y"],
       "price_tag": null
     },
     {
       "vo": "Ropion onu, klasik bir fougère'i modern bir dokunuşla yeniden yorumlayarak tasarladı.",
       "on_screen": "MODERN BİR FOUGÈRE YORUMU 🧪",
-      "clip": "02.mp4",
+      "clip": "03.mp4",
       "product_image": ["ysl_y"],
       "price_tag": null
     },
     {
-      "vo": "Açılışta elma, zencefil ve bergamot var. İlk sıkışta taze ve hafif meyveli bir vuruş hissediyorsun.",
-      "on_screen": "AÇILIŞ 🍏 ELMA · ZENCEFİL · BERGAMOT",
-      "clip": "03.mp4",
-      "note_icon": "apple",
-      "price_tag": null
-    },
-    {
       "vo": "Kalp notasında adaçayı, sedef otu ve ardıç var. Y'nin imzası sayılan bu adaçayı sedef otu ikilisi, kokunun fougère karakterini burada oturtuyor.",
-      "on_screen": "KALP NOTASI 🌿 ADAÇAYI · SEDEF OTU · ARDIÇ",
+      "on_screen": "KALP NOTASI (15 DK - 4 SAAT) 🌿 ADAÇAYI · SEDEF OTU · ARDIÇ",
       "clip": "04.mp4",
       "note_icon": "leaf",
       "price_tag": null
     },
     {
       "vo": "Dip notada vetiver, tonka fasulyesi ve tütsü var. Y'yi Y yapan imza bu: vetiverin kuru, odunsu iziyle kapanan derin bir dip.",
-      "on_screen": "DİP NOTA 🪵 VETİVER · TONKA · TÜTSÜ",
+      "on_screen": "DİP NOTA (4 SAAT+) 🪵 VETİVER · TONKA · TÜTSÜ",
       "clip": "05.mp4",
       "note_icon": "wood",
       "price_tag": "[FİYAT] TL"
     },
     {
       "vo": "Kalıcılık ve yayılımı kendi testimle paylaşacağım, şimdilik rakamla konuşmuyorum.",
-      "on_screen": "KALICILIK & YAYILIM 🧴 [KENDİ TESTİM YAKINDA]",
+      "on_screen": "KALICILIK TAKİBİ 🕐 0-15 DK · 15 DK-4 SA · 4 SA+ [KENDİ TESTİM YAKINDA]",
       "clip": "06.mp4",
+      "timeline": true,
       "price_tag": null
     },
     {

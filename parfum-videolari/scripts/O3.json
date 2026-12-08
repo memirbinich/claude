@@ -1,48 +1,49 @@
 {
   "id": "O3",
   "title": "Lattafa Khamrah — orijinal parfüm serisi #3",
-  "hook_text": "PARFÜMERİDE NADİR KULLANILAN BİR NOTA: HURMA 🌴",
-  "research_note": "Nota piramidi birden fazla perakendeci/parfum sitesiyle (fragrancelord, Notino, Parfumo, oudstore) capraz kontrol edildi, tutarli: ust=tarcin, muskat (nutmeg), bergamot; orta=hurma, pralin, tuberoz; alt=vanilya, tonka fasulyesi, amber odun, mur, benzoin, akigalawood. Parfumor bilgisi KAMUYA ACIK DEGIL — Lattafa genelde parfumor ismi yayinlamiyor, bu yuzden script'te parfumor ismi UYDURULMADI, hic bahsedilmedi. 'Hurma parfumeride nadir kullanilan bir nota' ifadesi bagimsiz bir parfum blogundan (fragrancelord) geliyor, kullanilmasi guvenli. 'TikTok'ta viral oldu' gibi bir iddia ARANDI ama BAGIMSIZ DOGRULANAMADI — KULLANILMADI. Kalicilik/yayilim konusunda kaynaklar CELISKILI (bir site 'zayif' derken Notino 'uzun sureli' diyor) — bu yuzden brif kurali geregi hicbir yon belirtilmeden sadece [KENDI TESTIM] placeholder'i birakildi, hicbir sekilde 'uzun sureli' ya da 'guclu' denmedi. Fiyat cekim gunu teyit edilecek, [FIYAT] placeholder. Urun fotografi mevcut: assets/products/khamrah.jpg + cutout.",
+  "hook_text": "AÇILIŞ (0-15 DK) 🌶️ TARÇIN · MUSKAT · BERGAMOT",
+  "research_note": "Nota piramidi birden fazla perakendeci/parfum sitesiyle (fragrancelord, Notino, Parfumo, oudstore) capraz kontrol edildi, tutarli: ust=tarcin, muskat (nutmeg), bergamot; orta=hurma, pralin, tuberoz; alt=vanilya, tonka fasulyesi, amber odun, mur, benzoin, akigalawood. Parfumor bilgisi KAMUYA ACIK DEGIL — Lattafa genelde parfumor ismi yayinlamiyor, bu yuzden script'te parfumor ismi UYDURULMADI, hic bahsedilmedi. 'Hurma parfumeride nadir kullanilan bir nota' ifadesi bagimsiz bir parfum blogundan (fragrancelord) geliyor, kullanilmasi guvenli. 'TikTok'ta viral oldu' gibi bir iddia ARANDI ama BAGIMSIZ DOGRULANAMADI — KULLANILMADI. Kalicilik/yayilim konusunda kaynaklar CELISKILI (bir site 'zayif' derken Notino 'uzun sureli' diyor) — bu yuzden brif kurali geregi hicbir yon belirtilmeden sadece [KENDI TESTIM] placeholder'i birakildi, hicbir sekilde 'uzun sureli' ya da 'guclu' denmedi. Fiyat cekim gunu teyit edilecek, [FIYAT] placeholder. Urun fotografi mevcut: assets/products/khamrah.jpg + cutout. Kullanici geri bildirimi uzerine sahne sirasi degistirildi (once acilis notasi/hook, sonra parfum adi+foto) ve kalicilik sahnesi 'timeline' animasyonuna cevrildi; VO ses dosyasi da bu yeni siraya gore fiziksel olarak yeniden dizildi (icerik/cumleler degismedi).",
   "scenes": [
+    {
+      "vo": "Açılışta tarçın, muskat ve bergamot var. İlk sıkışta sıcak ve baharatlı bir vuruş hissediyorsun.",
+      "on_screen": "AÇILIŞ (0-15 DK) 🌶️ TARÇIN · MUSKAT · BERGAMOT",
+      "clip": "01.mp4",
+      "note_icon": "spice",
+      "price_tag": null
+    },
     {
       "vo": "Lattafa'nın Khamrah'ı, parfüm dünyasında pek sık kullanılmayan bir notayla dikkat çekiyor: hurma.",
       "on_screen": "NADİR BİR NOTA: HURMA 🌴",
-      "clip": "01.mp4",
+      "clip": "02.mp4",
       "product_image": ["khamrah"],
       "price_tag": null
     },
     {
       "vo": "Khamrah, nota piramidinde baharat ve gurme unsurları bir araya getiren bir oryantal parfüm.",
       "on_screen": "GURME ORYANTAL KARAKTER 🕌",
-      "clip": "02.mp4",
+      "clip": "03.mp4",
       "product_image": ["khamrah"],
       "price_tag": null
     },
     {
-      "vo": "Açılışta tarçın, muskat ve bergamot var. İlk sıkışta sıcak ve baharatlı bir vuruş hissediyorsun.",
-      "on_screen": "AÇILIŞ 🌶️ TARÇIN · MUSKAT · BERGAMOT",
-      "clip": "03.mp4",
-      "note_icon": "spice",
-      "price_tag": null
-    },
-    {
       "vo": "Kalp notasında hurma, praline ve tüberoz var. Khamrah'ı diğer gurme parfümlerden ayıran imza bu: parfümeride nadir kullanılan hurma notası.",
-      "on_screen": "KALP NOTASI 🌴 HURMA · PRALİNE · TÜBEROZ",
+      "on_screen": "KALP NOTASI (15 DK - 4 SAAT) 🌴 HURMA · PRALİNE · TÜBEROZ",
       "clip": "04.mp4",
       "note_icon": "flower",
       "price_tag": null
     },
     {
       "vo": "Dip notada vanilya, tonka fasulyesi, amber odun, mür ve benzoin var. Sıcak ve tatlı bir gurme dip bu.",
-      "on_screen": "DİP NOTA 🍯 VANİLYA · TONKA · AMBER ODUN",
+      "on_screen": "DİP NOTA (4 SAAT+) 🍯 VANİLYA · TONKA · AMBER ODUN",
       "clip": "05.mp4",
       "note_icon": "vanilla",
       "price_tag": "[FİYAT] TL"
     },
     {
       "vo": "Kalıcılık ve yayılımı kendi testimle paylaşacağım, kaynaklar birbirini tutmuyor, şimdilik rakamla konuşmuyorum.",
-      "on_screen": "KALICILIK & YAYILIM 🧴 [KENDİ TESTİM YAKINDA]",
+      "on_screen": "KALICILIK TAKİBİ 🕐 0-15 DK · 15 DK-4 SA · 4 SA+ [KENDİ TESTİM YAKINDA]",
       "clip": "06.mp4",
+      "timeline": true,
       "price_tag": null
     },
     {

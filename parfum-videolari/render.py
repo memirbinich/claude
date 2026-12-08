@@ -476,14 +476,8 @@ def build_stage_scene_video(product_name, duration, out_path):
             f"{bg_chain};"
             f"[1:v]scale={w1}:{h1}[prod1];"
             f"[2:v]scale={w2}:{h2}[prod2];"
-            f"[bg][prod1]overlay="
-            f"x='(W*0.27-w/2)':"
-            f"y='(H*0.27-h/2)+14*sin(2*PI*t/3.3)':"
-            f"eval=frame:shortest=1[bg1];"
-            f"[bg1][prod2]overlay="
-            f"x='(W*0.73-w/2)':"
-            f"y='(H*0.27-h/2)+14*sin(2*PI*t/3.3+PI)':"
-            f"eval=frame:shortest=1[v]"
+            f"[bg][prod1]overlay=x='(W*0.27-w/2)':y='(H*0.27-h/2)'[bg1];"
+            f"[bg1][prod2]overlay=x='(W*0.73-w/2)':y='(H*0.27-h/2)'[v]"
         )
         map_out = "[v]"
     elif len(paths) == 1:
@@ -492,10 +486,7 @@ def build_stage_scene_video(product_name, duration, out_path):
         filter_complex = (
             f"{bg_chain};"
             f"[1:v]scale={w}:{h}[prod];"
-            f"[bg][prod]overlay="
-            f"x='(W-w)/2':"
-            f"y='(H*0.27-h/2)+16*sin(2*PI*t/3.3)':"
-            f"eval=frame:shortest=1[v]"
+            f"[bg][prod]overlay=x='(W-w)/2':y='(H*0.27-h/2)'[v]"
         )
         map_out = "[v]"
     else:
@@ -543,14 +534,8 @@ def build_clip_bg_with_product(clip_path, product_name, duration, out_path):
             f"{bg_chain};"
             f"[1:v]scale={w1}:{h1}[prod1];"
             f"[2:v]scale={w2}:{h2}[prod2];"
-            f"[bg][prod1]overlay="
-            f"x='(W*0.27-w/2)':"
-            f"y='(H*0.27-h/2)+14*sin(2*PI*t/3.3)':"
-            f"eval=frame:shortest=1[bg1];"
-            f"[bg1][prod2]overlay="
-            f"x='(W*0.73-w/2)':"
-            f"y='(H*0.27-h/2)+14*sin(2*PI*t/3.3+PI)':"
-            f"eval=frame:shortest=1[v]"
+            f"[bg][prod1]overlay=x='(W*0.27-w/2)':y='(H*0.27-h/2)'[bg1];"
+            f"[bg1][prod2]overlay=x='(W*0.73-w/2)':y='(H*0.27-h/2)'[v]"
         )
         map_out = "[v]"
     elif len(paths) == 1:
@@ -559,10 +544,7 @@ def build_clip_bg_with_product(clip_path, product_name, duration, out_path):
         filter_complex = (
             f"{bg_chain};"
             f"[1:v]scale={w}:{h}[prod];"
-            f"[bg][prod]overlay="
-            f"x='(W-w)/2':"
-            f"y='(H*0.27-h/2)+16*sin(2*PI*t/3.3)':"
-            f"eval=frame:shortest=1[v]"
+            f"[bg][prod]overlay=x='(W-w)/2':y='(H*0.27-h/2)'[v]"
         )
         map_out = "[v]"
     else:
@@ -596,10 +578,7 @@ def build_icon_scene_video(icon_name, duration, out_path):
         filter_complex = (
             f"{bg_chain};"
             f"[1:v]scale={int(WIDTH * 0.42)}:-1[icon];"
-            f"[bg][icon]overlay="
-            f"x='(W-w)/2':"
-            f"y='(H*0.38-h/2)+16*sin(2*PI*t/3.3)':"
-            f"eval=frame:shortest=1[v1];"
+            f"[bg][icon]overlay=x='(W-w)/2':y='(H*0.38-h/2)'[v1];"
             f"[v1]fade=t=in:st=0:d=0.4[v]"
         )
         map_out = "[v]"
@@ -615,7 +594,50 @@ def build_icon_scene_video(icon_name, duration, out_path):
     run(cmd)
 
 
-def build_scene_video(clip_path, duration, out_path, product_image=None, note_icon=None):
+def build_timeline_scene_video(duration, out_path):
+    """Kalıcılık/yayılım sahnesi: düz bir metin kartı yerine, soldan sağa
+    ilerleyen bir zaman çizelgesi üzerinde hareket eden bir imleç gösterir
+    (açılış -> kalp -> dip nota evrelerini temsil eden 3 durak). Gerçek metin
+    (zaman aralıkları + [KENDİ TESTİM YAKINDA] placeholder'ı) script'in
+    on_screen alanından, mevcut OnScreen ASS stiliyle gelir; bu fonksiyon
+    sadece arka plan animasyonunu üretir, hiçbir kalıcılık rakamı içermez."""
+    nframes = max(int(round(duration * FPS)), 1)
+    track_y = int(HEIGHT * 0.46)
+    x0, x1 = 160, WIDTH - 160
+    marker = 28
+    # drawbox'ın bu ffmpeg sürümünde 'eval' seçeneği yok; hareketli imleci
+    # (zamanla kayan nokta) statik bir renk kaynağını overlay ile animasyonlu
+    # x konumunda bindirerek elde ediyoruz (overlay eval=frame destekliyor).
+    cmd = [
+        "ffmpeg", "-y", "-loop", "1", "-i", str(STAGE_BG),
+        "-f", "lavfi", "-i", f"color=c=0x14D4FF:s={marker}x{marker}:d={duration:.3f}:r={FPS}",
+    ]
+    bg_chain = (
+        f"[0:v]scale={WIDTH}:{HEIGHT},"
+        f"zoompan=z='min(zoom+0.0006,1.07)':d={nframes}:s={WIDTH}x{HEIGHT}:fps={FPS}[bg]"
+    )
+    filter_complex = (
+        f"{bg_chain};"
+        f"[bg]drawbox=x={x0}:y={track_y - 3}:w={x1 - x0}:h=6:color=white@0.45:t=fill[t1];"
+        f"[t1]drawbox=x={x0 + int(0.18 * (x1 - x0))}:y={track_y - 22}:w=5:h=44:color=white@0.7:t=fill[t2];"
+        f"[t2]drawbox=x={x0 + int(0.62 * (x1 - x0))}:y={track_y - 22}:w=5:h=44:color=white@0.7:t=fill[t3];"
+        f"[t3][1:v]overlay="
+        f"x='{x0}+({x1 - x0})*t/{duration:.3f}-{marker // 2}':"
+        f"y={track_y - marker // 2}:eval=frame:shortest=1[v]"
+    )
+    cmd += [
+        "-filter_complex", filter_complex, "-map", "[v]",
+        "-t", f"{duration:.3f}", "-r", str(FPS), "-an",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+        str(out_path),
+    ]
+    run(cmd)
+
+
+def build_scene_video(clip_path, duration, out_path, product_image=None, note_icon=None, timeline=False):
+    if timeline:
+        build_timeline_scene_video(duration, out_path)
+        return
     if note_icon:
         build_icon_scene_video(note_icon, duration, out_path)
         return
@@ -932,8 +954,9 @@ def render_video(video_id: str, json_path: Path):
             clip_path = (clips_dir / clip_name) if clip_name else None
             product_image = st.scene.get("product_image")
             note_icon = st.scene.get("note_icon")
+            timeline = bool(st.scene.get("timeline"))
             seg_path = tmp_dir / f"scene_{st.index:02d}.mp4"
-            build_scene_video(clip_path, st.duration, seg_path, product_image=product_image, note_icon=note_icon)
+            build_scene_video(clip_path, st.duration, seg_path, product_image=product_image, note_icon=note_icon, timeline=timeline)
             scene_video_paths.append(seg_path)
 
         concat_list = tmp_dir / "concat.txt"
