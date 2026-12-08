@@ -1,0 +1,55 @@
+{
+  "id": "law6",
+  "title": "48 Kanun #6 — Her Ne Pahasına Olursa Olsun Dikkat Çek",
+  "law_no": 6,
+  "law_title_en": "Court Attention at All Costs",
+  "law_title_tr": "Her Ne Pahasına Olursa Olsun Dikkat Çek",
+  "research_note": "P.T. Barnum / Amerikan Müzesi hikayesi bir web-araştırma ajanıyla çoklu kaynaktan (Wikipedia, Britannica, Lost Museum Archive/CUNY, Mount Vernon ansiklopedisi, JSTOR Daily, Smithsonian Magazine, Quote Investigator) çapraz kontrol edildi. SAĞLAM/ÇOK KAYNAKLI FACT'LER: Barnum 1841'de New York'ta eski bir müzeyi satın alıp 'Barnum's American Museum' olarak yeniden açtı; 1842'de 'Fiji Denizkızı' (Feejee Mermaid) sergisini koydu — kiralanmış bir taksidermi objesi (maymun gövdesi + balık kuyruğu), 'gerçek mi sahte mi' tartışması yarattı, sonradan sahte olduğu kabul edildi; müze döneminin Amerika'sında en popüler/en çok ziyaret edilen yerlerinden biri oldu (onlarca milyon ziyaret, ama kaynaklar arasında kesin rakam tutarsız — script'te tek bir sayı iddia EDİLMEDİ, genel 'en popüler yerlerden biri' ifadesi kullanıldı). BİLEREK DIŞARIDA BIRAKILAN/DEĞİŞTİRİLEN İKİ ŞEY: (1) Joice Heth hikayesi (Barnum'un 1835-36'daki ilk büyük sergisi, köleleştirilmiş yaşlı bir kadını 'Washington'ın 161 yaşındaki dadısı' diye pazarlaması) kasıtlı olarak KULLANILMADI — kölelik ve insan istismarı içeren, 70 saniyelik hafif bir formatta ciddi şekilde kabalaştırılma riski taşıyan bir konu; araştırma ajanı da bunu önermedi. (2) 'Kötü reklam diye bir şey yoktur' sözü Barnum'a YAYGIN OLARAK YANLIŞ ATFEDİLİYOR — Quote Investigator'a göre bu ifadenin Barnum'a ait olduğuna dair birincil kaynak YOK (ifade Barnum'un ölümünden onlarca yıl sonra, 1910'larda ortaya çıkıyor) — script'te DOĞRUDAN ALINTI olarak kullanılmadı, sadece yaklaşımını özetleyen bir yorum/ders olarak paraflandı.",
+  "scenes": [
+    {
+      "id": "hook",
+      "vo": "Bir esnaf dükkânını sessizce açtı, kimse fark etmedi, üç ay sonra kapandı. Bir başkası açılış günü ortalığı karıştırdı, tartışma çıktı, telefonlar onu çekti... bir yılda şehrin konuştuğu marka oldu.",
+      "on_screen": "BİRİ SESSİZCE AÇTI, BATTI.\nBİRİ ORTALIĞI KARIŞTIRDI, ÜNLÜ OLDU.",
+      "bg": "scene_attn_hook"
+    },
+    {
+      "id": "law_card",
+      "vo": "Bu tesadüf değil. Robert Greene'in Gücün 48 Kanunu kitabında bunun bir adı var: Kanun 6, her ne pahasına olursa olsun dikkat çek.",
+      "on_screen": "GÜCÜN 6. KANUNU\nHER NE PAHASINA OLURSA OLSUN DİKKAT ÇEK",
+      "bg": "scene_lawcard"
+    },
+    {
+      "id": "story_setup",
+      "vo": "1841, New York. P.T. Barnum eski bir müzeyi satın aldı. Sıradan bir yerdi, kimse umursamıyordu.",
+      "on_screen": "1841, NEW YORK\nBARNUM SIRADAN BİR MÜZE SATIN ALDI",
+      "bg": "scene_museum"
+    },
+    {
+      "id": "story_turn",
+      "vo": "Barnum müzesine garip bir sergi koydu: yarı maymun yarı balık görünen, 'Fiji Denizkızı' dedikleri bir yaratık. Gerçek mi sahte mi diye herkes tartışmaya başladı. Gazeteler yazdı, insanlar merak etti... kimse susmadı.",
+      "on_screen": "\"FİJİ DENİZKIZI\" SERGİLENDİ\nGERÇEK Mİ, SAHTE Mİ? HERKES TARTIŞTI",
+      "bg": "scene_mermaid"
+    },
+    {
+      "id": "result",
+      "vo": "Yıllar sonra bunun bir sahtekârlık olduğu anlaşıldı: maymun gövdesi, balık kuyruğuna dikilmişti. Ama artık önemi yoktu — Barnum'un müzesi Amerika'nın en popüler yerlerinden biri olmuştu.",
+      "on_screen": "YILLAR SONRA SAHTE OLDUĞU ANLAŞILDI\nAMA MÜZE ARTIK AMERİKA'NIN EN POPÜLER YERİYDİ",
+      "bg": "scene_crowd"
+    },
+    {
+      "id": "lesson",
+      "vo": "Barnum'a göre önemli olan ne söylendiği değil, konuşulmasıydı. Unutulmaktansa tartışılmak her zaman daha güçlüdür.",
+      "on_screen": "ÖNEMLİ OLAN NE SÖYLENDİĞİ DEĞİL\nKONUŞULMASIYDI",
+      "bg": "scene_lesson"
+    },
+    {
+      "id": "cta",
+      "vo": "Bu kanun hâlâ geçerli: sessiz kalma, dikkat çek. Sıradaki kanun için takip et.",
+      "on_screen": "SESSİZ KALMA, DİKKAT ÇEK\nSIRADAKİ KANUN İÇİN TAKİP ET →",
+      "bg": "scene_cta"
+    }
+  ],
+  "music": "audio/music/tense_01.mp3",
+  "caption": "Gücün 6. Kanunu: Her Ne Pahasına Olursa Olsun Dikkat Çek. Barnum nasıl tartışmayı üne çevirdi? #48kanun #robertgreene #tarih",
+  "hashtags": ["#48kanun", "#robertgreene", "#güç", "#tarih", "#psikoloji"]
+}

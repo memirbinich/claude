@@ -32,6 +32,7 @@ TTS_PRONUNCIATION_FIXES = [
     (re.compile(r"\bPignerol\b"), "Pinyerol"),
     (re.compile(r"\bMolière\b"), "Molyer"),
     (re.compile(r"\bLouis\b"), "Lui"),
+    (re.compile(r"\bP\.T\. Barnum\b"), "Barnum"),
 ]
 
 

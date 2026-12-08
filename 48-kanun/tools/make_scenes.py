@@ -391,6 +391,110 @@ def scene_cta():
     save(img, BG_DIR / "scene_cta.png")
 
 
+def draw_spotlight(img, cx, top_y, floor_y, half_w_top=40, half_w_bottom=260, color=(255, 210, 140), alpha=90):
+    cone = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(cone)
+    gd.polygon([
+        (cx - half_w_top, top_y), (cx + half_w_top, top_y),
+        (cx + half_w_bottom, floor_y), (cx - half_w_bottom, floor_y),
+    ], fill=(*color, alpha))
+    cone = cone.filter(ImageFilter.GaussianBlur(35))
+    base = img.convert("RGBA")
+    base.alpha_composite(cone)
+    img2 = base.convert("RGB")
+    return add_glow(img2, cx, floor_y, color, radius=220, alpha=120, blur=100)
+
+
+def draw_crowd_line(draw, base_y, n, color=(6, 5, 8), x0=0.08, x1=0.92, min_h=70, max_h=150, seed=4):
+    rng = random.Random(seed)
+    for i in range(n):
+        t = i / max(n - 1, 1)
+        cx = W * (x0 + (x1 - x0) * t) + rng.uniform(-14, 14)
+        h = rng.uniform(min_h, max_h)
+        w = h * 0.42
+        head_r = w * 0.38
+        head_cy = base_y - h
+        draw.ellipse([cx - head_r, head_cy - head_r, cx + head_r, head_cy + head_r], fill=color)
+        draw.polygon([
+            (cx - w / 2, base_y), (cx + w / 2, base_y),
+            (cx + w * 0.35, head_cy + head_r * 0.3), (cx - w * 0.35, head_cy + head_r * 0.3),
+        ], fill=color)
+
+
+def draw_display_case(draw, cx, base_y, w=260, h=420, color=GOLD):
+    draw.rectangle([cx - w / 2, base_y - h, cx + w / 2, base_y], outline=color, width=4)
+    draw.line([(cx - w / 2, base_y - h * 0.08), (cx + w / 2, base_y - h * 0.08)], fill=color, width=3)
+    return (cx - w / 2, base_y - h, cx + w / 2, base_y)
+
+
+def draw_mermaid_creature(draw, cx, cy, scale=1.0, color=(14, 12, 10)):
+    s = scale
+    draw.ellipse([cx - 34 * s, cy - 22 * s, cx + 20 * s, cy + 22 * s], fill=color)
+    draw.ellipse([cx - 44 * s, cy - 14 * s, cx - 20 * s, cy + 14 * s], fill=color)
+    tail_pts = [
+        (cx + 16 * s, cy - 14 * s), (cx + 70 * s, cy - 46 * s), (cx + 96 * s, cy - 30 * s),
+        (cx + 60 * s, cy), (cx + 96 * s, cy + 30 * s), (cx + 70 * s, cy + 46 * s), (cx + 16 * s, cy + 14 * s),
+    ]
+    draw.polygon(tail_pts, fill=color)
+    for dx in (-30, -10):
+        draw.line([(cx + dx * s, cy - 6 * s), (cx + dx * s - 10 * s, cy - 22 * s)], fill=color, width=max(1, int(3 * s)))
+
+
+def scene_attn_hook():
+    img = vgrad((6, 5, 10), (10, 8, 14), (3, 3, 6), mid_t=0.35)
+    img = draw_spotlight(img, W * 0.5, H * 0.08, H * 0.62, half_w_top=50, half_w_bottom=320,
+                          color=(255, 205, 120), alpha=100)
+    d = ImageDraw.Draw(img, "RGBA")
+    draw_crowd_line(d, H * 0.70, 9, color=(5, 4, 7), min_h=90, max_h=170, seed=11)
+    img = add_vignette(img, 0.55)
+    img = add_grain(img)
+    save(img, BG_DIR / "scene_attn_hook.png")
+
+
+def scene_museum():
+    img = vgrad((14, 12, 22), (9, 8, 15), (3, 3, 6), mid_t=0.42)
+    base_y = H * 0.66
+    img = draw_horizon_glow(img, base_y, color=(255, 175, 90), band_h=420, alpha=130)
+    d = ImageDraw.Draw(img, "RGBA")
+    main_w, main_h = draw_chateau_silhouette(d, base_y, color=(5, 4, 6), seed=15)
+    draw_window_lights(d, base_y, main_w, main_h)
+    banner_w = main_w * 0.7
+    d.rectangle([W / 2 - banner_w / 2, base_y - main_h * 0.95, W / 2 + banner_w / 2, base_y - main_h * 0.82], fill=GOLD)
+    img = add_glow(img, W * 0.5, base_y - 30, (255, 190, 110), radius=200, alpha=70, blur=100)
+    img = add_vignette(img, 0.45)
+    img = add_grain(img)
+    save(img, BG_DIR / "scene_museum.png")
+
+
+def scene_mermaid():
+    img = vgrad((10, 9, 16), (6, 6, 11), (2, 2, 4), mid_t=0.5)
+    cx = W * 0.5
+    base_y = H * 0.70
+    img = draw_horizon_glow(img, base_y + 40, color=(255, 190, 110), band_h=500, alpha=120)
+    d = ImageDraw.Draw(img, "RGBA")
+    draw_display_case(d, cx, base_y, w=300, h=440, color=GOLD)
+    draw_mermaid_creature(d, cx, base_y - 190, scale=1.5, color=(16, 13, 11))
+    draw_crowd_line(d, base_y + 6, 7, color=(5, 4, 7), x0=0.06, x1=0.94, min_h=110, max_h=190, seed=22)
+    img = add_glow(img, cx, base_y - 220, (255, 210, 140), radius=200, alpha=90, blur=90)
+    img = add_vignette(img, 0.55)
+    img = add_grain(img, 0.03)
+    save(img, BG_DIR / "scene_mermaid.png")
+
+
+def scene_crowd():
+    img = vgrad((16, 13, 24), (10, 9, 16), (3, 3, 6), mid_t=0.4)
+    base_y = H * 0.62
+    img = draw_horizon_glow(img, base_y, color=(255, 180, 100), band_h=400, alpha=140)
+    d = ImageDraw.Draw(img, "RGBA")
+    main_w, main_h = draw_chateau_silhouette(d, base_y, color=(5, 4, 6), seed=15)
+    draw_window_lights(d, base_y, main_w, main_h)
+    draw_crowd_line(d, H * 0.92, 13, color=(5, 4, 7), x0=0.04, x1=0.96, min_h=100, max_h=210, seed=31)
+    img = add_glow(img, W * 0.5, base_y - 20, (255, 190, 110), radius=220, alpha=70, blur=100)
+    img = add_vignette(img, 0.4)
+    img = add_grain(img)
+    save(img, BG_DIR / "scene_crowd.png")
+
+
 def main():
     scene_hook()
     scene_lawcard()
@@ -400,6 +504,10 @@ def main():
     scene_arrest()
     scene_lesson()
     scene_cta()
+    scene_attn_hook()
+    scene_museum()
+    scene_mermaid()
+    scene_crowd()
 
 
 if __name__ == "__main__":
