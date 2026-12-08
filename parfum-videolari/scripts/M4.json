@@ -2,6 +2,7 @@
   "id": "M4",
   "title": "Kış için 2000 TL altı 3 sıcak koku",
   "hook_text": "KIŞIN SIKILACAK 3 KOKU (2000 TL ALTI)",
+  "research_note": "Parfüm 1-2 için Bargello kod-muadil tablolarından alınan gerçek ürünler ve ünlü orijinallerinin bilinen notaları kullanıldı. Parfüm 3 (tütünlü/odunsu) için araştırmada güvenilir bir Bargello eşleşmesi bulunamadı; 'tütün notalı muadil' diye ayrıca arayıp kendin seç. Fiyatları çekim günü teyit et.",
   "scenes": [
     {
       "vo": "Kış geldi, ferah kokular kaybolup gidiyor. İki bin lira altı üç sıcak koku.",
@@ -10,14 +11,14 @@
       "price_tag": null
     },
     {
-      "vo": "[Parfüm 1]: [vanilyalı/tatlı]. Soğukta bile hissediliyor.",
-      "on_screen": "[PARFÜM 1] · [FİYAT] TL",
+      "vo": "Bargello 226: Kahve ve vanilyalı, tatlı bir gurme koku. Soğukta bile hissediliyor.",
+      "on_screen": "BARGELLO 226 · [FİYAT] TL",
       "clip": "02.mp4",
       "price_tag": "[FİYAT] TL"
     },
     {
-      "vo": "[Parfüm 2]: [baharatlı, tarçınlı]. Akşam yemeği için.",
-      "on_screen": "[PARFÜM 2] · [FİYAT] TL",
+      "vo": "Bargello 193: Badem ve vanilyayla baharatlı, oryantal bir koku. Akşam yemeği için.",
+      "on_screen": "BARGELLO 193 · [FİYAT] TL",
       "clip": "03.mp4",
       "price_tag": "[FİYAT] TL"
     },

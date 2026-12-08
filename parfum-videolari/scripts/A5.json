@@ -2,6 +2,7 @@
   "id": "A5",
   "title": "Tatlı mı fresh mi? Arap parfümü seçme rehberi",
   "note": "Bu video yorum üretir. Gelen yorumlara kısa video yanıtları çek.",
+  "research_note": "A2 ile aynı üç ürün örnek olarak kullanıldı (Khamrah, Club de Nuit Intense, L'Aventure) — serinin tutarlılığı için. İstersen farklı örneklerle değiştirebilirsin.",
   "hook_text": "HANGİ ARAP PARFÜMÜ SANA GÖRE?",
   "scenes": [
     {
@@ -11,20 +12,20 @@
       "price_tag": null
     },
     {
-      "vo": "Kahve, vanilya, karamel seviyorsan tatlı ve gurme kokulara bak: [Örnek].",
-      "on_screen": "TATLI → [ÖRNEK]",
+      "vo": "Kahve, vanilya, karamel seviyorsan tatlı ve gurme kokulara bak: Lattafa Khamrah gibi.",
+      "on_screen": "TATLI → KHAMRAH",
       "clip": "02.mp4",
       "price_tag": null
     },
     {
-      "vo": "Ferahlık istiyorsan narenciye ve ananaslı olanlara bak: [Örnek].",
-      "on_screen": "FRESH → [ÖRNEK]",
+      "vo": "Ferahlık istiyorsan narenciye ağırlıklı olanlara bak: Armaf Club de Nuit Intense gibi.",
+      "on_screen": "FRESH → CLUB DE NUIT",
       "clip": "03.mp4",
       "price_tag": null
     },
     {
-      "vo": "Etkileyici ve ağır istiyorsan oud ve safranlı olanlara: [Örnek]. Az sık.",
-      "on_screen": "AĞIR → [ÖRNEK]",
+      "vo": "Etkileyici ve ağır istiyorsan oud ve amberli olanlara: Al Haramain L'Aventure gibi. Az sık.",
+      "on_screen": "AĞIR → L'AVENTURE",
       "clip": "04.mp4",
       "price_tag": null
     },

@@ -2,6 +2,7 @@
   "id": "M3",
   "title": "Orijinali [X] TL, muadili [Y] TL: fark nerede?",
   "note": "Bunu ancak orijinali mağazada test ettiysen ve muadili gerçekten kullandıysan çek. Marka adını \"esinlenilmiş/benzer yön\" diliyle kullan, \"aynısı\" deme.",
+  "research_note": "Başlangıç fikri (kendi testinle doğrulamadan kullanma): Bargello/Mad kod-muadil tablolarında pahalı parfümlerle eşleştirilen çok sayıda kod var (ör. Bargello 384 = Victoria's Secret Bombshell, 707 = YSL Y, 193 = Dior Hypnotic Poison). Elindeki orijinale en yakın kodu bulup ikisini yan yana dene, sonra bu script'i doldur.",
   "hook_text": "[X] TL vs [Y] TL",
   "scenes": [
     {
