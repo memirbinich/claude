@@ -1,35 +1,35 @@
 {
   "id": "A3",
   "title": "Arap parfümü alırken sahteye dikkat",
-  "hook_text": "SAHTESİNİ ALMA ⚠️",
+  "hook_text": "DUR! SAHTESİNİ ALMA ⚠️",
   "scenes": [
     {
       "vo": "Popüler Arap parfümlerinin sahtesi de çok. Almadan önce şu üçüne bak.",
-      "on_screen": "SAHTEYE DİKKAT ⚠️",
+      "on_screen": "3 SAHTE İŞARETİ ⚠️",
       "clip": "01.mp4",
       "price_tag": null
     },
     {
       "vo": "Bir: Fiyat piyasanın çok altındaysa şüphelen.",
-      "on_screen": "ÇOK UCUZ = ŞÜPHELİ",
+      "on_screen": "1. ÇOK UCUZ = ŞÜPHELİ 🚩",
       "clip": "02.mp4",
       "price_tag": null
     },
     {
       "vo": "İki: Satıcıya bak. Yetkili satıcı ya da puanı yüksek, yorumu çok olan mağazadan al.",
-      "on_screen": "YETKİLİ SATICI ✓",
+      "on_screen": "2. YETKİLİ SATICI ✓",
       "clip": "03.mp4",
       "price_tag": null
     },
     {
       "vo": "Üç: Kutuyu kontrol et. Baskı kalitesi, barkod ve parti numarası düzgün olmalı.",
-      "on_screen": "KUTUYU İNCELE 🔍",
+      "on_screen": "3. KUTUYU İNCELE 🔍",
       "clip": "04.mp4",
       "price_tag": null
     },
     {
       "vo": "Kaydet, alışverişten önce bir daha bak.",
-      "on_screen": "KAYDET 📌",
+      "on_screen": "KAYDET, SONRA LAZIM OLACAK 📌",
       "clip": "05.mp4",
       "price_tag": null
     }

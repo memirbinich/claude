@@ -2,35 +2,35 @@
   "id": "A1",
   "title": "Arap parfümleri neden bu kadar popüler oldu?",
   "note": "Aday markalar (araştırıp doğrula, fiyatı çekim günü kontrol et): Lattafa, Armaf, Afnan, Rasasi, Al Haramain, Maison Alhambra.",
-  "hook_text": "HERKES NEDEN ARAP PARFÜMÜ ALIYOR?",
+  "hook_text": "BU ÇILGINLIK NEREDEN ÇIKTI? 🤯",
   "scenes": [
     {
-      "vo": "Son zamanlarda herkes Arap parfümü alıyor. Neden?",
-      "on_screen": "NEDEN HERKES? 🤔",
+      "vo": "Son zamanlarda herkese ne oldu da Arap parfümüne koştu, biliyor musun?",
+      "on_screen": "BU ÇILGINLIK NEREDEN ÇIKTI? 🤯",
       "clip": "01.mp4",
       "price_tag": null
     },
     {
-      "vo": "Bir: Fiyat. Pahalı parfümlere yakın bir yönü çok daha uygun fiyata sunuyorlar.",
-      "on_screen": "FİYAT 💸",
+      "vo": "Bir numara: fiyat. Pahalı parfümlere yakın bir yönü, cebini yakmadan sunuyorlar.",
+      "on_screen": "1. FİYAT 💸",
       "clip": "02.mp4",
       "price_tag": null
     },
     {
-      "vo": "İki: Yoğunluk. Çoğu tatlı, baharatlı ve güçlü. Kokusu hissediliyor.",
-      "on_screen": "YOĞUNLUK 🔥",
+      "vo": "İki numara: yoğunluk. Tatlı, baharatlı, güçlü. Girdiğin odada kokun konuşuyor.",
+      "on_screen": "2. YOĞUNLUK 🔥",
       "clip": "03.mp4",
       "price_tag": null
     },
     {
-      "vo": "Üç: Şişeler. Pahalı görünüyorlar, rafta güzel duruyorlar.",
-      "on_screen": "ŞİŞE ✨",
+      "vo": "Üç numara: şişe. Rafta bile lüks bir marka gibi duruyor.",
+      "on_screen": "3. ŞİŞE ✨",
       "clip": "04.mp4",
       "price_tag": null
     },
     {
       "vo": "Sen denedin mi? Hangisiydi?",
-      "on_screen": "SEN? 👇",
+      "on_screen": "SIRADA SEN VAR 👇",
       "clip": "05.mp4",
       "price_tag": null
     }

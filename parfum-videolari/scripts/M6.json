@@ -3,7 +3,7 @@
   "title": "Yılbaşı hediyesi: 2000 TL altı 3 parfüm",
   "note": "Yayın zamanı: 15-25 Aralık arası.",
   "research_note": "Bargello 384, Victoria's Secret Bombshell'in (çiçeksi-meyveli, çok sevilen) muadili olarak gösteriliyor; 707, YSL Y'nin (fresh-odunsu, düşük riskli erkek kokusu) muadili; 193, Dior Hypnotic Poison'ın (oryantal, unisex satılan) muadili olarak listeleniyor (kaynak: karekod.org, eniyilerden.com). Fiyatları çekim günü teyit et.",
-  "hook_text": "HEDİYE DERDİNE 3 PARFÜM 🎁",
+  "hook_text": "HEDİYE DERDİN BİTTİ 🎁",
   "scenes": [
     {
       "vo": "Yılbaşı hediyesi bulamadıysan, iki bin lira altı garantiye yakın üç parfüm.",
@@ -13,21 +13,21 @@
     },
     {
       "vo": "Kadın için: Bargello 384. Çiçeksi-meyveli, çoğu kişinin sevdiği bir yön.",
-      "on_screen": "KADIN · BARGELLO 384 · [FİYAT] TL",
+      "on_screen": "KADINA 💐 BARGELLO 384 · [FİYAT] TL",
       "clip": "02.mp4",
       "product_image": "bargello_384",
       "price_tag": "[FİYAT] TL"
     },
     {
       "vo": "Erkek için: Bargello 707. Fresh-odunsu, riski düşük.",
-      "on_screen": "ERKEK · BARGELLO 707 · [FİYAT] TL",
+      "on_screen": "ERKEĞE 🖤 BARGELLO 707 · [FİYAT] TL",
       "clip": "03.mp4",
       "product_image": "bargello_707",
       "price_tag": "[FİYAT] TL"
     },
     {
       "vo": "Unisex: Bargello 193. Kimi alacağını bilmiyorsan bunu al.",
-      "on_screen": "UNISEX · BARGELLO 193 · [FİYAT] TL",
+      "on_screen": "KARARSIZSAN 🤝 BARGELLO 193 · [FİYAT] TL",
       "clip": "04.mp4",
       "product_image": "bargello_193",
       "price_tag": "[FİYAT] TL"

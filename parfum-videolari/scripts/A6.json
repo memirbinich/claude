@@ -2,11 +2,11 @@
   "id": "A6",
   "title": "2000 TL muadil mi, 4000 TL Arap parfümü mü?",
   "note": "İki serinin köprüsü. Bu videoyu en son yayınla, iki kitle de seni görsün.",
-  "hook_text": "2000 TL vs 4000 TL",
+  "hook_text": "2000 TL mi, 4000 TL mi? 🤔",
   "scenes": [
     {
       "vo": "İki bin liralık muadil mi, dört bin liralık Arap parfümü mü? Fark iki katına değer mi?",
-      "on_screen": "2000 vs 4000",
+      "on_screen": "HANGİSİ DAHA MANTIKLI? 🤔",
       "clip": "01.mp4",
       "price_tag": null
     },
