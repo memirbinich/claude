@@ -43,8 +43,6 @@ CAPTION_MARGIN_R = SAFE_RIGHT_PX + 40
 CAPTION_MARGIN_L = 60
 CAPTION_MARGIN_V_FROM_BOTTOM = int(HEIGHT * SAFE_BOTTOM_FRAC) + 40
 
-CHUNK_SIZE = 1
-
 
 def run(cmd, **kw):
     kw.setdefault("check", True)
@@ -542,7 +540,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Caption,{FONT_NAME},92,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,5,0,5,{CAPTION_MARGIN_L},{CAPTION_MARGIN_R},0,1
+Style: Caption,{FONT_NAME},62,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,4,0,5,{CAPTION_MARGIN_L},{CAPTION_MARGIN_R},0,1
 Style: OnScreen,{FONT_NAME},56,&H00FFFFFF,&H000000FF,&H80000000,&H00000000,1,0,0,0,100,100,0,0,3,20,0,8,60,60,{on_screen_marginv},1
 Style: Hook,{FONT_NAME},78,&H0033C8FF,&H000000FF,&H00101018,&H00000000,1,0,0,0,100,100,0,0,1,6,2,5,60,{CAPTION_MARGIN_R},0,1
 Style: PriceTag,{FONT_NAME},44,&H00102030,&H000000FF,&H1400D4FF,&H00000000,1,0,0,0,100,100,0,0,3,18,0,7,40,40,140,1
@@ -573,29 +571,53 @@ STOPWORDS_TR = {
 }
 
 
+CAPTION_CHUNK_END_CHARS = ".,:;?!…"
+
+
+def _group_words_into_phrases(words):
+    """Kelime listesini (rel_start, rel_end, word), tek tek kelime yerine
+    noktalama işaretiyle biten 'bağlam/cümle' parçalarına gruplar — tıpkı
+    build_timings_from_silence'ın ses hizalaması için kullandığı aynı
+    noktalama mantığı (PUNCT_CHUNK_RE). Böylece altyazı, sesteki doğal
+    duraklamalarla aynı yerde değişir."""
+    groups = []
+    current = []
+    for w in words:
+        current.append(w)
+        text = w[2].rstrip()
+        if text and text[-1] in CAPTION_CHUNK_END_CHARS:
+            groups.append(current)
+            current = []
+    if current:
+        groups.append(current)
+    return groups
+
+
 def build_caption_events(timings, hook_end: float = 0.0):
-    """Referans videolardaki gibi tek tek kelime, patlayarak (pop) beliren
-    altyazı: her kelime ayrı ayrı ve büyük gösterilir, vurgulu (uzun/anahtar)
-    kelimeler sarı, kısa bağlaç/stopword'ler beyaz çıkar.
+    """Cümle/bağlam bazlı altyazı: her noktalamayla biten söz öbeği, kendi
+    süresi boyunca tek bir blok olarak gösterilir (kelime kelime yanıp
+    sönen eski stil yerine) — anahtar/uzun kelimeler sarı, kısa bağlaç ve
+    stopword'ler beyaz vurgulanır.
     hook_end > 0 ise: büyük kanca yazısı ekranda olduğu sürece (0..hook_end)
-    aynı bölgeye denk gelen kelime kelime altyazı bindirilmez (çakışmayı önler)."""
+    o bölgeye denk gelen altyazı bastırılır (çakışmayı önler)."""
     events = []
     for st in timings:
         words = st.words
         if not words:
             continue
-        for rel_start, rel_end, word in words:
-            start = st.start + rel_start
-            end = st.start + rel_end
+        for group in _group_words_into_phrases(words):
+            start = st.start + group[0][0]
+            end = st.start + group[-1][1]
             if start < hook_end:
                 continue  # kanca yazısıyla çakışmasın
             if end <= start:
                 end = start + 0.05
-            clean = word.strip(".,!?;:…").lower()
-            color = WHITE if (clean in STOPWORDS_TR or len(clean) <= 2) else YELLOW
-            text = escape_ass(word)
-            pop = r"{\fscx78\fscy78\t(0,90,\fscx102\fscy102)\t(90,150,\fscx100\fscy100)}"
-            line_text = f"{pop}{{\\c{color}}}{text}"
+            parts = []
+            for _rs, _re, word in group:
+                clean = word.strip(".,!?;:…").lower()
+                color = WHITE if (clean in STOPWORDS_TR or len(clean) <= 2) else YELLOW
+                parts.append(f"{{\\c{color}}}{escape_ass(word)}")
+            line_text = "{\\fad(90,0)}" + " ".join(parts)
             events.append(
                 f"Dialogue: 0,{fmt_ass_time(start)},{fmt_ass_time(end)},Caption,,0,0,0,,{line_text}"
             )
