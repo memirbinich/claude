@@ -15,15 +15,16 @@
       "vo": "Orta notasında adaçayı, ardıç ve sardunya var. Y'yi tanıyanların bildiği o ferah, baharatlı kalp burada da duruyor.",
       "on_screen": "KALP NOTASI 🌿 ADAÇAYI · ARDIÇ · SARDUNYA",
       "clip": "02.mp4",
-      "product_image": "bargello_707",
+      "note_icon": "leaf",
       "price_tag": null
     },
     {
       "vo": "Alt notada tonka fasulyesi, günlük ve vetiver var. Sıcak ve biraz tatlı bir iz bırakan taraf bu.",
       "on_screen": "DİP NOTA 🔥 TONKA · GÜNLÜK · VETİVER",
       "clip": "03.mp4",
-      "product_image": "bargello_707",
-      "price_tag": "[FİYAT] TL"
+      "note_icon": "amber",
+      "price_tag": "[FİYAT] TL",
+      "original_price": "[YSL Y FİYATI] TL"
     },
     {
       "vo": "Bu profil, ortalıkta fazla iddialı olmayan ama fark edilen bir koku isteyenlere göre. Çok güçlü, uzaktan duyulan bir şey arıyorsan sana göre olmayabilir.",

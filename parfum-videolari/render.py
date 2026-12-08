@@ -27,6 +27,7 @@ OUTPUT_DIR = ROOT / "output"
 TMP_ROOT = ROOT / ".tmp"
 STAGE_BG = ROOT / "assets" / "bg" / "stage_bg.png"
 CUTOUTS_DIR = ROOT / "assets" / "products" / "cutouts"
+ICONS_DIR = ROOT / "assets" / "icons"
 
 WIDTH, HEIGHT, FPS = 1080, 1920, 30
 WORDS_PER_SEC = 2.5
@@ -548,7 +549,47 @@ def build_clip_bg_with_product(clip_path, product_name, duration, out_path):
     run(cmd)
 
 
-def build_scene_video(clip_path, duration, out_path, product_image=None):
+def build_icon_scene_video(icon_name, duration, out_path):
+    """Nota/ingredient anlatımı için düz ikon sahnesi (referans videodaki elma/
+    lavanta/mum gibi sade vektör ikon dili): koyu stage arka planı üstüne,
+    assets/icons/<icon_name>.png ikonu hafif yüzen (bobbing) bir animasyonla
+    ve yumuşak bir fade-in ile bindirilir. Gerçek stok görüntü yerine, hiçbir
+    telif sorunu olmayan kendi çizdiğimiz ikonları kullanır."""
+    nframes = max(int(round(duration * FPS)), 1)
+    icon_path = ICONS_DIR / f"{icon_name}.png"
+    cmd = ["ffmpeg", "-y", "-loop", "1", "-i", str(STAGE_BG)]
+    bg_chain = (
+        f"[0:v]scale={WIDTH}:{HEIGHT},"
+        f"zoompan=z='min(zoom+0.0006,1.07)':d={nframes}:s={WIDTH}x{HEIGHT}:fps={FPS}[bg]"
+    )
+    if icon_path.exists():
+        cmd += ["-loop", "1", "-i", str(icon_path)]
+        filter_complex = (
+            f"{bg_chain};"
+            f"[1:v]scale={int(WIDTH * 0.42)}:-1[icon];"
+            f"[bg][icon]overlay="
+            f"x='(W-w)/2':"
+            f"y='(H*0.38-h/2)+16*sin(2*PI*t/3.3)':"
+            f"eval=frame:shortest=1[v1];"
+            f"[v1]fade=t=in:st=0:d=0.4[v]"
+        )
+        map_out = "[v]"
+    else:
+        filter_complex = bg_chain
+        map_out = "[bg]"
+    cmd += [
+        "-filter_complex", filter_complex, "-map", map_out,
+        "-t", f"{duration:.3f}", "-r", str(FPS), "-an",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+        str(out_path),
+    ]
+    run(cmd)
+
+
+def build_scene_video(clip_path, duration, out_path, product_image=None, note_icon=None):
+    if note_icon:
+        build_icon_scene_video(note_icon, duration, out_path)
+        return
     if clip_path and clip_path.exists():
         if product_image:
             build_clip_bg_with_product(clip_path, product_image, duration, out_path)
@@ -608,7 +649,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Caption,{FONT_NAME},62,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,4,0,5,{CAPTION_MARGIN_L},{CAPTION_MARGIN_R},0,1
+Style: Caption,{FONT_NAME},62,&H00FFFFFF,&H00999999,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,4,0,5,{CAPTION_MARGIN_L},{CAPTION_MARGIN_R},0,1
 Style: OnScreen,{FONT_NAME},56,&H00FFFFFF,&H000000FF,&H80000000,&H00000000,1,0,0,0,100,100,0,0,3,20,0,8,60,60,{on_screen_marginv},1
 Style: Hook,{FONT_NAME},78,&H0033C8FF,&H000000FF,&H00101018,&H00000000,1,0,0,0,100,100,0,0,1,6,2,5,60,{CAPTION_MARGIN_R},0,1
 Style: PriceTag,{FONT_NAME},44,&H00102030,&H000000FF,&H1400D4FF,&H00000000,1,0,0,0,100,100,0,0,3,18,0,7,40,40,140,1
@@ -626,17 +667,6 @@ def fmt_ass_time(t: float) -> str:
     s = t % 60
     cs = int(round((s - int(s)) * 100))
     return f"{h:d}:{m:02d}:{int(s):02d}.{cs:02d}"
-
-
-YELLOW = "&H00D4FF&"
-WHITE = "&H00FFFFFF&"
-
-
-STOPWORDS_TR = {
-    "ve", "ama", "de", "da", "ki", "bu", "şu", "o", "bir", "ne", "mi", "mı",
-    "mu", "mü", "ile", "için", "gibi", "çok", "az", "en", "daha", "var",
-    "yok", "sen", "ben", "biz", "siz", "the", "a", "so",
-}
 
 
 CAPTION_CHUNK_END_CHARS = ".,:;?!…"
@@ -662,10 +692,12 @@ def _group_words_into_phrases(words):
 
 
 def build_caption_events(timings, hook_end: float = 0.0):
-    """Cümle/bağlam bazlı altyazı: her noktalamayla biten söz öbeği, kendi
-    süresi boyunca tek bir blok olarak gösterilir (kelime kelime yanıp
-    sönen eski stil yerine) — anahtar/uzun kelimeler sarı, kısa bağlaç ve
-    stopword'ler beyaz vurgulanır.
+    """Karaoke tarzı altyazı (referans videodaki gibi): cümle/bağlam parçasının
+    tamamı baştan ekranda durur, ama henüz söylenmemiş kelimeler soluk
+    (SecondaryColour/gri), söylenmiş kelimeler parlak (PrimaryColour/beyaz)
+    olur. Bu, ASS'nin yerleşik \\k (karaoke) etiketiyle yapılır: her kelimeye,
+    gerçek ses zamanlamasından hesaplanan bir süre (santisaniye) verilir ve
+    libass o süre dolana kadar kelimeyi Secondary, sonra Primary renkte çizer.
     hook_end > 0 ise: büyük kanca yazısı ekranda olduğu sürece (0..hook_end)
     o bölgeye denk gelen altyazı bastırılır (çakışmayı önler)."""
     events = []
@@ -680,12 +712,16 @@ def build_caption_events(timings, hook_end: float = 0.0):
                 continue  # kanca yazısıyla çakışmasın
             if end <= start:
                 end = start + 0.05
+            group_end_rel = group[-1][1]
             parts = []
-            for _rs, _re, word in group:
-                clean = word.strip(".,!?;:…").lower()
-                color = WHITE if (clean in STOPWORDS_TR or len(clean) <= 2) else YELLOW
-                parts.append(f"{{\\c{color}}}{escape_ass(word)}")
-            line_text = "{\\fad(90,0)}" + " ".join(parts)
+            for i, (rel_s, _rel_e, word) in enumerate(group):
+                if i < len(group) - 1:
+                    dur = group[i + 1][0] - rel_s
+                else:
+                    dur = group_end_rel - rel_s
+                cs = max(int(round(dur * 100)), 1)
+                parts.append(f"{{\\k{cs}}}{escape_ass(word)}")
+            line_text = " ".join(parts)
             events.append(
                 f"Dialogue: 0,{fmt_ass_time(start)},{fmt_ass_time(end)},Caption,,0,0,0,,{line_text}"
             )
@@ -721,17 +757,30 @@ def build_hook_event(data, timings):
 
 
 def build_price_tag_events(timings):
+    """Fiyat etiketi. Sahnede "original_price" de varsa (ör. orijinal ürünün
+    fiyatı), referans videodaki gibi üstü çizili eski fiyatın altında daha
+    büyük/vurgulu yeni (muadil) fiyatı gösteren iki satırlık çarpıcı bir
+    karşılaştırma üretir; yoksa eskisi gibi tek satır fiyat gösterir."""
     events = []
     for st in timings:
         price = st.scene.get("price_tag")
+        original_price = st.scene.get("original_price")
         if not price:
             continue
         start = st.start + 0.3
         end = st.end
         if end <= start:
             continue
-        text = escape_ass(price)
-        move = r"{\an7\move(1120,140,780,140,0,300)}"
+        move = r"{\an7\move(1120,120,780,120,0,300)}"
+        if original_price:
+            orig_text = escape_ass(original_price)
+            new_text = escape_ass(price)
+            text = (
+                f"{{\\bord8\\shad2\\fs24\\c&H00445566&\\s1}}{orig_text}{{\\s0}}"
+                f"\\N\\N{{\\fs50\\c&H001400D4FF&\\bord10\\shad3}}{new_text}"
+            )
+        else:
+            text = escape_ass(price)
         events.append(
             f"Dialogue: 2,{fmt_ass_time(start)},{fmt_ass_time(end)},PriceTag,,0,0,0,,{move}{text}"
         )
@@ -837,6 +886,7 @@ def render_video(video_id: str, json_path: Path):
     for scene in data["scenes"]:
         scene["on_screen"] = strip_placeholders(scene.get("on_screen"))
         scene["price_tag"] = strip_placeholders(scene.get("price_tag"))
+        scene["original_price"] = strip_placeholders(scene.get("original_price"))
     tmp_dir = TMP_ROOT / video_id
     if tmp_dir.exists():
         shutil.rmtree(tmp_dir)
@@ -852,8 +902,9 @@ def render_video(video_id: str, json_path: Path):
             clip_name = st.scene.get("clip")
             clip_path = (clips_dir / clip_name) if clip_name else None
             product_image = st.scene.get("product_image")
+            note_icon = st.scene.get("note_icon")
             seg_path = tmp_dir / f"scene_{st.index:02d}.mp4"
-            build_scene_video(clip_path, st.duration, seg_path, product_image=product_image)
+            build_scene_video(clip_path, st.duration, seg_path, product_image=product_image, note_icon=note_icon)
             scene_video_paths.append(seg_path)
 
         concat_list = tmp_dir / "concat.txt"
