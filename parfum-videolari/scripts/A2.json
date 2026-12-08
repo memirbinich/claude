@@ -1,0 +1,40 @@
+{
+  "id": "A2",
+  "title": "İlk kez alacaklar için 4000 TL altı 3 Arap parfümü",
+  "hook_text": "İLK ARAP PARFÜMÜN BU OLSUN",
+  "scenes": [
+    {
+      "vo": "İlk kez Arap parfümü alacaksan, dört bin lira altı şu üçüyle başla.",
+      "on_screen": "4000 TL ALTI · İLK KEZ",
+      "clip": "01.mp4",
+      "price_tag": null
+    },
+    {
+      "vo": "Tatlı sevene: [Parfüm 1]. [Notalar].",
+      "on_screen": "TATLI · [FİYAT] TL",
+      "clip": "02.mp4",
+      "price_tag": "[FİYAT] TL"
+    },
+    {
+      "vo": "Fresh sevene: [Parfüm 2]. [Notalar]. Yazın da sıkılır.",
+      "on_screen": "FRESH · [FİYAT] TL",
+      "clip": "03.mp4",
+      "price_tag": "[FİYAT] TL"
+    },
+    {
+      "vo": "Odunsu, ağır sevene: [Parfüm 3]. [Notalar]. Akşam için.",
+      "on_screen": "ODUNSU · [FİYAT] TL",
+      "clip": "04.mp4",
+      "price_tag": "[FİYAT] TL"
+    },
+    {
+      "vo": "Sen hangi taraftasın? Tatlı mı, fresh mi, odunsu mu?",
+      "on_screen": "HANGİSİ? 👇",
+      "clip": "05.mp4",
+      "price_tag": null
+    }
+  ],
+  "music": "audio/music/arabic_02.mp3",
+  "caption": "Sen hangi taraftasın? Tatlı mı, fresh mi, odunsu mu? 👇",
+  "hashtags": ["#arapparfümü", "#parfümönerisi", "#parfümtavsiyesi"]
+}

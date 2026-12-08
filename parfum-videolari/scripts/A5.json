@@ -1,0 +1,41 @@
+{
+  "id": "A5",
+  "title": "Tatlı mı fresh mi? Arap parfümü seçme rehberi",
+  "note": "Bu video yorum üretir. Gelen yorumlara kısa video yanıtları çek.",
+  "hook_text": "HANGİ ARAP PARFÜMÜ SANA GÖRE?",
+  "scenes": [
+    {
+      "vo": "Arap parfümü almak istiyorsun ama hangisi sana göre, bilmiyorsun. Şöyle seç.",
+      "on_screen": "10 SANİYEDE SEÇ ⏱️",
+      "clip": "01.mp4",
+      "price_tag": null
+    },
+    {
+      "vo": "Kahve, vanilya, karamel seviyorsan tatlı ve gurme kokulara bak: [Örnek].",
+      "on_screen": "TATLI → [ÖRNEK]",
+      "clip": "02.mp4",
+      "price_tag": null
+    },
+    {
+      "vo": "Ferahlık istiyorsan narenciye ve ananaslı olanlara bak: [Örnek].",
+      "on_screen": "FRESH → [ÖRNEK]",
+      "clip": "03.mp4",
+      "price_tag": null
+    },
+    {
+      "vo": "Etkileyici ve ağır istiyorsan oud ve safranlı olanlara: [Örnek]. Az sık.",
+      "on_screen": "AĞIR → [ÖRNEK]",
+      "clip": "04.mp4",
+      "price_tag": null
+    },
+    {
+      "vo": "Sen hangisisin? Yaz, sana bir tane önereyim.",
+      "on_screen": "SEN HANGİSİSİN? 👇",
+      "clip": "05.mp4",
+      "price_tag": null
+    }
+  ],
+  "music": "audio/music/arabic_05.mp3",
+  "caption": "Sen hangisisin? Yaz, sana bir tane önereyim. 👇",
+  "hashtags": ["#arapparfümü", "#parfümrehberi", "#parfümönerisi"]
+}

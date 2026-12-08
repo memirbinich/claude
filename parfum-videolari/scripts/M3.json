@@ -1,0 +1,41 @@
+{
+  "id": "M3",
+  "title": "Orijinali [X] TL, muadili [Y] TL: fark nerede?",
+  "note": "Bunu ancak orijinali mağazada test ettiysen ve muadili gerçekten kullandıysan çek. Marka adını \"esinlenilmiş/benzer yön\" diliyle kullan, \"aynısı\" deme.",
+  "hook_text": "[X] TL vs [Y] TL",
+  "scenes": [
+    {
+      "vo": "Orijinali [X] lira, muadili [Y] lira. Aradaki fark gerçekten bu kadar mı?",
+      "on_screen": "[X] TL vs [Y] TL",
+      "clip": "01.mp4",
+      "price_tag": null
+    },
+    {
+      "vo": "Açılış: [Senin gözlemin. Ör. İlk sıkışta çok yakınlar.]",
+      "on_screen": "AÇILIŞ: [✓ / ~]",
+      "clip": "02.mp4",
+      "price_tag": null
+    },
+    {
+      "vo": "İki saat sonra: [Gözlemin. Ör. Muadil daha tatlıya dönüyor.]",
+      "on_screen": "2 SAAT SONRA",
+      "clip": "03.mp4",
+      "price_tag": null
+    },
+    {
+      "vo": "Kalıcılık: Bende [S] saat kaldı. Cildine göre değişebilir.",
+      "on_screen": "KALICILIK: [S] SAAT",
+      "clip": "04.mp4",
+      "price_tag": null
+    },
+    {
+      "vo": "Sonuç: [Senin kararın]. Sen olsan hangisine para verirdin?",
+      "on_screen": "SEN OLSAN? 👇",
+      "clip": "05.mp4",
+      "price_tag": null
+    }
+  ],
+  "music": "audio/music/calm_03.mp3",
+  "caption": "Sen olsan hangisine para verirdin? 👇",
+  "hashtags": ["#muadilparfüm", "#parfümkarşılaştırma", "#parfümtavsiyesi"]
+}

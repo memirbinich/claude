@@ -1,0 +1,40 @@
+{
+  "id": "M5",
+  "title": "Muadil parfüm neden bu kadar ucuz?",
+  "hook_text": "NEDEN BU KADAR UCUZ?",
+  "scenes": [
+    {
+      "vo": "Orijinali on binlerce lira, muadili bir iki bin. Peki aradaki para nereye gidiyor?",
+      "on_screen": "PARA NEREYE GİDİYOR?",
+      "clip": "01.mp4",
+      "price_tag": null
+    },
+    {
+      "vo": "Bir: Reklam. Büyük markalar ünlü yüzlere ve reklam filmlerine ciddi para harcıyor.",
+      "on_screen": "REKLAM 📺",
+      "clip": "02.mp4",
+      "price_tag": null
+    },
+    {
+      "vo": "İki: Şişe ve kutu. Ağır cam, özel kapak ve lüks ambalaj fiyatın bir parçası.",
+      "on_screen": "AMBALAJ 📦",
+      "clip": "03.mp4",
+      "price_tag": null
+    },
+    {
+      "vo": "Üç: Ham madde. Muadiller çoğunlukla daha ucuz sentetik bileşenlerle benzer bir yöne gider.",
+      "on_screen": "HAM MADDE 🧪",
+      "clip": "04.mp4",
+      "price_tag": null
+    },
+    {
+      "vo": "Yani ucuz her zaman kötü değil, pahalı da her zaman iyi değil. Sen hangi taraftasın?",
+      "on_screen": "SEN? 👇",
+      "clip": "05.mp4",
+      "price_tag": null
+    }
+  ],
+  "music": "audio/music/calm_04.mp3",
+  "caption": "Sen hangi taraftasın? Ucuz mu, pahalı mı? 👇",
+  "hashtags": ["#muadilparfüm", "#parfümönerisi", "#parfümbilgisi"]
+}

@@ -1,0 +1,9 @@
+__pycache__/
+.tmp/
+output/
+clips/*/
+audio/vo/*.mp3
+audio/vo/*.srt
+audio/music/*.mp3
+fonts/*.ttf
+fonts/*.otf

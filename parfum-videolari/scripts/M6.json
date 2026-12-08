@@ -1,0 +1,41 @@
+{
+  "id": "M6",
+  "title": "Yılbaşı hediyesi: 2000 TL altı 3 parfüm",
+  "note": "Yayın zamanı: 15-25 Aralık arası.",
+  "hook_text": "HEDİYE DERDİNE 3 PARFÜM 🎁",
+  "scenes": [
+    {
+      "vo": "Yılbaşı hediyesi bulamadıysan, iki bin lira altı garantiye yakın üç parfüm.",
+      "on_screen": "2000 TL ALTI HEDİYE 🎁",
+      "clip": "01.mp4",
+      "price_tag": null
+    },
+    {
+      "vo": "Kadın için: [Parfüm 1]. [Çiçeksi-meyveli], çoğu kişinin sevdiği bir yön.",
+      "on_screen": "KADIN · [FİYAT] TL",
+      "clip": "02.mp4",
+      "price_tag": "[FİYAT] TL"
+    },
+    {
+      "vo": "Erkek için: [Parfüm 2]. [Fresh-odunsu], riski düşük.",
+      "on_screen": "ERKEK · [FİYAT] TL",
+      "clip": "03.mp4",
+      "price_tag": "[FİYAT] TL"
+    },
+    {
+      "vo": "Unisex: [Parfüm 3]. Kimi alacağını bilmiyorsan bunu al.",
+      "on_screen": "UNISEX · [FİYAT] TL",
+      "clip": "04.mp4",
+      "price_tag": "[FİYAT] TL"
+    },
+    {
+      "vo": "Bunu hediye alacağın kişiye gönder.",
+      "on_screen": "GÖNDER 📩",
+      "clip": "05.mp4",
+      "price_tag": null
+    }
+  ],
+  "music": "audio/music/festive_01.mp3",
+  "caption": "Bunu hediye alacağın kişiye gönder. 😉",
+  "hashtags": ["#yılbaşıhediyesi", "#muadilparfüm", "#parfümönerisi"]
+}

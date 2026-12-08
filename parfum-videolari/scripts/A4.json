@@ -1,0 +1,41 @@
+{
+  "id": "A4",
+  "title": "Bu kokuyu seviyorsan bu Arap parfümünü dene",
+  "note": "Bu videoyu yalnızca iki kokuyu da denediysen çek.",
+  "hook_text": "[ORİJİNAL]'İ SEVİYORSAN…",
+  "scenes": [
+    {
+      "vo": "[Orijinal parfüm]'ü seviyor ama fiyatına kıyamıyorsan, bunu dene.",
+      "on_screen": "[ORİJİNAL] SEVENLERE",
+      "clip": "01.mp4",
+      "price_tag": null
+    },
+    {
+      "vo": "[Arap parfümü]. Fiyatı [FİYAT] lira.",
+      "on_screen": "[ARAP PARFÜMÜ] · [FİYAT] TL",
+      "clip": "02.mp4",
+      "price_tag": "[FİYAT] TL"
+    },
+    {
+      "vo": "Benim burnuma ortak noktaları: [notalar].",
+      "on_screen": "ORTAK: [NOTALAR]",
+      "clip": "03.mp4",
+      "price_tag": null
+    },
+    {
+      "vo": "Farkı: [Gözlemin. Ör. Daha tatlı, daha yoğun.]",
+      "on_screen": "FARK: [ÖZET]",
+      "clip": "04.mp4",
+      "price_tag": null
+    },
+    {
+      "vo": "Birebir aynısı değil, ama aynı yöne gidiyor. Denesen mi?",
+      "on_screen": "DENER MİSİN? 👇",
+      "clip": "05.mp4",
+      "price_tag": null
+    }
+  ],
+  "music": "audio/music/arabic_04.mp3",
+  "caption": "Birebir aynısı değil, ama aynı yöne gidiyor. Denesen mi? 👇",
+  "hashtags": ["#arapparfümü", "#muadilparfüm", "#parfümkarşılaştırma"]
+}

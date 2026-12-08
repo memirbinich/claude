@@ -1,0 +1,40 @@
+{
+  "id": "M2",
+  "title": "Muadil alırken bu 3 hatayı yapma",
+  "hook_text": "MUADİL ALIRKEN BU HATAYI YAPMA",
+  "scenes": [
+    {
+      "vo": "Muadil parfüm alıyorsan, şu üç hata paranı çöpe attırır.",
+      "on_screen": "3 HATA ❌",
+      "clip": "01.mp4",
+      "price_tag": null
+    },
+    {
+      "vo": "Bir: \"Birebir aynısı\" yazısına inanmak. Muadil benzer bir yöne gider, aynısı olmak zorunda değil.",
+      "on_screen": "\"BİREBİR AYNI\" ≠ AYNI",
+      "clip": "02.mp4",
+      "price_tag": null
+    },
+    {
+      "vo": "İki: Yorumlarda sadece yıldıza bakmak. Fotoğraflı ve birkaç hafta sonra yazılmış yorumları oku.",
+      "on_screen": "FOTOĞRAFLI YORUMLARA BAK",
+      "clip": "03.mp4",
+      "price_tag": null
+    },
+    {
+      "vo": "Üç: İlk denemede büyük şişe almak. Mümkünse önce küçük boy ya da numune dene.",
+      "on_screen": "ÖNCE KÜÇÜK BOY",
+      "clip": "04.mp4",
+      "price_tag": null
+    },
+    {
+      "vo": "Sen hangi hatayı yaptın? Kaydet, alışverişte lazım olur.",
+      "on_screen": "KAYDET 📌",
+      "clip": "05.mp4",
+      "price_tag": null
+    }
+  ],
+  "music": "audio/music/calm_02.mp3",
+  "caption": "Sen hangi hatayı yaptın? Kaydet, alışverişte lazım olur. 📌",
+  "hashtags": ["#muadilparfüm", "#parfümtavsiyesi", "#parfümalırken"]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "A1",
+  "title": "Arap parfümleri neden bu kadar popüler oldu?",
+  "note": "Aday markalar (araştırıp doğrula, fiyatı çekim günü kontrol et): Lattafa, Armaf, Afnan, Rasasi, Al Haramain, Maison Alhambra.",
+  "hook_text": "HERKES NEDEN ARAP PARFÜMÜ ALIYOR?",
+  "scenes": [
+    {
+      "vo": "Son zamanlarda herkes Arap parfümü alıyor. Neden?",
+      "on_screen": "NEDEN HERKES? 🤔",
+      "clip": "01.mp4",
+      "price_tag": null
+    },
+    {
+      "vo": "Bir: Fiyat. Pahalı parfümlere yakın bir yönü çok daha uygun fiyata sunuyorlar.",
+      "on_screen": "FİYAT 💸",
+      "clip": "02.mp4",
+      "price_tag": null
+    },
+    {
+      "vo": "İki: Yoğunluk. Çoğu tatlı, baharatlı ve güçlü. Kokusu hissediliyor.",
+      "on_screen": "YOĞUNLUK 🔥",
+      "clip": "03.mp4",
+      "price_tag": null
+    },
+    {
+      "vo": "Üç: Şişeler. Pahalı görünüyorlar, rafta güzel duruyorlar.",
+      "on_screen": "ŞİŞE ✨",
+      "clip": "04.mp4",
+      "price_tag": null
+    },
+    {
+      "vo": "Sen denedin mi? Hangisiydi?",
+      "on_screen": "SEN? 👇",
+      "clip": "05.mp4",
+      "price_tag": null
+    }
+  ],
+  "music": "audio/music/arabic_01.mp3",
+  "caption": "Sen denedin mi? Hangisiydi? 👇",
+  "hashtags": ["#arapparfümü", "#lattafa", "#armaf", "#parfümönerisi"]
+}

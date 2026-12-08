@@ -1,0 +1,592 @@
+#!/usr/bin/env python3
+"""Yüzsüz parfüm videoları için otomatik render pipeline'ı.
+
+scripts/<video_id>.json dosyalarını okuyup output/<video_id>.mp4 üretir.
+Kullanım:
+    python3 render.py M1 A2         # belirli videolar
+    python3 render.py --all         # scripts/ içindeki tüm videolar
+"""
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+SCRIPTS_DIR = ROOT / "scripts"
+CLIPS_DIR = ROOT / "clips"
+AUDIO_VO_DIR = ROOT / "audio" / "vo"
+AUDIO_MUSIC_DIR = ROOT / "audio" / "music"
+FONTS_DIR = ROOT / "fonts"
+OUTPUT_DIR = ROOT / "output"
+TMP_ROOT = ROOT / ".tmp"
+
+WIDTH, HEIGHT, FPS = 1080, 1920, 30
+WORDS_PER_SEC = 2.5
+MIN_SCENE_DUR = 1.2
+SCENE_GAP = 0.12  # sahneler arası küçük nefes payı (sn)
+
+DEFAULT_VOICE = "tr-TR-AhmetNeural"
+TTS_RATE = "+8%"
+
+FONT_NAME = "Montserrat ExtraBold"
+SAFE_RIGHT_PX = 140          # altyazı bu şeride girmesin
+SAFE_BOTTOM_FRAC = 0.20      # altyazı ekranın alt %20'sine girmesin
+CAPTION_MARGIN_R = SAFE_RIGHT_PX + 40
+CAPTION_MARGIN_L = 60
+CAPTION_MARGIN_V_FROM_BOTTOM = int(HEIGHT * SAFE_BOTTOM_FRAC) + 40
+
+CHUNK_SIZE = 3
+
+
+def run(cmd, **kw):
+    kw.setdefault("check", True)
+    kw.setdefault("stdout", subprocess.PIPE)
+    kw.setdefault("stderr", subprocess.STDOUT)
+    return subprocess.run(cmd, **kw)
+
+
+def ffprobe_duration(path: Path) -> float:
+    out = run([
+        "ffprobe", "-v", "error", "-show_entries", "format=duration",
+        "-of", "default=noprint_wrappers=1:nokey=1", str(path),
+    ]).stdout.decode().strip()
+    return float(out)
+
+
+def escape_ass(text: str) -> str:
+    return text.replace("\\", "\\\\").replace("\n", "\\N")
+
+
+SRT_TIME_RE = re.compile(r"(\d+):(\d+):(\d+)[,.](\d+)")
+
+
+def _srt_time_to_sec(ts: str) -> float:
+    m = SRT_TIME_RE.match(ts.strip())
+    h, mi, s, ms = m.groups()
+    return int(h) * 3600 + int(mi) * 60 + int(s) + int(ms) / (10 ** len(ms))
+
+
+def parse_srt_word_boundaries(srt_path: Path):
+    """edge-tts'in --write-subtitles çıktısından kelime kelime zamanlama döndürür."""
+    text = srt_path.read_text(encoding="utf-8")
+    blocks = re.split(r"\r?\n\r?\n", text.strip())
+    words = []
+    for block in blocks:
+        lines = [l for l in block.splitlines() if l.strip()]
+        if len(lines) < 2:
+            continue
+        time_line = None
+        content_lines = []
+        for i, line in enumerate(lines):
+            if "-->" in line:
+                time_line = line
+                content_lines = lines[i + 1:]
+                break
+        if time_line is None:
+            continue
+        start_s, end_s = [p.strip() for p in time_line.split("-->")]
+        start = _srt_time_to_sec(start_s)
+        end = _srt_time_to_sec(end_s)
+        content = " ".join(content_lines).strip()
+        if content:
+            words.append((start, end, content))
+    return words
+
+
+def estimate_word_boundaries(text: str, duration: float):
+    tokens = text.split()
+    if not tokens:
+        return []
+    per = duration / len(tokens)
+    out = []
+    for i, tok in enumerate(tokens):
+        out.append((i * per, (i + 1) * per, tok))
+    return out
+
+
+def synthesize_scene_vo(text: str, out_mp3: Path, out_srt: Path, voice: str) -> bool:
+    """edge-tts ile seslendirme üretir. Ağ erişimi yoksa False döner."""
+    try:
+        run([
+            "edge-tts", "--voice", voice, "--rate", TTS_RATE,
+            "--text", text,
+            "--write-media", str(out_mp3),
+            "--write-subtitles", str(out_srt),
+        ], timeout=60)
+        return out_mp3.exists() and out_mp3.stat().st_size > 0
+    except Exception as e:  # noqa: BLE001 - TTS ağ hatası, offline fallback'a düş
+        print(f"  [uyarı] edge-tts başarısız oldu ({e}); sessiz/sahte süre ile devam ediliyor.")
+        return False
+
+
+def make_silence(out_path: Path, duration: float):
+    run([
+        "ffmpeg", "-y", "-f", "lavfi",
+        "-i", f"anullsrc=r=44100:cl=mono",
+        "-t", f"{duration:.3f}",
+        "-q:a", "9", str(out_path),
+    ])
+
+
+def load_scripts(ids):
+    if ids:
+        paths = []
+        for vid in ids:
+            p = SCRIPTS_DIR / f"{vid}.json"
+            if not p.exists():
+                print(f"[hata] {p} bulunamadı, atlanıyor.")
+                continue
+            paths.append(p)
+        return paths
+    return sorted(SCRIPTS_DIR.glob("*.json"))
+
+
+class SceneTiming:
+    def __init__(self, scene, index, start, duration, words):
+        self.scene = scene
+        self.index = index
+        self.start = start
+        self.duration = duration
+        self.end = start + duration
+        self.words = words  # list of (rel_start, rel_end, text)
+
+
+def build_scene_audio_and_timing(video_id: str, data: dict, tmp_dir: Path):
+    """VO sesini hazırlar, her sahne için global zamanlama ve kelime sınırlarını döner.
+    Döndürür: (vo_full_path, list[SceneTiming])
+    """
+    scenes = data["scenes"]
+    prerecorded = AUDIO_VO_DIR / f"{video_id}.mp3"
+
+    if prerecorded.exists():
+        print(f"  Mevcut seslendirme kullanılıyor: {prerecorded}")
+        total_dur = ffprobe_duration(prerecorded)
+        word_counts = [max(len(s["vo"].split()), 1) for s in scenes]
+        total_words = sum(word_counts)
+        timings = []
+        cursor = 0.0
+        for i, scene in enumerate(scenes):
+            dur = total_dur * (word_counts[i] / total_words)
+            dur = max(dur, MIN_SCENE_DUR * 0.5)
+            words = estimate_word_boundaries(scene["vo"], dur)
+            timings.append(SceneTiming(scene, i, cursor, dur, words))
+            cursor += dur
+        # son sahnenin bitişini tam süreye eşitle (yuvarlama payı)
+        if timings:
+            timings[-1].duration += max(total_dur - cursor, 0.0)
+            timings[-1].end = timings[-1].start + timings[-1].duration
+        return prerecorded, timings
+
+    # Sahne bazlı TTS üretimi
+    scene_files = []
+    for i, scene in enumerate(scenes):
+        text = scene["vo"]
+        voice = data.get("voice", DEFAULT_VOICE)
+        out_mp3 = tmp_dir / f"vo_scene{i:02d}.mp3"
+        out_srt = tmp_dir / f"vo_scene{i:02d}.srt"
+        ok = synthesize_scene_vo(text, out_mp3, out_srt, voice)
+        if ok:
+            dur = ffprobe_duration(out_mp3)
+            words = parse_srt_word_boundaries(out_srt)
+            if not words:
+                words = estimate_word_boundaries(text, dur)
+        else:
+            word_count = max(len(text.split()), 1)
+            dur = max(word_count / WORDS_PER_SEC, MIN_SCENE_DUR)
+            make_silence(out_mp3, dur)
+            words = estimate_word_boundaries(text, dur)
+        scene_files.append((out_mp3, dur, words))
+
+    # Sahneleri küçük bir boşlukla birleştir, global zamanlamayı hesapla
+    timings = []
+    cursor = 0.0
+    concat_inputs = []
+    for i, (path, dur, words) in enumerate(scene_files):
+        timings.append(SceneTiming(scenes[i], i, cursor, dur, words))
+        concat_inputs.append(("file", path))
+        cursor += dur
+        if i < len(scene_files) - 1:
+            concat_inputs.append(("gap", SCENE_GAP))
+            cursor += SCENE_GAP
+
+    vo_full = tmp_dir / "vo_full.mp3"
+    cmd = ["ffmpeg", "-y"]
+    filter_parts = []
+    n = 0
+    for kind, val in concat_inputs:
+        if kind == "file":
+            cmd += ["-i", str(val)]
+        else:
+            cmd += ["-f", "lavfi", "-i", f"anullsrc=r=44100:cl=mono:d={val:.3f}"]
+        filter_parts.append(f"[{n}:a]")
+        n += 1
+    filter_complex = "".join(filter_parts) + f"concat=n={n}:v=0:a=1[aout]"
+    cmd += ["-filter_complex", filter_complex, "-map", "[aout]", str(vo_full)]
+    run(cmd)
+
+    return vo_full, timings
+
+
+def build_scene_video(clip_path, duration, out_path):
+    if clip_path and clip_path.exists():
+        src_dur = ffprobe_duration(clip_path)
+        if src_dur >= duration:
+            vf = f"scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,crop={WIDTH}:{HEIGHT},fps={FPS}"
+            cmd = [
+                "ffmpeg", "-y", "-i", str(clip_path), "-t", f"{duration:.3f}",
+                "-vf", vf, "-an",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                str(out_path),
+            ]
+        else:
+            vf = (
+                f"scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,"
+                f"crop={WIDTH}:{HEIGHT},"
+                f"zoompan=z='min(zoom+0.0015,1.08)':d=1:s={WIDTH}x{HEIGHT}:fps={FPS}"
+            )
+            cmd = [
+                "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(clip_path),
+                "-t", f"{duration:.3f}", "-vf", vf, "-an",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                str(out_path),
+            ]
+        run(cmd)
+    else:
+        label = clip_path.name if clip_path else "klip yok"
+        text = f"KLİP EKSİK\n{label}".replace("'", "")
+        # Altyazıların bindiği dikey orta bölgeyi boş bırak (y ~ %32)
+        vf = (
+            f"drawtext=text='{text}':fontcolor=0x8A6A4A:fontsize=36:"
+            f"x=(w-text_w)/2:y=h*0.32:line_spacing=14"
+        )
+        cmd = [
+            "ffmpeg", "-y", "-f", "lavfi",
+            "-i", f"color=c=0x3B2415:s={WIDTH}x{HEIGHT}:d={duration:.3f}:r={FPS}",
+            "-vf", vf,
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+            str(out_path),
+        ]
+        run(cmd)
+
+
+def ass_header() -> str:
+    on_screen_marginv = int(HEIGHT * 0.12)  # kutu y ~ %12'den başlar
+    return f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {WIDTH}
+PlayResY: {HEIGHT}
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Caption,{FONT_NAME},66,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,4,0,5,{CAPTION_MARGIN_L},{CAPTION_MARGIN_R},0,1
+Style: OnScreen,{FONT_NAME},56,&H00FFFFFF,&H000000FF,&H80000000,&H00000000,1,0,0,0,100,100,0,0,3,20,0,8,60,60,{on_screen_marginv},1
+Style: Hook,{FONT_NAME},78,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,5,0,5,60,{CAPTION_MARGIN_R},0,1
+Style: PriceTag,{FONT_NAME},44,&H00102030,&H000000FF,&H1400D4FF,&H00000000,1,0,0,0,100,100,0,0,3,18,0,7,40,40,140,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+
+
+def fmt_ass_time(t: float) -> str:
+    if t < 0:
+        t = 0.0
+    h = int(t // 3600)
+    m = int((t % 3600) // 60)
+    s = t % 60
+    cs = int(round((s - int(s)) * 100))
+    return f"{h:d}:{m:02d}:{int(s):02d}.{cs:02d}"
+
+
+YELLOW = "&H00D4FF&"
+WHITE = "&H00FFFFFF&"
+
+
+def build_caption_events(timings, hook_end: float = 0.0):
+    """hook_end > 0 ise: büyük kanca yazısı ekranda olduğu sürece (0..hook_end)
+    aynı bölgeye denk gelen kelime kelime altyazı bindirilmez (çakışmayı önler)."""
+    events = []
+    for st in timings:
+        words = st.words
+        if not words:
+            continue
+        chunks = []
+        i = 0
+        while i < len(words):
+            remaining = len(words) - i
+            size = CHUNK_SIZE
+            if remaining == CHUNK_SIZE + 1:
+                size = CHUNK_SIZE + 1  # tek kelimelik bir grup kalmasın
+            chunks.append(words[i:i + size])
+            i += size
+        for chunk in chunks:
+            texts = [escape_ass(w[2]) for w in chunk]
+            for idx, (rel_start, rel_end, _word) in enumerate(chunk):
+                start = st.start + rel_start
+                end = st.start + rel_end
+                if start < hook_end:
+                    continue  # kanca yazısıyla çakışmasın
+                if end <= start:
+                    end = start + 0.05
+                parts = []
+                for k, t in enumerate(texts):
+                    if k == idx:
+                        parts.append(f"{{\\c{YELLOW}}}{t}{{\\c{WHITE}}}")
+                    else:
+                        parts.append(t)
+                line_text = " ".join(parts)
+                events.append(
+                    f"Dialogue: 0,{fmt_ass_time(start)},{fmt_ass_time(end)},Caption,,0,0,0,,{line_text}"
+                )
+    return events
+
+
+def build_onscreen_events(timings):
+    events = []
+    for st in timings:
+        on_screen = st.scene.get("on_screen")
+        if not on_screen:
+            continue
+        text = escape_ass(on_screen)
+        events.append(
+            f"Dialogue: 0,{fmt_ass_time(st.start)},{fmt_ass_time(st.end)},OnScreen,,0,0,0,,{text}"
+        )
+    return events
+
+
+def build_hook_event(data, timings):
+    """Büyük kanca yazısını döner: (events, hook_end).
+    hook_end, kelime kelime altyazının bastırılacağı süreyi belirtir."""
+    hook_text = data.get("hook_text")
+    if not hook_text or not timings:
+        return [], 0.0
+    first_on_screen = timings[0].scene.get("on_screen")
+    if hook_text == first_on_screen:
+        return [], 0.0  # zaten ilk sahnenin ekran yazısıyla aynı, tekrar gösterme
+    end = min(3.0, timings[0].end)
+    text = escape_ass(hook_text)
+    event = f"Dialogue: 1,{fmt_ass_time(0)},{fmt_ass_time(end)},Hook,,0,0,0,,{text}"
+    return [event], end
+
+
+def build_price_tag_events(timings):
+    events = []
+    for st in timings:
+        price = st.scene.get("price_tag")
+        if not price:
+            continue
+        start = st.start + 0.3
+        end = st.end
+        if end <= start:
+            continue
+        text = escape_ass(price)
+        move = r"{\an7\move(1120,140,780,140,0,300)}"
+        events.append(
+            f"Dialogue: 2,{fmt_ass_time(start)},{fmt_ass_time(end)},PriceTag,,0,0,0,,{move}{text}"
+        )
+    return events
+
+
+def build_ass_file(data, timings, out_path: Path):
+    hook_events, hook_end = build_hook_event(data, timings)
+    lines = [ass_header()]
+    lines += hook_events
+    lines += build_onscreen_events(timings)
+    lines += build_caption_events(timings, hook_end)
+    lines += build_price_tag_events(timings)
+    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def make_pop_sfx(out_path: Path):
+    """Fiyat etiketi için kısa 'pop' efekti üretir (telifsiz, sentetik)."""
+    run([
+        "ffmpeg", "-y", "-f", "lavfi",
+        "-i", "sine=frequency=1400:duration=0.09",
+        "-f", "lavfi", "-i", "sine=frequency=800:duration=0.07",
+        "-filter_complex",
+        "[0:a]afade=t=in:d=0.005,afade=t=out:st=0.05:d=0.04[a0];"
+        "[1:a]adelay=70|70,afade=t=in:d=0.005,afade=t=out:st=0.04:d=0.03[a1];"
+        "[a0][a1]amix=inputs=2:duration=longest[aout]",
+        "-map", "[aout]", str(out_path),
+    ])
+
+
+def build_audio_mix(vo_full: Path, data: dict, timings, total_duration: float, tmp_dir: Path) -> Path:
+    music_rel = data.get("music")
+    music_path = (ROOT / music_rel) if music_rel else None
+    pop_path = tmp_dir / "pop.mp3"
+    make_pop_sfx(pop_path)
+
+    price_tag_times = [st.start + 0.3 for st in timings if st.scene.get("price_tag")]
+
+    cmd = ["ffmpeg", "-y", "-i", str(vo_full)]
+    inputs_meta = ["vo"]
+
+    have_music = bool(music_path and music_path.exists())
+    if have_music:
+        cmd += ["-stream_loop", "-1", "-i", str(music_path)]
+        inputs_meta.append("music")
+    else:
+        if music_rel:
+            print(f"  [uyarı] müzik dosyası bulunamadı: {music_path}, müziksiz devam ediliyor.")
+
+    for _ in price_tag_times:
+        cmd += ["-i", str(pop_path)]
+        inputs_meta.append("pop")
+
+    filter_chunks = []
+    mix_labels = ["0:a"]
+
+    if have_music:
+        fade_start = max(total_duration - 1.0, 0.0)
+        # sidechaincompress 2. girişi "ana" sinyal olarak kabul eder; VO'yu referans vermek için asplit kullan
+        filter_chunks.append(f"[0:a]asplit=2[vo_main][vo_ref];")
+        filter_chunks.append(f"[1:a]volume=-20dB[music_pre];")
+        filter_chunks.append(
+            f"[music_pre][vo_ref]sidechaincompress=threshold=0.04:ratio=10:attack=5:release=250:makeup=1[music_duck];"
+        )
+        filter_chunks.append(
+            f"[music_duck]afade=t=out:st={fade_start:.3f}:d=1.0[music_final];"
+        )
+        mix_labels = ["vo_main", "music_final"]
+    else:
+        filter_chunks.append(f"[0:a]anull[vo_main];")
+        mix_labels = ["vo_main"]
+
+    pop_idx_base = 2 if have_music else 1
+    for i, t in enumerate(price_tag_times):
+        delay_ms = int(max(t, 0.0) * 1000)
+        in_idx = pop_idx_base + i
+        label = f"pop{i}"
+        filter_chunks.append(
+            f"[{in_idx}:a]volume=-12dB,adelay={delay_ms}|{delay_ms}[{label}];"
+        )
+        mix_labels.append(label)
+
+    mix_inputs = "".join(f"[{lbl}]" for lbl in mix_labels)
+    filter_chunks.append(
+        f"{mix_inputs}amix=inputs={len(mix_labels)}:duration=longest:dropout_transition=0,"
+        f"atrim=0:{total_duration:.3f}[final]"
+    )
+
+    filter_complex = "".join(filter_chunks)
+    out_path = tmp_dir / "audio_mix.m4a"
+    cmd += [
+        "-filter_complex", filter_complex, "-map", "[final]",
+        "-c:a", "aac", "-ar", "44100", "-b:a", "192k",
+        str(out_path),
+    ]
+    run(cmd)
+    return out_path
+
+
+def render_video(video_id: str, json_path: Path):
+    print(f"\n== {video_id} render ediliyor ({json_path.name}) ==")
+    data = json.loads(json_path.read_text(encoding="utf-8"))
+    tmp_dir = TMP_ROOT / video_id
+    if tmp_dir.exists():
+        shutil.rmtree(tmp_dir)
+    tmp_dir.mkdir(parents=True)
+
+    try:
+        vo_full, timings = build_scene_audio_and_timing(video_id, data, tmp_dir)
+        total_duration = ffprobe_duration(vo_full)
+
+        clips_dir = CLIPS_DIR / video_id
+        scene_video_paths = []
+        for st in timings:
+            clip_name = st.scene.get("clip")
+            clip_path = (clips_dir / clip_name) if clip_name else None
+            seg_path = tmp_dir / f"scene_{st.index:02d}.mp4"
+            build_scene_video(clip_path, st.duration, seg_path)
+            scene_video_paths.append(seg_path)
+
+        concat_list = tmp_dir / "concat.txt"
+        concat_list.write_text(
+            "\n".join(f"file '{p.resolve()}'" for p in scene_video_paths) + "\n",
+            encoding="utf-8",
+        )
+        base_video = tmp_dir / "base_video.mp4"
+        run([
+            "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_list),
+            "-c", "copy", str(base_video),
+        ])
+
+        ass_path = tmp_dir / "captions.ass"
+        build_ass_file(data, timings, ass_path)
+
+        overlaid_video = tmp_dir / "video_overlaid.mp4"
+        ass_filter_path = str(ass_path).replace("\\", "/").replace(":", "\\:")
+        fonts_filter_path = str(FONTS_DIR).replace("\\", "/").replace(":", "\\:")
+        vf = f"ass={ass_filter_path}:fontsdir={fonts_filter_path}"
+        run([
+            "ffmpeg", "-y", "-i", str(base_video), "-vf", vf,
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+            "-r", str(FPS),
+            str(overlaid_video),
+        ])
+
+        audio_mix = build_audio_mix(vo_full, data, timings, total_duration, tmp_dir)
+
+        OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+        out_path = OUTPUT_DIR / f"{video_id}.mp4"
+        run([
+            "ffmpeg", "-y", "-i", str(overlaid_video), "-i", str(audio_mix),
+            "-map", "0:v:0", "-map", "1:a:0",
+            "-c:v", "copy", "-c:a", "aac", "-ar", "44100",
+            "-t", f"{total_duration:.3f}",
+            str(out_path),
+        ])
+        print(f"  -> {out_path}")
+
+        caption_path = OUTPUT_DIR / f"{video_id}_caption.txt"
+        hashtags = " ".join(data.get("hashtags", []))
+        caption_path.write_text(
+            f"{data.get('caption', '')}\n\n{hashtags}\n", encoding="utf-8"
+        )
+        print(f"  -> {caption_path}")
+    except subprocess.CalledProcessError as e:
+        print(f"[HATA] {video_id} render edilemedi:")
+        print(e.stdout.decode(errors="replace") if e.stdout else "")
+        raise
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Parfüm videoları render pipeline'ı")
+    parser.add_argument("ids", nargs="*", help="Render edilecek video id'leri (ör. M1 A2)")
+    parser.add_argument("--all", action="store_true", help="scripts/ içindeki tüm videoları render et")
+    args = parser.parse_args()
+
+    if not args.all and not args.ids:
+        parser.print_help()
+        sys.exit(1)
+
+    json_paths = load_scripts(None if args.all else args.ids)
+    if not json_paths:
+        print("Render edilecek script bulunamadı.")
+        sys.exit(1)
+
+    failures = []
+    for p in json_paths:
+        video_id = p.stem
+        try:
+            render_video(video_id, p)
+        except Exception as e:  # noqa: BLE001
+            print(f"[HATA] {video_id}: {e}")
+            failures.append(video_id)
+
+    if failures:
+        print(f"\nBaşarısız videolar: {', '.join(failures)}")
+        sys.exit(1)
+    print("\nTüm videolar tamamlandı.")
+
+
+if __name__ == "__main__":
+    main()
