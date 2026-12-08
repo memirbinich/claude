@@ -5,7 +5,7 @@
   "research_note": "Bargello 707, Bargello'nun yaygın kod-muadil eşleşme tablolarında (karekod.org, eniyilerden.com) YSL Y Eau de Parfum'un muadili olarak listeleniyor; ürün de 'woody edp erkek' olarak satılıyor (Akakçe). YSL Y EDP'nin nota piramidi birden fazla perakendeci sayfasında (Lookfantastic, Selfridges, Proshop) çapraz kontrol edildi: üst=bergamot/zencefil/elma, orta=adaçayı/ardıç/sardunya, alt=tonka fasulyesi/günlük(olibanum)/vetiver — kaynaklar birebir aynı değil ama bu üçü tutarlı çıkıyor. ÖNEMLİ: Kalıcılık ve 'orijinale ne kadar yakın kokuyor' gibi duyusal iddialar video metnine KONULMADI çünkü bunlar ancak kendi testinle doğrulanabilir (brif kuralı); script bilinen nota profiline ve kime uygun olabileceğine odaklanıyor, izleyiciyi kendi deneyimini yorumlara yazmaya davet ediyor. Fiyatı çekim günü teyit et. İlk sahnede Bargello 707 ile orijinal YSL Y görseli yan yana gösteriliyor (kullanıcı tarafından sağlanan ürün fotoğrafı).",
   "scenes": [
     {
-      "vo": "YSL Y'yi seviyorsun ama fiyatına kıyamıyorsan, kod-muadil tablolarında onun yerine gösterilen bir ürün var: Bargello 707.",
+      "vo": "YSL Y'nin muadili olarak gösterilen bir ürün var: Bargello 707.",
       "on_screen": "YSL Y'NİN MUADİLİ",
       "clip": "01.mp4",
       "product_image": ["bargello_707", "ysl_y"],
@@ -39,6 +39,6 @@
     }
   ],
   "music": "audio/music/calm_01.mp3",
-  "caption": "YSL Y'yi seviyorsun ama fiyatına kıyamıyorsan, kod-muadil tablolarında onun yerine gösterilen ürün bu. Sen denedin mi? 👇",
+  "caption": "YSL Y'nin muadili olarak gösterilen ürün bu. Sen denedin mi? 👇",
   "hashtags": ["#parfümönerisi", "#muadilparfüm", "#yslparfüm", "#bargello"]
 }
