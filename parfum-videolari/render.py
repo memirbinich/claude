@@ -36,6 +36,7 @@ WORDS_PER_SEC = 2.5
 MIN_SCENE_DUR = 1.2
 SCENE_GAP = 0.12  # sahneler arası küçük nefes payı (sn)
 SPEECH_SPEEDUP = 1.12  # video "yavaş" geri bildirimi üzerine: tüm VO sesi bu kadar hızlandırılır (pitch korunur, atempo)
+SPEEDUP_ENGINES = {"gtts", "edge-tts"}  # Piper/OpenAI zaten doğal tempoda; üstüne hızlandırma eklemek "akıcılığı" bozuyordu
 
 DEFAULT_VOICE = "tr-TR-AhmetNeural"
 TTS_RATE = "+8%"
@@ -289,6 +290,7 @@ def synthesize_with_piper(text: str, out_mp3: Path) -> bool:
     try:
         run([
             "piper", "-m", str(PIPER_MODEL), "-c", str(PIPER_CONFIG),
+            "--sentence-silence", "0.35",
             "-f", str(out_wav),
         ], input=text.encode("utf-8"), timeout=60)
         run(["ffmpeg", "-y", "-i", str(out_wav), str(out_mp3)])
@@ -317,13 +319,16 @@ def synthesize_scene_vo(text: str, out_mp3: Path, out_srt: Path, voice: str):
     gerektirmez) -> OpenAI TTS (OPENAI_API_KEY varsa) -> ücretsiz gTTS (kadın
     ses, yalnızca Piper de yoksa) -> edge-tts (normal internetli ortamda).
     (ok, has_word_timing) döner — has_word_timing yalnızca edge-tts'in
-    kelime-kelime zamanlı SRT çıktısı olduğunda True'dur."""
+    kelime-kelime zamanlı SRT çıktısı olduğunda True'dur. Üçüncü değer
+    (engine) hangi motorun seslendirdiğini söyler — Piper ve OpenAI zaten
+    doğal tempoda konuştuğu için SPEECH_SPEEDUP yalnızca gTTS/edge-tts'e
+    uygulanır (bkz. build_scene_audio_and_timing)."""
     if synthesize_with_piper(text, out_mp3):
-        return True, False
+        return True, False, "piper"
     if synthesize_with_openai(text, out_mp3):
-        return True, False
+        return True, False, "openai"
     if synthesize_with_gtts(text, out_mp3):
-        return True, False
+        return True, False, "gtts"
     try:
         run([
             "edge-tts", "--voice", voice, "--rate", TTS_RATE,
@@ -332,11 +337,11 @@ def synthesize_scene_vo(text: str, out_mp3: Path, out_srt: Path, voice: str):
             "--write-subtitles", str(out_srt),
         ], timeout=60)
         if out_mp3.exists() and out_mp3.stat().st_size > 0:
-            return True, True
+            return True, True, "edge-tts"
     except Exception as e:  # noqa: BLE001 - TTS ağ hatası, offline fallback'a düş
         print(f"  [uyarı] edge-tts başarısız oldu ({e})")
     print("  [uyarı] seslendirme üretilemedi; sessiz/sahte süre ile devam ediliyor.")
-    return False, False
+    return False, False, None
 
 
 def speed_up_audio(path: Path, factor: float):
@@ -428,13 +433,14 @@ def build_scene_audio_and_timing(video_id: str, data: dict, tmp_dir: Path):
         voice = data.get("voice", DEFAULT_VOICE)
         out_mp3 = tmp_dir / f"vo_scene{i:02d}.mp3"
         out_srt = tmp_dir / f"vo_scene{i:02d}.srt"
-        ok, has_word_timing = synthesize_scene_vo(text, out_mp3, out_srt, voice)
+        ok, has_word_timing, engine = synthesize_scene_vo(text, out_mp3, out_srt, voice)
         if ok:
-            speed_up_audio(out_mp3, SPEECH_SPEEDUP)
+            factor = SPEECH_SPEEDUP if engine in SPEEDUP_ENGINES else 1.0
+            speed_up_audio(out_mp3, factor)
             dur = ffprobe_duration(out_mp3)
             words = parse_srt_word_boundaries(out_srt) if has_word_timing else []
             if words:
-                words = [(a / SPEECH_SPEEDUP, b / SPEECH_SPEEDUP, w) for a, b, w in words]
+                words = [(a / factor, b / factor, w) for a, b, w in words]
             else:
                 words = estimate_word_boundaries(text, dur)
         else:
