@@ -68,6 +68,30 @@ Kullanıcı onayından sonra: ya ElevenLabs anahtarı sağlanır, ya da kullanı
 kendi kaydettiği VO mp3'ünü audio/vo/<id>.mp3 olarak yükler (diğer
 projelerdeki gibi) ve render.py onu kullanır.
 
+İngilizce videolar: gTTS (`lang='en'`, varsayılan `translate.google.com`
+host'u — `tld` override'ı KULLANMA, allowlist dışı bir host'a düşüyor).
+
+Türkçe videolar: gTTS'in Türkçe sesi kadın, kullanıcı erkek ses istedi.
+Çözüm: edge-tts + `tr-TR-AhmetNeural` (Microsoft, erkek, nötr/sakin tonlu).
+Bu ortamda edge-tts'in kendi SSL context'i sertifika doğrulaması
+`certifi.where()`'e sabitlenmiş (`edge_tts/network.py`), bu proxy'nin
+kendi CA'sını (`/root/.ccr/ca-bundle.crt`) görmediği için elle
+yamalanması gerekiyor:
+
+```python
+import ssl
+import edge_tts.network as network
+import edge_tts.communicate as communicate
+ctx = ssl.create_default_context(cafile="/root/.ccr/ca-bundle.crt")
+network.SSL_CTX = ctx
+communicate.SSL_CTX = ctx
+import edge_tts  # bundan SONRA kullan
+```
+
+Sahne sahne sentezleyip aralara ~0.9sn sessizlik koyup ffmpeg concat ile
+birleştirme yöntemi (gTTS için de aynısı kullanılıyor) — render.py'nin
+sessizlik-tabanlı sahne senkronu buna göre çalışıyor.
+
 ## Render.py
 
 parfum-videolari'nden kopyalandı (sessizlik-tabanlı senkron, ASS karaoke
