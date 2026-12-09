@@ -1,0 +1,59 @@
+{
+  "id": "O6",
+  "title": "Versace Eros Flame — orijinal parfüm serisi #6",
+  "hook_text": "AÇILIŞ (0-15 DK) 🍋 LİMON · MANDALİNA · ACI PORTAKAL",
+  "research_note": "Nota piramidi birden fazla bağımsız kaynakta (Olfastory, WikiScents, TheArtPerfumeGirl) çapraz kontrol edildi: üst=limon, mandalina, acı portakal (chinotto) akordu, siyah biber (bazı kaynaklar biberiyeyi de üste koyuyor, bazıları kalbe — bu script biberiyeyi kalpte tutuyor, kaynaklar arasında en sık görülen yerleşim); orta=biberiye, pepperwood, sedef otu, gül; alt=sedir, patchouli, vetiver, meşe yosunu, sandal ağacı, tonka fasulyesi, vanilya. Perfümör: Olivier Pescheux, çoğunluk kaynakta tutarlı (bir kaynak farklı bir çift isim veriyor ama Pescheux daha yaygın destekleniyor). Lansman yılı 2018, kaynaklar ay konusunda ayrışıyor (ekim/kasım) ama yıl tutarlı, sadece yıl kullanıldı. Eros Flame'in orijinal Eros'a göre 'daha baharatlı/yoğun' olduğu yönündeki yaygın inceleme yorumları BİLEREK KULLANILMADI çünkü bu bir sensory/performans karşılaştırması (brif kuralı) — bunun yerine şişe tasarımının 'alev' temasına dayanan, tamamen görsel/isimlendirme kaynaklı bir gerçek kullanıldı. Kalıcılık/yayılım gibi duyusal iddialar brif kuralı gereği KONULMADI. Fiyatı çekim günü teyit et. Ürün fotoğrafı gerekiyor: assets/products/versace_eros_flame.jpg (kullanıcıdan istendi).",
+  "scenes": [
+    {
+      "vo": "Açılışta limon, mandalina ve acı portakal var, üzerine siyah biber ekleniyor.",
+      "on_screen": "AÇILIŞ (0-15 DK) 🍋 LİMON · MANDALİNA · ACI PORTAKAL",
+      "clip": "01.mp4",
+      "note_icon": "citrus",
+      "price_tag": null
+    },
+    {
+      "vo": "Versace Eros Flame 2018'de çıktı. Arkasında parfümör Olivier Pescheux var.",
+      "on_screen": "2018 · PARFÜMÖR: OLIVIER PESCHEUX ✍️",
+      "clip": "02.mp4",
+      "product_image": ["versace_eros_flame"],
+      "price_tag": null
+    },
+    {
+      "vo": "Şişe tasarımı alev temasını taşıyor, ismini de buradan alıyor.",
+      "on_screen": "TASARIM TEMASI: ALEV 🔥",
+      "clip": "03.mp4",
+      "product_image": ["versace_eros_flame"],
+      "price_tag": null
+    },
+    {
+      "vo": "Kalp notasında biberiye, pepperwood, sedef otu ve gül var.",
+      "on_screen": "KALP NOTASI (15 DK - 4 SAAT) 🌹 BİBERİYE · SEDEF OTU · GÜL",
+      "clip": "04.mp4",
+      "note_icon": "flower",
+      "price_tag": null
+    },
+    {
+      "vo": "Dip notada sedir, patchouli, vetiver, meşe yosunu, sandal ağacı, tonka fasulyesi ve vanilya var. Zengin ve odunsu bir dip bu.",
+      "on_screen": "DİP NOTA (4 SAAT+) 🪵 SEDİR · PATCHOULI · VETİVER",
+      "clip": "05.mp4",
+      "note_icon": "wood",
+      "price_tag": "[FİYAT] TL"
+    },
+    {
+      "vo": "Kalıcılık ve yayılımı kendi testimle paylaşacağım, kaynaklar birbirini tutmuyor, şimdilik rakamla konuşmuyorum.",
+      "on_screen": "KALICILIK TAKİBİ 🕐 0-15 DK · 15 DK-4 SA · 4 SA+ [KENDİ TESTİM YAKINDA]",
+      "clip": "06.mp4",
+      "timeline": true,
+      "price_tag": null
+    },
+    {
+      "vo": "Sen Eros Flame'i denedin mi? Orijinal Eros'la karşılaştırman nasıl, yorumlara yaz.",
+      "on_screen": "SEN NE DÜŞÜNÜYORSUN? 👇",
+      "clip": "07.mp4",
+      "price_tag": null
+    }
+  ],
+  "music": null,
+  "caption": "Versace Eros Flame — acı portakal ve biberden sedir-vanilya dibe, Eros ailesinin alev temalı üyesi.",
+  "hashtags": ["#versace", "#erosflame", "#versaceeros", "#parfum"]
+}

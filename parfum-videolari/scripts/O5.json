@@ -1,0 +1,59 @@
+{
+  "id": "O5",
+  "title": "Versace Eros (Eau de Toilette) — orijinal parfüm serisi #5",
+  "hook_text": "AÇILIŞ (0-15 DK) 🍏 NANE · YEŞİL ELMA · LİMON",
+  "research_note": "Nota piramidi birden fazla bağımsız kaynakta (Parfumo, Osmoz, Tendance Parfums) çapraz kontrol edildi: üst=nane, yeşil elma, limon; orta=tonka fasulyesi, ambroxan, sedef otu (geranium); alt=vanilya, vetiver, meşe yosunu, sedir (WikiScents ayrıca patchouli/sandal ağacı da ekliyor ama bu üç kaynakta ortak olan vanilya-vetiver-meşe yosunu-sedir dörtlüsü kullanıldı). Perfümör: Aurélien Guichard, üç bağımsız kaynakta (Parfumo, Osmoz, WikiScents) tutarlı şekilde geçiyor — bir zayıf kaynak (Adegbe) Olivier Cresp diyor ama çoğunluk Guichard'ı destekliyor, o yüzden Guichard kullanıldı. Lansman yılı 2012, Parfumo ve WikiScents'te tutarlı. Fragrantica'nın kategori etiketi ('Woody Aromatic') dogrudan sitenin kendi siniflandirmasi, genel bir kategori bilgisi olarak kullanildi (duyusal/kişisel bir iddia değil). Kalıcılık/yayılım gibi duyusal iddialar brif kuralı gereği KONULMADI. Fiyatı çekim günü teyit et. Ürün fotoğrafı gerekiyor: assets/products/versace_eros.jpg (kullanıcıdan istendi).",
+  "scenes": [
+    {
+      "vo": "Açılışta nane, yeşil elma ve limon var. İlk sıkışta ferah ve ekşi-tatlı bir vuruş hissediyorsun.",
+      "on_screen": "AÇILIŞ (0-15 DK) 🍏 NANE · YEŞİL ELMA · LİMON",
+      "clip": "01.mp4",
+      "note_icon": "apple",
+      "price_tag": null
+    },
+    {
+      "vo": "Versace Eros 2012'de çıktı. Arkasında parfümör Aurélien Guichard var.",
+      "on_screen": "2012 · PARFÜMÖR: AURÉLIEN GUICHARD ✍️",
+      "clip": "02.mp4",
+      "product_image": ["versace_eros"],
+      "price_tag": null
+    },
+    {
+      "vo": "Fragrantica, Eros'u odunsu aromatik kategorisinde listeliyor. Ferah ve tatlı bir denge arıyorsan bu profile bakabilirsin.",
+      "on_screen": "KATEGORİ: ODUNSU AROMATİK 🌿",
+      "clip": "03.mp4",
+      "product_image": ["versace_eros"],
+      "price_tag": null
+    },
+    {
+      "vo": "Kalp notasında tonka fasulyesi, ambroxan ve sedef otu var. Burada o tatlı-amber karakter oturuyor.",
+      "on_screen": "KALP NOTASI (15 DK - 4 SAAT) ✨ TONKA · AMBROXAN · SEDEF OTU",
+      "clip": "04.mp4",
+      "note_icon": "amber",
+      "price_tag": null
+    },
+    {
+      "vo": "Dip notada vanilya, vetiver, meşe yosunu ve sedir var. Sıcak ve tatlı bir dip bu.",
+      "on_screen": "DİP NOTA (4 SAAT+) 🍯 VANİLYA · VETİVER · SEDİR",
+      "clip": "05.mp4",
+      "note_icon": "vanilla",
+      "price_tag": "[FİYAT] TL"
+    },
+    {
+      "vo": "Kalıcılık ve yayılımı kendi testimle paylaşacağım, kaynaklar birbirini tutmuyor, şimdilik rakamla konuşmuyorum.",
+      "on_screen": "KALICILIK TAKİBİ 🕐 0-15 DK · 15 DK-4 SA · 4 SA+ [KENDİ TESTİM YAKINDA]",
+      "clip": "06.mp4",
+      "timeline": true,
+      "price_tag": null
+    },
+    {
+      "vo": "Sen Eros kullandın mı? Hangi versiyonunu tercih ediyorsun, yorumlara yaz.",
+      "on_screen": "SEN NE DÜŞÜNÜYORSUN? 👇",
+      "clip": "07.mp4",
+      "price_tag": null
+    }
+  ],
+  "music": null,
+  "caption": "Versace Eros — nane ve elma açılışından vanilya-vetiver dibe, 2012'den beri markanın imza erkek parfümü.",
+  "hashtags": ["#versace", "#eros", "#versaceeros", "#parfum"]
+}

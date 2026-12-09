@@ -1,0 +1,59 @@
+{
+  "id": "O4",
+  "title": "Nishane Hacivat — orijinal parfüm serisi #4",
+  "hook_text": "AÇILIŞ (0-15 DK) 🍍 BERGAMOT · GREYFURT · ANANAS",
+  "research_note": "Nota piramidi doğrudan Nishane'in kendi ürün sayfasından (nishane.com/product/hacivat) alındı ve Fragrantica/Parfumo/FragIndex gibi birden fazla bağımsız kaynakla çapraz kontrol edildi: üst=bergamot, greyfurt, ananas; orta=sedir ağacı, yasemin, patchouli; alt=clearwood, kuru kereste odunu (dry timberwood), meşe yosunu. Konsantrasyon: Nishane'in kendi sayfası ürünü 'extrait de parfum' olarak listeliyor (bazı üçüncü taraf siteler 'eau de parfum' yazıyor ama resmi kaynak extrait diyor, o yüzden extrait kullanıldı). Perfümör bilgisi SAĞLAM DEĞİL — sadece ikincil kaynaklarda (Jorge Lee) geçiyor, Nishane'in resmi sayfası isim vermiyor, bu yüzden scriptte perfümör iddiası KULLANILMADI. Marka geçmişi (Nishane 2012'de Mert Güzel ve Murat Katran tarafından İstanbul'da kuruldu, kendilerini 'Türkiye'nin ilk niş parfüm markası' olarak tanımlıyorlar, extrait yoğunluğuna odaklanıyorlar) birden fazla bağımsız kaynakla (Osmetheca, BeautyMatter kaynaklı aktarımlar, marka kendi anlatımı) doğrulandı. Hacivat isminin Karagöz gölge oyunundaki Hacivat karakterinden geldiği de birden fazla kaynakta tutarlı. Kalıcılık/yayılım gibi duyusal iddialar brif kuralı gereği KONULMADI. Fiyatı çekim günü teyit et. Ürün fotoğrafı gerekiyor: assets/products/hacivat.jpg (kullanıcıdan istendi).",
+  "scenes": [
+    {
+      "vo": "Açılışta bergamot, greyfurt ve ananas var. İlk sıkışta ferah ve meyveli bir vuruş hissediyorsun.",
+      "on_screen": "AÇILIŞ (0-15 DK) 🍍 BERGAMOT · GREYFURT · ANANAS",
+      "clip": "01.mp4",
+      "note_icon": "citrus",
+      "price_tag": null
+    },
+    {
+      "vo": "Hacivat, İstanbul merkezli bağımsız bir niş parfüm markası olan Nishane'den. Marka 2012'de Mert Güzel ve Murat Katran tarafından kuruldu.",
+      "on_screen": "NISHANE: İSTANBUL'UN NİŞ PARFÜM MARKASI 🇹🇷",
+      "clip": "02.mp4",
+      "product_image": ["hacivat"],
+      "price_tag": null
+    },
+    {
+      "vo": "İsmini Karagöz gölge oyunundaki Hacivat karakterinden alıyor, ve extrait de parfum yoğunluğunda satılıyor, yani normal bir parfümden daha konsantre.",
+      "on_screen": "İSİM: KARAGÖZ'DEKİ HACİVAT KARAKTERİ 🎭",
+      "clip": "03.mp4",
+      "product_image": ["hacivat"],
+      "price_tag": null
+    },
+    {
+      "vo": "Kalp notasında sedir ağacı, yasemin ve patchouli var. Meyveli açılıştan sonra buraya geçişte çiçeksi ve odunsu bir derinlik hissediyorsun.",
+      "on_screen": "KALP NOTASI (15 DK - 4 SAAT) 🌸 SEDİR · YASEMİN · PATCHOULI",
+      "clip": "04.mp4",
+      "note_icon": "flower",
+      "price_tag": null
+    },
+    {
+      "vo": "Dip notada clearwood, kuru kereste odunu ve meşe yosunu var. Kuru ve sıcak bir odunsu dip bu.",
+      "on_screen": "DİP NOTA (4 SAAT+) 🪵 CLEARWOOD · KURU KERESTE · MEŞE YOSUNU",
+      "clip": "05.mp4",
+      "note_icon": "wood",
+      "price_tag": "[FİYAT] TL"
+    },
+    {
+      "vo": "Kalıcılık ve yayılımı kendi testimle paylaşacağım, kaynaklar birbirini tutmuyor, şimdilik rakamla konuşmuyorum.",
+      "on_screen": "KALICILIK TAKİBİ 🕐 0-15 DK · 15 DK-4 SA · 4 SA+ [KENDİ TESTİM YAKINDA]",
+      "clip": "06.mp4",
+      "timeline": true,
+      "price_tag": null
+    },
+    {
+      "vo": "Sen Hacivat'ı denedin mi? Hangi notayı en çok sevdin, yorumlara yaz.",
+      "on_screen": "SEN NE DÜŞÜNÜYORSUN? 👇",
+      "clip": "07.mp4",
+      "price_tag": null
+    }
+  ],
+  "music": null,
+  "caption": "Nishane Hacivat — İstanbul'un niş parfüm markasından, Karagöz'deki karakterin adını taşıyan extrait.",
+  "hashtags": ["#nishane", "#hacivat", "#nisparfum", "#parfum"]
+}

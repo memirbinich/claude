@@ -1,0 +1,59 @@
+{
+  "id": "O7",
+  "title": "Versace Eros Parfum — orijinal parfüm serisi #7",
+  "hook_text": "AÇILIŞ (0-15 DK) 🍋 LİMON · MANDALİNA · ELEMİ",
+  "research_note": "Nota piramidi iki bağımsız kaynakta (Olfastory, Nordstrom ürün sayfası) tutarlı: üst=limon, mandalina, elemi, siyah biber (Nordstrom ayrıca litsea cubeba da ekliyor); orta=pomarose, sedef otu, lavanta, adaçayı; alt=benzoin, cashmeran, patchouli, vanilya, vetiver. Lansman yılı Parfumo'ya göre 2021 (kullanıcının 'Eros ailesi' talebinde '2023' olarak anıldığı not edildi ama bağımsız kaynak 2021 diyor, bu kullanıldı, çekim öncesi teyit önerilir). Perfümör bilgisi SAĞLAM DEĞİL — sadece Parfumo tek kaynak olarak Olivier Pescheux diyor, başka bağımsız kaynak bulunamadı, bu yüzden scriptte perfümör iddiası KULLANILMADI. 'Parfum' konsantrasyonunun Eros ailesindeki en yoğun versiyon olduğu, konsantrasyon isimlendirmesinin kendisinden (parfum > eau de parfum > eau de toilette sıralaması parfümeri endüstrisinde standart) geliyor, ürüne özgü bir performans iddiası değil. Kalıcılık/yayılım gibi duyusal iddialar brif kuralı gereği KONULMADI. Fiyatı çekim günü teyit et. Ürün fotoğrafı gerekiyor: assets/products/versace_eros_parfum.jpg (kullanıcıdan istendi).",
+  "scenes": [
+    {
+      "vo": "Açılışta limon, mandalina ve elemi var, üzerine siyah biber ekleniyor.",
+      "on_screen": "AÇILIŞ (0-15 DK) 🍋 LİMON · MANDALİNA · ELEMİ",
+      "clip": "01.mp4",
+      "note_icon": "citrus",
+      "price_tag": null
+    },
+    {
+      "vo": "Eros Parfum, Eros ailesinin en yoğun konsantrasyonu — adı üstünde, parfüm.",
+      "on_screen": "EROS AİLESİNİN EN YOĞUN VERSİYONU",
+      "clip": "02.mp4",
+      "product_image": ["versace_eros_parfum"],
+      "price_tag": null
+    },
+    {
+      "vo": "Fragrantica bunu odunsu aromatik kategorisinde listeliyor, tıpkı orijinal Eros gibi.",
+      "on_screen": "KATEGORİ: ODUNSU AROMATİK 🌿",
+      "clip": "03.mp4",
+      "product_image": ["versace_eros_parfum"],
+      "price_tag": null
+    },
+    {
+      "vo": "Kalp notasında pomarose, sedef otu, lavanta ve adaçayı var. Pomarose, gül ile elmanın birleşiminden oluşan özel bir nota.",
+      "on_screen": "KALP NOTASI (15 DK - 4 SAAT) 🌹 POMAROSE · LAVANTA · ADAÇAYI",
+      "clip": "04.mp4",
+      "note_icon": "flower",
+      "price_tag": null
+    },
+    {
+      "vo": "Dip notada benzoin, cashmeran, patchouli, vanilya ve vetiver var. Sıcak, ambalı ve tatlı bir dip bu.",
+      "on_screen": "DİP NOTA (4 SAAT+) ✨ BENZOIN · CASHMERAN · VANİLYA",
+      "clip": "05.mp4",
+      "note_icon": "vanilla",
+      "price_tag": "[FİYAT] TL"
+    },
+    {
+      "vo": "Kalıcılık ve yayılımı kendi testimle paylaşacağım, kaynaklar birbirini tutmuyor, şimdilik rakamla konuşmuyorum.",
+      "on_screen": "KALICILIK TAKİBİ 🕐 0-15 DK · 15 DK-4 SA · 4 SA+ [KENDİ TESTİM YAKINDA]",
+      "clip": "06.mp4",
+      "timeline": true,
+      "price_tag": null
+    },
+    {
+      "vo": "Sen Eros Parfum'u denedin mi? Ailenin hangisini en çok sevdin, yorumlara yaz.",
+      "on_screen": "SEN NE DÜŞÜNÜYORSUN? 👇",
+      "clip": "07.mp4",
+      "price_tag": null
+    }
+  ],
+  "music": null,
+  "caption": "Versace Eros Parfum — ailenin en yoğun versiyonu, pomarose notasıyla kalpte.",
+  "hashtags": ["#versace", "#erosparfum", "#versaceeros", "#parfum"]
+}
