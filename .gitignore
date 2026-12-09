@@ -1,2 +1,4 @@
 graphify-out/
 trader/
+__pycache__/
+*.pyc
