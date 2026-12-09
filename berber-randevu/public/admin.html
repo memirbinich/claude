@@ -29,18 +29,21 @@
         <h1 style="font-size:20px" id="bizName"></h1>
         <div style="display:flex;gap:6px">
           <a class="btn sm ghost" id="viewPage" target="_blank">Sayfayı gör</a>
-          <button class="btn sm ghost" onclick="toggleTheme()">◐</button>
+          <button class="btn sm ghost" id="themeBtn" aria-label="Karanlık / aydınlık mod">☾</button>
           <button class="btn sm ghost" id="logout">Çıkış</button>
         </div>
       </div>
+      <div class="err hidden" id="weakBanner" style="margin:10px 0">⚠️ Şifreniz zayıf veya varsayılan şifre. Lütfen <a href="#" id="weakLink">şimdi değiştirin</a>.</div>
       <nav class="admin-nav" id="tabs">
         <button data-tab="appts" class="on">Randevular</button>
         <button data-tab="services">Hizmetler</button>
         <button data-tab="settings">İşletme & Saatler</button>
+        <button data-tab="security">Güvenlik</button>
       </nav>
       <div id="tab-appts"></div>
       <div id="tab-services" class="hidden"></div>
       <div id="tab-settings" class="hidden"></div>
+      <div id="tab-security" class="hidden"></div>
     </div>
   </section>
 

@@ -14,6 +14,7 @@ delete process.env.SMTP_HOST;
 
 const { createBusiness } = require('../scripts/lib');
 const { app, normalizePhone } = require('../src/server');
+const { resetLimits, passwordProblem } = require('../src/security');
 const { nowLocal, addDays, dayKey } = require('../src/time');
 
 let base;
@@ -21,6 +22,7 @@ let server;
 const slug = 'test-berber';
 test.before(async () => {
   createBusiness({ slug, name: 'Test Berber', password: 'sifre12345', ownerEmail: 'owner@example.com' });
+  createBusiness({ slug: 'kilit-berber', name: 'Kilit Berber', password: 'dogruSifre2026' });
   server = app.listen(0);
   await new Promise((r) => server.once('listening', r));
   base = `http://127.0.0.1:${server.address().port}`;
@@ -107,4 +109,62 @@ test('confirmation + cancellation e-mails go to customer and owner', async () =>
   assert.equal(to('owner@example.com'), 2); // new booking + customer cancelled
   const customerMails = files.filter((f) => f.includes('ali@')).map((f) => fs.readFileSync(path.join(process.env.OUTBOX_DIR, f), 'utf8'));
   assert.ok(customerMails.some((m) => m.includes('text/calendar')), 'confirmation carries an .ics invite');
+});
+
+test('security headers and CSP are set', async () => {
+  const res = await fetch(`${base}/${slug}`);
+  const csp = res.headers.get('content-security-policy');
+  assert.match(csp, /script-src 'self'/);
+  assert.doesNotMatch(csp, /script-src[^;]*unsafe-inline/);
+  assert.equal(res.headers.get('x-frame-options'), 'SAMEORIGIN');
+  const html = await res.text();
+  assert.doesNotMatch(html, /onclick=|<script>(?!\s*<\/script>)/, 'no inline scripts');
+});
+
+test('cross-site writes are rejected (CSRF)', async () => {
+  const r = await j('/api/admin/login', { method: 'POST', headers: { origin: 'https://evil.example' }, body: { slug, password: 'sifre12345' } });
+  assert.equal(r.status, 403);
+});
+
+test('account locks after 5 wrong passwords, even across IPs', async () => {
+  resetLimits();
+  for (let i = 0; i < 5; i++) {
+    const r = await j('/api/admin/login', { method: 'POST', body: { slug: 'kilit-berber', password: 'yanlis' + i } });
+    assert.equal(r.status, 401);
+  }
+  resetLimits(); // simulate a new IP: per-business lock must still hold
+  const locked = await j('/api/admin/login', { method: 'POST', body: { slug: 'kilit-berber', password: 'dogruSifre2026' } });
+  assert.equal(locked.status, 429);
+  assert.match(locked.body.error, /kilitli/);
+});
+
+test('password change revokes old sessions', async () => {
+  resetLimits();
+  const login = await j('/api/admin/login', { method: 'POST', body: { slug, password: 'sifre12345' } });
+  const oldCookie = login.headers.get('set-cookie').split(';')[0];
+  const second = await j('/api/admin/login', { method: 'POST', body: { slug, password: 'sifre12345' } });
+  const otherDevice = second.headers.get('set-cookie').split(';')[0];
+  assert.equal((await j('/api/admin/me', { headers: { cookie: oldCookie } })).body.business.weakPassword, false);
+
+  const weak = await j('/api/admin/password', { method: 'POST', headers: { cookie: oldCookie }, body: { current: 'sifre12345', next: '1234567890' } });
+  assert.equal(weak.status, 400);
+  const wrong = await j('/api/admin/password', { method: 'POST', headers: { cookie: oldCookie }, body: { current: 'nope', next: 'YeniSifre2027' } });
+  assert.equal(wrong.status, 401);
+  const ok = await j('/api/admin/password', { method: 'POST', headers: { cookie: oldCookie }, body: { current: 'sifre12345', next: 'YeniSifre2027' } });
+  assert.equal(ok.status, 200);
+  const fresh = ok.headers.get('set-cookie').split(';')[0];
+  assert.equal((await j('/api/admin/me', { headers: { cookie: otherDevice } })).status, 401, 'other devices logged out');
+  assert.equal((await j('/api/admin/me', { headers: { cookie: fresh } })).status, 200, 'this device stays in');
+});
+
+test('password rules', () => {
+  assert.ok(passwordProblem('demo1234'));
+  assert.ok(passwordProblem('1234567890'));
+  assert.ok(passwordProblem('aaaaaaaaaaaa'));
+  assert.equal(passwordProblem('Makas-Tarak-42'), null);
+});
+
+test('malformed JSON gives 400, not 500', async () => {
+  const res = await fetch(`${base}/api/admin/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{bad' });
+  assert.equal(res.status, 400);
 });

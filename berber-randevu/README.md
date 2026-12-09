@@ -82,6 +82,18 @@ OWNER_EMAIL=adresiniz@gmail.com
 - Herhangi bir Node sunucusunda (VPS, Render, Railway, Fly.io…) `npm start` ile çalışır. `data/` klasörü kalıcı diskte olmalı (veritabanı ve e-posta kutusu burada).
 - HTTPS arkasında çalıştırın (Nginx / Caddy ya da platformun kendi HTTPS'i).
 
+## Güvenlik
+
+- Panel şifreleri `scrypt` ile saklanır; en az 10 karakter, harf + rakam, yaygın şifreler reddedilir
+- Varsayılan/zayıf şifreyle girişte panelde uyarı çıkar; **Güvenlik** sekmesinden şifre değiştirilir
+- 5 hatalı girişte hesap 15 dk kilitlenir (her turda süre ikiye katlanır, en fazla 24 saat) — IP değiştirmek işe yaramaz
+- Şifre değişince / "Tüm cihazlardan çıkış" ile diğer tüm oturumlar anında geçersiz olur
+- Oturum çerezi imzalı, `HttpOnly`, `SameSite=Strict`, HTTPS'te `Secure`
+- Başka siteden gelen yazma istekleri reddedilir (CSRF), sıkı Content-Security-Policy (satır içi script yok), HTTPS'te HSTS
+- İstek sınırlama (randevu, giriş, iptal); bellek kullanımı sınırlı
+- Her gün otomatik veritabanı yedeği `data/backups/` (son 14 gün). Elle: `npm run backup`
+- Ters proxy (Nginx, Render vb.) arkasında `.env` içine `TRUST_PROXY=1` yazın; aksi halde yazmayın
+
 ## Testler
 
 ```bash

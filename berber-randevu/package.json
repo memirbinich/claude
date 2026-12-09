@@ -9,14 +9,15 @@
     "dev": "node --disable-warning=ExperimentalWarning --watch src/server.js",
     "seed": "node --disable-warning=ExperimentalWarning scripts/seed.js",
     "new-business": "node --disable-warning=ExperimentalWarning scripts/new-business.js",
-    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
+    "backup": "node --disable-warning=ExperimentalWarning scripts/backup.js"
   },
   "engines": {
     "node": ">=22.5"
   },
   "dependencies": {
-    "express": "^4.22.3",
+    "express": "^5.3.0",
     "leaflet": "^1.9.4",
-    "nodemailer": "^6.10.1"
+    "nodemailer": "^10.6.6"
   }
 }

@@ -24,6 +24,8 @@ async function boot() {
   renderAppts();
   renderServices();
   renderSettings();
+  renderSecurity();
+  $('#weakBanner').classList.toggle('hidden', !me.weakPassword);
 }
 
 $('#loginForm').onsubmit = async (e) => {
@@ -37,13 +39,14 @@ $('#loginForm').onsubmit = async (e) => {
     $('#lErr').innerHTML = `<div class="err">${esc(err.message)}</div>`;
   }
 };
+$('#themeBtn').onclick = toggleTheme;
+$('#weakLink').onclick = (e) => { e.preventDefault(); showTab('security'); };
 $('#logout').onclick = async () => { await api('/api/admin/logout', { method: 'POST' }); location.reload(); };
-$('#tabs').onclick = (e) => {
-  const t = e.target.dataset.tab;
-  if (!t) return;
+function showTab(t) {
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
-  ['appts', 'services', 'settings'].forEach((x) => $(`#tab-${x}`).classList.toggle('hidden', x !== t));
-};
+  ['appts', 'services', 'settings', 'security'].forEach((x) => $(`#tab-${x}`).classList.toggle('hidden', x !== t));
+}
+$('#tabs').onclick = (e) => { if (e.target.dataset.tab) showTab(e.target.dataset.tab); };
 
 // ---------- Appointments ----------
 async function renderAppts() {
@@ -240,5 +243,51 @@ function renderSettings() {
       toast('Kaydedildi');
       boot();
     } catch (err) { toast(err.message); }
+  };
+}
+
+// ---------- Security ----------
+function renderSecurity() {
+  $('#tab-security').innerHTML = `<div class="grid2">
+    <div class="card">
+      <div class="section-title">🔑 Şifre değiştir</div>
+      <form id="pwForm" autocomplete="on">
+        <input type="text" autocomplete="username" value="${esc(me.slug)}" hidden>
+        <label for="pwCur">Mevcut şifre</label><input class="input" id="pwCur" type="password" autocomplete="current-password" required>
+        <label for="pwNew">Yeni şifre</label><input class="input" id="pwNew" type="password" autocomplete="new-password" minlength="10" required>
+        <label for="pwNew2">Yeni şifre (tekrar)</label><input class="input" id="pwNew2" type="password" autocomplete="new-password" minlength="10" required>
+        <p class="small muted">En az 10 karakter, harf ve rakam içermeli. Şifre değişince diğer tüm cihazlardaki oturumlar kapanır.</p>
+        <div id="pwErr"></div>
+        <button class="btn block">Şifreyi değiştir</button>
+      </form>
+    </div>
+    <div class="card">
+      <div class="section-title">📱 Oturumlar</div>
+      <p class="muted small">Paneli başka bir cihazda açık unuttuysanız veya şüpheli bir durum varsa tüm cihazlardan çıkış yapın.</p>
+      <button class="btn ghost block" id="logoutAll">Tüm cihazlardan çıkış yap</button>
+      <div class="section-title" style="margin-top:20px">🛡️ İpuçları</div>
+      <ul class="small muted" style="padding-left:18px;margin:0">
+        <li>Panel şifrenizi başka hiçbir yerde kullanmayın.</li>
+        <li>5 hatalı girişte hesap 15 dakika kilitlenir.</li>
+        <li>Ortak bilgisayarda işiniz bitince "Çıkış"a basın.</li>
+      </ul>
+    </div>
+  </div>`;
+  $('#pwForm').onsubmit = async (e) => {
+    e.preventDefault();
+    if ($('#pwNew').value !== $('#pwNew2').value) { $('#pwErr').innerHTML = '<div class="err" style="margin-bottom:10px">Yeni şifreler eşleşmiyor</div>'; return; }
+    try {
+      await api('/api/admin/password', { method: 'POST', body: { current: $('#pwCur').value, next: $('#pwNew').value } });
+      toast('Şifre değiştirildi');
+      me.weakPassword = false;
+      $('#weakBanner').classList.add('hidden');
+      $('#pwForm').reset();
+      $('#pwErr').innerHTML = '';
+    } catch (err) { $('#pwErr').innerHTML = `<div class="err" style="margin-bottom:10px">${esc(err.message)}</div>`; }
+  };
+  $('#logoutAll').onclick = async () => {
+    if (!confirm('Bu cihaz dahil tüm cihazlardan çıkış yapılsın mı?')) return;
+    await api('/api/admin/logout-all', { method: 'POST' });
+    location.reload();
   };
 }

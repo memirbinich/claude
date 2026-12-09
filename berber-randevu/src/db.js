@@ -85,6 +85,16 @@ CREATE TABLE IF NOT EXISTS reviews (
 );
 `);
 
+// Lightweight migrations: add columns that older databases do not have yet.
+function addColumn(table, column, ddl) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
+  if (!cols.includes(column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${ddl}`);
+}
+addColumn('businesses', 'session_version', 'INTEGER NOT NULL DEFAULT 1');
+addColumn('businesses', 'failed_logins', 'INTEGER NOT NULL DEFAULT 0');
+addColumn('businesses', 'locked_until', 'INTEGER NOT NULL DEFAULT 0');
+addColumn('businesses', 'weak_password', 'INTEGER NOT NULL DEFAULT 0');
+
 /** Run fn inside a write transaction (serialises concurrent bookings). */
 function tx(fn) {
   db.exec('BEGIN IMMEDIATE');

@@ -11,7 +11,8 @@ const { db, tx } = require('./db');
 const { slotsFor, firstAvailable, isBookable } = require('./slots');
 const mail = require('./mail');
 const { nowLocal, toMin, toHHMM, isDate, addDays, DAY_KEYS } = require('./time');
-const { verifyPassword } = require('./auth');
+const { verifyPassword, hashPassword } = require('./auth');
+const { securityHeaders, sameOrigin, rateLimit, passwordProblem, HTTPS } = require('./security');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -19,12 +20,12 @@ const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('he
 if (!process.env.SESSION_SECRET) console.warn('[uyarı] SESSION_SECRET ayarlı değil; yeniden başlatınca panel oturumları düşer.');
 
 app.disable('x-powered-by');
-app.set('trust proxy', 1);
-app.use(express.json({ limit: '100kb' }));
-app.use((req, res, next) => {
-  res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'SAMEORIGIN' });
-  next();
-});
+// Only trust X-Forwarded-For when we are really behind a reverse proxy (e.g. TRUST_PROXY=1 on Render/Nginx);
+// otherwise a client could spoof its IP and dodge the rate limits.
+app.set('trust proxy', process.env.TRUST_PROXY ? (Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY) : false);
+app.use(securityHeaders);
+app.use('/api', sameOrigin);
+app.use(express.json({ limit: '50kb' }));
 app.use(express.static(path.join(__dirname, '..', 'public'), { index: false, maxAge: '1h' }));
 app.use('/vendor/leaflet', express.static(path.join(__dirname, '..', 'node_modules', 'leaflet', 'dist'), { maxAge: '7d' }));
 
@@ -60,43 +61,33 @@ function normalizePhone(raw) {
   return /^5\d{9}$/.test(d) ? `+90${d}` : null;
 }
 
-// Tiny in-memory rate limiter for public writes.
-const hits = new Map();
-function rateLimit(max, windowMs) {
-  return (req, res, next) => {
-    const key = req.ip + req.path;
-    const now = Date.now();
-    const arr = (hits.get(key) || []).filter((t) => now - t < windowMs);
-    if (arr.length >= max) return bad(res, 'Çok fazla deneme. Lütfen biraz sonra tekrar deneyin.', 429);
-    arr.push(now);
-    hits.set(key, arr);
-    next();
-  };
-}
-
-// Signed session cookie: "<businessId>.<expiry>.<hmac>"
+// Signed session cookie: "<businessId>.<sessionVersion>.<expiry>.<hmac>".
+// Bumping businesses.session_version (password change, "log out everywhere") revokes every cookie.
+const SESSION_DAYS = 7;
 const sign = (v) => crypto.createHmac('sha256', SECRET).update(v).digest('base64url');
-function issueSession(res, bizId) {
-  const v = `${bizId}.${Date.now() + 7 * 864e5}`;
-  res.cookie('sid', `${v}.${sign(v)}`, { httpOnly: true, sameSite: 'lax', secure: mail.BASE_URL.startsWith('https'), maxAge: 7 * 864e5, path: '/' });
+const COOKIE = { httpOnly: true, sameSite: 'strict', secure: HTTPS, path: '/' };
+function issueSession(res, biz) {
+  const v = `${biz.id}.${biz.session_version}.${Date.now() + SESSION_DAYS * 864e5}`;
+  res.cookie('sid', `${v}.${sign(v)}`, { ...COOKIE, maxAge: SESSION_DAYS * 864e5 });
 }
 function readSession(req) {
   const raw = (req.headers.cookie || '').split(';').map((c) => c.trim()).find((c) => c.startsWith('sid='));
   if (!raw) return null;
-  const val = decodeURIComponent(raw.slice(4));
+  let val;
+  try { val = decodeURIComponent(raw.slice(4)); } catch { return null; }
   const i = val.lastIndexOf('.');
   if (i <= 0) return null;
   const body = val.slice(0, i);
   const expected = Buffer.from(sign(body));
   const given = Buffer.from(val.slice(i + 1));
   if (expected.length !== given.length || !crypto.timingSafeEqual(expected, given)) return null;
-  const [id, exp] = body.split('.');
-  return Number(exp) > Date.now() ? Number(id) : null;
+  const [id, ver, exp] = body.split('.').map(Number);
+  return exp > Date.now() ? { id, ver } : null;
 }
 function requireAdmin(req, res, next) {
-  const id = readSession(req);
-  const biz = id && byId.get(id);
-  if (!biz) return bad(res, 'Oturum gerekli', 401);
+  const sess = readSession(req);
+  const biz = sess && byId.get(sess.id);
+  if (!biz || biz.session_version !== sess.ver) return bad(res, 'Oturum gerekli', 401);
   req.biz = biz;
   next();
 }
@@ -139,7 +130,7 @@ app.get('/api/b/:slug/first-slot', loadBiz, (req, res) => {
   res.json({ ok: true, slot: firstAvailable(req.biz, svc.duration) });
 });
 
-app.post('/api/b/:slug/appointments', rateLimit(8, 10 * 60e3), loadBiz, async (req, res) => {
+app.post('/api/b/:slug/appointments', rateLimit('book', 8, 10 * 60e3), loadBiz, async (req, res) => {
   const b = req.body || {};
   const svc = serviceFor(req.biz, b.serviceId);
   const name = clean(b.name, 80);
@@ -177,7 +168,7 @@ app.post('/api/b/:slug/appointments', rateLimit(8, 10 * 60e3), loadBiz, async (r
 
 // Customer self-service via the private link in their e-mail.
 const byToken = db.prepare('SELECT * FROM appointments WHERE token = ?');
-app.get('/api/r/:token', (req, res) => {
+app.get('/api/r/:token', rateLimit('token-read', 60, 10 * 60e3), (req, res) => {
   const a = byToken.get(req.params.token);
   if (!a) return bad(res, 'Randevu bulunamadı', 404);
   const biz = byId.get(a.business_id);
@@ -187,7 +178,7 @@ app.get('/api/r/:token', (req, res) => {
   res.json({ ok: true, appointment: { ...apptView(a), canCancel: a.status === 'confirmed' && upcoming, canReview }, business: publicBiz(biz) });
 });
 
-app.post('/api/r/:token/cancel', rateLimit(10, 60e3), (req, res) => {
+app.post('/api/r/:token/cancel', rateLimit('token', 20, 10 * 60e3), (req, res) => {
   const a = byToken.get(req.params.token);
   if (!a) return bad(res, 'Randevu bulunamadı', 404);
   const now = nowLocal();
@@ -197,7 +188,7 @@ app.post('/api/r/:token/cancel', rateLimit(10, 60e3), (req, res) => {
   res.json({ ok: true });
 });
 
-app.post('/api/r/:token/review', rateLimit(10, 60e3), (req, res) => {
+app.post('/api/r/:token/review', rateLimit('token', 20, 10 * 60e3), (req, res) => {
   const a = byToken.get(req.params.token);
   if (!a) return bad(res, 'Randevu bulunamadı', 404);
   const rating = Number(req.body?.rating);
@@ -214,17 +205,57 @@ app.post('/api/r/:token/review', rateLimit(10, 60e3), (req, res) => {
 });
 
 // ---------- admin API ----------
-app.post('/api/admin/login', rateLimit(10, 15 * 60e3), (req, res) => {
+// Login protection: per-IP limit plus a per-business lock that survives IP hopping.
+// 5 wrong passwords lock the account for 15 min, doubling on each further round (max 24 h).
+const LOCK_AFTER = 5;
+app.post('/api/admin/login', rateLimit('login', 20, 15 * 60e3), (req, res) => {
   const biz = bySlug.get(clean(req.body?.slug, 60).toLowerCase());
-  if (!biz || !verifyPassword(String(req.body?.password || ''), biz.admin_pass)) return bad(res, 'İşletme adresi veya şifre hatalı', 401);
-  issueSession(res, biz.id);
+  const password = String(req.body?.password || '').slice(0, 200);
+  if (biz && biz.locked_until > Date.now()) {
+    const mins = Math.ceil((biz.locked_until - Date.now()) / 60e3);
+    return bad(res, `Çok fazla hatalı deneme. Hesap ${mins} dakika kilitli.`, 429);
+  }
+  if (!biz || !verifyPassword(password, biz.admin_pass)) {
+    if (biz) {
+      const failed = biz.failed_logins + 1;
+      const rounds = Math.floor(failed / LOCK_AFTER);
+      const lock = failed % LOCK_AFTER === 0 ? Date.now() + Math.min(15 * 60e3 * 2 ** (rounds - 1), 864e5) : 0;
+      db.prepare('UPDATE businesses SET failed_logins = ?, locked_until = ? WHERE id = ?').run(failed, lock, biz.id);
+      if (lock) console.warn(`[güvenlik] ${biz.slug} için ${failed} hatalı giriş, hesap kilitlendi (IP ${req.ip})`);
+    } else {
+      verifyPassword(password, 'scrypt$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='); // equalise timing
+    }
+    return bad(res, 'İşletme adresi veya şifre hatalı', 401);
+  }
+  const weak = passwordProblem(password, [biz.slug, biz.name]) ? 1 : 0;
+  db.prepare('UPDATE businesses SET failed_logins = 0, locked_until = 0, weak_password = ? WHERE id = ?').run(weak, biz.id);
+  issueSession(res, biz);
   res.json({ ok: true });
 });
-app.post('/api/admin/logout', (req, res) => { res.clearCookie('sid', { path: '/' }); res.json({ ok: true }); });
+app.post('/api/admin/logout', (req, res) => { res.clearCookie('sid', COOKIE); res.json({ ok: true }); });
+
+app.post('/api/admin/logout-all', requireAdmin, (req, res) => {
+  db.prepare('UPDATE businesses SET session_version = session_version + 1 WHERE id = ?').run(req.biz.id);
+  res.clearCookie('sid', COOKIE);
+  res.json({ ok: true });
+});
+
+app.post('/api/admin/password', requireAdmin, rateLimit('pw', 10, 15 * 60e3), (req, res) => {
+  const current = String(req.body?.current || '');
+  const next = String(req.body?.next || '');
+  if (!verifyPassword(current, req.biz.admin_pass)) return bad(res, 'Mevcut şifre hatalı', 401);
+  const problem = passwordProblem(next, [req.biz.slug, req.biz.name]);
+  if (problem) return bad(res, problem);
+  if (current === next) return bad(res, 'Yeni şifre eskisiyle aynı olamaz');
+  db.prepare('UPDATE businesses SET admin_pass = ?, weak_password = 0, session_version = session_version + 1 WHERE id = ?')
+    .run(hashPassword(next), req.biz.id);
+  issueSession(res, byId.get(req.biz.id)); // keep this device signed in, drop all others
+  res.json({ ok: true });
+});
 
 app.get('/api/admin/me', requireAdmin, (req, res) => {
   const b = req.biz;
-  res.json({ ok: true, business: { ...publicBiz(b), ownerEmail: b.owner_email, capacity: b.capacity, minNotice: b.min_notice } });
+  res.json({ ok: true, business: { ...publicBiz(b), ownerEmail: b.owner_email, capacity: b.capacity, minNotice: b.min_notice, weakPassword: Boolean(b.weak_password) } });
 });
 
 app.get('/api/admin/appointments', requireAdmin, (req, res) => {
@@ -342,11 +373,13 @@ app.get('/:slug', (req, res, next) => {
 app.use('/api', (req, res) => bad(res, 'Bulunamadı', 404));
 app.use((req, res) => res.status(404).sendFile(path.join(__dirname, '..', 'public', 'home.html')));
 app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
+  if (err.type === 'entity.parse.failed' || err.type === 'entity.too.large') return bad(res, 'Geçersiz istek');
   console.error(err);
   bad(res, 'Beklenmeyen bir hata oluştu', 500);
 });
 
 if (require.main === module) {
   app.listen(PORT, () => console.log(`Berber randevu sistemi çalışıyor → ${mail.BASE_URL}`));
+  require('./jobs').start();
 }
 module.exports = { app, normalizePhone };

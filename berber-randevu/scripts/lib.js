@@ -5,6 +5,7 @@ const envFile = path.join(__dirname, '..', '.env');
 if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
 const { db } = require('../src/db');
 const { hashPassword } = require('../src/auth');
+const { passwordProblem } = require('../src/security');
 
 const DEFAULT_HOURS = {
   monday: { isOpen: true, start: '10:00', end: '21:00' },
@@ -38,7 +39,8 @@ function createBusiness(o) {
   );
   const ins = db.prepare('INSERT INTO services (business_id, name, description, price, original_price, duration, sort) VALUES (?,?,?,?,?,?,?)');
   (o.services || DEFAULT_SERVICES).forEach((s, i) => ins.run(r.lastInsertRowid, s.name, s.description || '', s.price ?? null, s.original_price ?? null, s.duration || 30, i));
+  if (passwordProblem(o.password, [slug, o.name])) db.prepare('UPDATE businesses SET weak_password = 1 WHERE id = ?').run(r.lastInsertRowid);
   return { id: Number(r.lastInsertRowid), slug };
 }
 
-module.exports = { db, createBusiness, slugify, DEFAULT_HOURS };
+module.exports = { db, createBusiness, slugify, DEFAULT_HOURS, passwordProblem };

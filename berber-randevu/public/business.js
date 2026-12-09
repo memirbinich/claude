@@ -20,6 +20,7 @@ async function init() {
   $('#cta').classList.remove('hidden');
   $('#ctaBtn').onclick = () => openWizard();
   $('#shareBtn').onclick = share;
+  $('#themeBtn').onclick = toggleTheme;
   $('#backBtn').onclick = back;
   $('#closeBtn').onclick = closeWizard;
   addEventListener('popstate', () => { if (!$('#sheet').classList.contains('hidden')) closeWizard(true); });
@@ -373,8 +374,7 @@ function done(a) {
     ${a.email ? `<p class="small muted">Onay e-postası <b>${esc(a.email)}</b> adresine gönderildi.</p>` : '<p class="small muted">Randevunuzu görüntülemek veya iptal etmek için aşağıdaki bağlantıyı saklayın.</p>'}
     <a class="btn block" href="${esc(gcal)}" target="_blank" rel="noopener" style="margin-top:10px">📅 Takvime ekle</a>
     <a class="btn ghost block" href="${esc(link)}" style="margin-top:10px">Randevu detayı / iptal</a>
-    <button class="btn ghost block" style="margin-top:10px" onclick="closeWizard()">Ana sayfaya dön</button>
+    <button class="btn ghost block" style="margin-top:10px" id="homeBtn">Ana sayfaya dön</button>
   </div>`;
+  $('#homeBtn').onclick = () => closeWizard();
 }
-
-window.closeWizard = closeWizard;
