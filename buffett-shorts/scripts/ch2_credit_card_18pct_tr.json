@@ -1,0 +1,42 @@
+{
+  "id": "ch2_credit_card_18pct_tr",
+  "channel": "Channel 2 — Debt, Credit Cards & Car Loans (Türkçe)",
+  "title": "Buffett'tan yüzde 18 kredi kartı borcuna cevap",
+  "hook_text": "YAŞAMIŞ EN ZENGİN YATIRIMCILARDAN BİRİ, KREDİ KARTININ KUMARHANEDEN BİLE KÖTÜ BİR BAHİS OLDUĞUNU SÖYLEDİ",
+  "research_note": "ch2_credit_card_18pct ile aynı doğrulanmış alıntı ve rakamlar (Fortune, Motley Fool, AOL, Money.com) — sadece VO ve ekran metni Türkçeye çevrildi, iddialarda değişiklik yok. Vefat (1 Aralık 2026, 96 yaşında) aynı şekilde kısaca ve geçmiş zamanla belirtildi.",
+  "scenes": [
+    {
+      "id": "cc_hook",
+      "bg": "icon_card_red",
+      "vo": "Kredi kartı şirketin, küçük yazıları okumayacağına oynuyor.",
+      "on_screen": "KREDİ KARTI ŞİRKETİN BUNA OYNUYOR"
+    },
+    {
+      "id": "buffett_net_worth",
+      "bg": "scene_buffett_portrait",
+      "vo": "Bu ay vefat eden ve yüz elli milyar dolardan fazla servete sahip Warren Buffett'a, yüksek faizli borç için ne yapacağı soruldu.",
+      "on_screen": "WARREN BUFFETT — NET DEĞER: $150 MİLYAR+"
+    },
+    {
+      "id": "rate_quote",
+      "bg": "scene_fees",
+      "vo": "Cevabı şuydu: yüzde on sekiz ya da yirmi faizle borç alsaydım, iflas ederdim.",
+      "on_screen": "\"YÜZDE 18-20 FAİZLE BORÇ ALSAM İFLAS EDERDİM.\""
+    },
+    {
+      "id": "payoff_beats",
+      "bg": "icon_check_teal",
+      "vo": "O kartı kapatmanın, yapabileceği her yatırımdan daha iyi olduğunu söyledi.",
+      "on_screen": "KARTI KAPATMAK HER YATIRIMDAN İYİDİR"
+    },
+    {
+      "id": "final_cc",
+      "bg": "blank_final",
+      "vo": "Hisse önerisi yok, önce onu kapat.",
+      "on_screen": "HİSSE ÖNERİSİ YOK. ÖNCE ONU KAPAT."
+    }
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "Warren Buffett'a kredi kartı borcu sorulduğunda verdiği net cevap.",
+  "hashtags": ["#warrenbuffett", "#kredikartiborcu", "#kisiselfinans", "#borctankurtul"]
+}

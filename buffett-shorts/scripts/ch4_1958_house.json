@@ -3,32 +3,37 @@
   "channel": "Channel 4 — Houses & Big Purchases",
   "title": "The $31,500 house Buffett never left",
   "hook_text": "A MAN WORTH OVER $150 BILLION NEVER LEFT THE $31,500 HOUSE HE BOUGHT IN 1958 — HE LIVED THERE UNTIL THE DAY HE DIED",
-  "research_note": "Verified via multiple outlets covering his death (Fortune's 2026-12-05 piece recalculating inflation-adjusted cost, Yahoo Finance, WSB-TV/AP syndication). Buffett bought the 5-bed stucco house at 5505 Farnam St, Omaha in 1958 at age 28, talked the seller down from $52,500 to $31,500. He called it his third-best investment ever, 'behind my two wedding rings' (2010 shareholder letter, widely cited). He lived there continuously until his death Dec 1, 2026 at 96 — so 'still lives' from the original brief is corrected to past tense throughout. Zillow estimate of current value (~$1.3-1.4M) cited by multiple outlets, used as a closing contrast. Did NOT use the inflation-adjusted figure (sources differ, ~$336K vs ~$372K) — not needed for the hook.",
+  "research_note": "Verified via multiple outlets covering his death (Fortune's 2026-12-05 piece recalculating inflation-adjusted cost, Yahoo Finance, WSB-TV/AP syndication). Buffett bought the 5-bed stucco house at 5505 Farnam St, Omaha in 1958 at age 28, talked the seller down from $52,500 to $31,500. He called it his third-best investment ever, 'behind my two wedding rings' (2010 shareholder letter, widely cited). He lived there continuously until his death Dec 1, 2026 at 96 — so 'still lives' from the original brief is corrected to past tense throughout. Zillow estimate of current value (~$1.3-1.4M) cited by multiple outlets, used as a closing contrast but NOT included as a scene here (kept to the clean, verified-everywhere $31,500 vs $52,500 comparison). Did NOT use the inflation-adjusted figure (sources differ, ~$336K vs ~$372K). Visuals use a generic house icon, not a photo claimed to be the real 5505 Farnam St house (no rights-clear photo of it was sourced) and no Berkshire Hathaway logo (named as text only, per brand-caution rule).",
   "scenes": [
     {
+      "id": "house_intro",
+      "bg": "scene_buffett_portrait",
       "vo": "Warren Buffett was worth more than one hundred fifty billion dollars and died earlier this month in the same house he bought in 1958.",
-      "on_screen": "WORTH $150B+. DIED IN HIS 1958 HOUSE.",
-      "visual": "Real Buffett portrait photo + a modest mid-century American house exterior (use the actual Omaha house if a rights-clear photo can be sourced; otherwise a clearly-generic period house, not presented as the real one)."
+      "on_screen": "WORTH $150B+. DIED IN HIS 1958 HOUSE."
     },
     {
+      "id": "price_paid",
+      "bg": "icon_house_gold",
       "vo": "He paid thirty-one thousand five hundred dollars for it, talked the seller down from fifty-two five.",
-      "on_screen": "PAID: $31,500 (ASKING WAS $52,500)",
-      "visual": "Real estate closing / handing over keys graphic."
+      "on_screen": "PAID: $31,500 (ASKING WAS $52,500)"
     },
     {
+      "id": "third_best",
+      "bg": "icon_ring_gold",
       "vo": "He called it his third best investment ever, right behind his two wedding rings.",
-      "on_screen": "\"MY THIRD BEST INVESTMENT EVER\"",
-      "visual": "Simple ring icon graphic, warm tone."
+      "on_screen": "\"MY THIRD BEST INVESTMENT EVER\""
     },
     {
+      "id": "never_upgraded",
+      "bg": "icon_house_gold",
       "vo": "He never bought a bigger one, not even after Berkshire Hathaway made him one of the richest men alive.",
-      "on_screen": "NEVER UPGRADED. NOT ONCE.",
-      "visual": "Same house exterior, Berkshire Hathaway wordmark overlay."
+      "on_screen": "NEVER UPGRADED. NOT ONCE."
     },
     {
+      "id": "final_house",
+      "bg": "blank_final",
       "vo": "He didn't need to.",
-      "on_screen": "HE DIDN'T NEED TO.",
-      "visual": "Simple text card, hard cut, no outro."
+      "on_screen": "HE DIDN'T NEED TO."
     }
   ],
   "music": "audio/music/calm_01.mp3",

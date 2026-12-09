@@ -151,6 +151,47 @@ def draw_percent_icon(img, cx, cy, r=90, color=MUTED_RED):
     return img
 
 
+def draw_card_icon(img, cx, cy, r=90, color=GOLD):
+    d = ImageDraw.Draw(img)
+    cw, ch = r * 1.9, r * 1.2
+    x0, y0 = cx - cw / 2, cy - ch / 2
+    x1, y1 = cx + cw / 2, cy + ch / 2
+    d.rounded_rectangle([x0, y0, x1, y1], radius=16, outline=color, width=6)
+    stripe_y0 = y0 + ch * 0.28
+    stripe_y1 = y0 + ch * 0.42
+    d.rectangle([x0, stripe_y0, x1, stripe_y1], fill=color)
+    return img
+
+
+def draw_house_icon(img, cx, cy, r=90, color=GOLD):
+    d = ImageDraw.Draw(img)
+    w, h = r * 1.7, r * 1.3
+    x0, y0 = cx - w / 2, cy - h / 2 + r * 0.25
+    x1, y1 = cx + w / 2, cy + h / 2 + r * 0.25
+    d.rectangle([x0, y0, x1, y1], outline=color, width=6)
+    roof_h = r * 0.85
+    d.line([(x0 - 14, y0), (cx, y0 - roof_h), (x1 + 14, y0)], fill=color, width=6, joint="curve")
+    door_w, door_h = w * 0.26, h * 0.5
+    d.rectangle([cx - door_w / 2, y1 - door_h, cx + door_w / 2, y1], outline=color, width=5)
+    return img
+
+
+def draw_ring_icon(img, cx, cy, r=70, color=GOLD):
+    d = ImageDraw.Draw(img)
+    offset = r * 0.55
+    d.ellipse([cx - offset - r, cy - r, cx - offset + r, cy + r], outline=color, width=7)
+    d.ellipse([cx + offset - r, cy - r, cx + offset + r, cy + r], outline=color, width=7)
+    return img
+
+
+def draw_check_icon(img, cx, cy, r=90, color=TEAL):
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=color, width=6)
+    d.line([(cx - r * 0.45, cy + r * 0.05), (cx - r * 0.1, cy + r * 0.4), (cx + r * 0.5, cy - r * 0.35)],
+           fill=color, width=10, joint="curve")
+    return img
+
+
 def scene_hook():
     img = base_card(accent=GOLD)
     img = draw_dollar_icon(img, W // 2, int(H * 0.32))
@@ -169,7 +210,24 @@ def scene_fees():
     save(img, BG_DIR / "scene_fees.png")
 
 
-def _render_bar_chart(bars, out_png):
+def icon_card_scene(name, draw_fn, color):
+    img = base_card(accent=color)
+    img = draw_fn(img, W // 2, int(H * 0.32), color=color)
+    save(img, BG_DIR / f"{name}.png")
+
+
+def scene_icon_library():
+    icon_card_scene("icon_card_red", draw_card_icon, MUTED_RED)
+    icon_card_scene("icon_check_teal", draw_check_icon, TEAL)
+    icon_card_scene("icon_dollar_red", draw_dollar_icon, MUTED_RED)
+    icon_card_scene("icon_dollar_teal", draw_dollar_icon, TEAL)
+    icon_card_scene("icon_house_gold", draw_house_icon, GOLD)
+    icon_card_scene("icon_ring_gold", draw_ring_icon, GOLD)
+    img = base_card()
+    save(img, BG_DIR / "blank_final.png")
+
+
+def _render_bar_chart(bars, out_png, title="Annualized return, 2008–2017"):
     """bars: list of (label, value_pct, color_hex). Renders a transparent-bg
     matplotlib bar chart sized to drop straight onto the 1080x1920 card."""
     fig, ax = plt.subplots(figsize=(8.6, 6.4), dpi=100)
@@ -190,41 +248,47 @@ def _render_bar_chart(bars, out_png):
     for spine in ax.spines.values():
         spine.set_visible(False)
     ax.tick_params(axis="x", length=0)
-    ax.set_title("Annualized return, 2008–2017", fontsize=18, color="#9AA4B2", pad=14)
+    ax.set_title(title, fontsize=18, color="#9AA4B2", pad=14)
     fig.tight_layout(pad=1.5)
     fig.savefig(out_png, transparent=True)
     plt.close(fig)
 
 
-def scene_chart_step1():
-    chart_png = ROOT / ".tmp" / "chart_step1.png"
+def _chart_scene(name, bars, width_frac, title=None):
+    chart_png = ROOT / ".tmp" / f"{name}_chart.png"
     chart_png.parent.mkdir(parents=True, exist_ok=True)
-    _render_bar_chart([("S&P 500\nIndex Fund", 7.1, "#46C8AA")], chart_png)
+    _render_bar_chart(bars, chart_png, title=title)
     img = base_card()
     chart = Image.open(chart_png).convert("RGBA")
-    scale = (W * 0.82) / chart.width
+    scale = (W * width_frac) / chart.width
     chart = chart.resize((int(chart.width * scale), int(chart.height * scale)), Image.LANCZOS)
     img = img.convert("RGBA")
     pos = ((W - chart.width) // 2, int(H * 0.30 - chart.height / 2))
     img.alpha_composite(chart, pos)
-    save(img.convert("RGB"), BG_DIR / "scene_chart_step1.png")
+    save(img.convert("RGB"), BG_DIR / f"{name}.png")
+
+
+def scene_chart_step1():
+    _chart_scene("scene_chart_step1", [("S&P 500\nIndex Fund", 7.1, "#46C8AA")], 0.82)
 
 
 def scene_chart_step2():
-    chart_png = ROOT / ".tmp" / "chart_step2.png"
-    chart_png.parent.mkdir(parents=True, exist_ok=True)
-    _render_bar_chart([
+    _chart_scene("scene_chart_step2", [
         ("S&P 500\nIndex Fund", 7.1, "#46C8AA"),
         ("Hand-picked\nHedge Funds", 2.2, "#BE5A50"),
-    ], chart_png)
-    img = base_card()
-    chart = Image.open(chart_png).convert("RGBA")
-    scale = (W * 0.90) / chart.width
-    chart = chart.resize((int(chart.width * scale), int(chart.height * scale)), Image.LANCZOS)
-    img = img.convert("RGBA")
-    pos = ((W - chart.width) // 2, int(H * 0.30 - chart.height / 2))
-    img.alpha_composite(chart, pos)
-    save(img.convert("RGB"), BG_DIR / "scene_chart_step2.png")
+    ], 0.90)
+
+
+def scene_chart_step1_tr():
+    _chart_scene("scene_chart_step1_tr", [("S&P 500\nEndeks Fonu", 7.1, "#46C8AA")], 0.82,
+                 title="Yıllık getiri, 2008–2017")
+
+
+def scene_chart_step2_tr():
+    _chart_scene("scene_chart_step2_tr", [
+        ("S&P 500\nEndeks Fonu", 7.1, "#46C8AA"),
+        ("Seçilmiş\nHedge Fonları", 2.2, "#BE5A50"),
+    ], 0.90, title="Yıllık getiri, 2008–2017")
 
 
 def main():
@@ -233,6 +297,9 @@ def main():
     scene_fees()
     scene_chart_step1()
     scene_chart_step2()
+    scene_icon_library()
+    scene_chart_step1_tr()
+    scene_chart_step2_tr()
 
 
 if __name__ == "__main__":

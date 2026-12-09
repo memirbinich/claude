@@ -1,0 +1,42 @@
+{
+  "id": "ch4_1958_house_tr",
+  "channel": "Channel 4 — Houses & Big Purchases (Türkçe)",
+  "title": "Buffett'ın hiç terk etmediği 31.500 dolarlık ev",
+  "hook_text": "150 MİLYAR DOLARDAN FAZLA SERVETİ OLAN BİR ADAM, 1958'DE ALDIĞI 31.500 DOLARLIK EVİ HİÇ TERK ETMEDİ — ÖLDÜĞÜ GÜNE KADAR ORADA YAŞADI",
+  "research_note": "ch4_1958_house ile aynı doğrulanmış kaynaklar (Fortune, Yahoo Finance, WSB-TV/AP) ve rakamlar ($31.500 / $52.500) — sadece VO ve ekran metni Türkçeye çevrildi, iddialarda değişiklik yok. Görsellerde gerçek ev fotoğrafı yerine jenerik ev ikonu kullanıldı (gerçek evin hakları temiz bir fotoğrafı kaynaklanmadı), Berkshire Hathaway logosu kullanılmadı, sadece metinde adı geçiyor.",
+  "scenes": [
+    {
+      "id": "house_intro",
+      "bg": "scene_buffett_portrait",
+      "vo": "Warren Buffett yüz elli milyar dolardan fazla servete sahipti ve bu ay, 1958'de satın aldığı evde hayatını kaybetti.",
+      "on_screen": "SERVET: $150 MİLYAR+. 1958 EVİNDE VEFAT ETTİ."
+    },
+    {
+      "id": "price_paid",
+      "bg": "icon_house_gold",
+      "vo": "Ev için otuz bir bin beş yüz dolar ödedi, satıcıyı elli iki bin beş yüzden indirdi.",
+      "on_screen": "ÖDENEN: $31.500 (İSTENEN: $52.500)"
+    },
+    {
+      "id": "third_best",
+      "bg": "icon_ring_gold",
+      "vo": "Bunu, iki alyansından hemen sonra gelen en iyi üçüncü yatırımı olarak tanımladı.",
+      "on_screen": "\"EN İYİ ÜÇÜNCÜ YATIRIMIM\""
+    },
+    {
+      "id": "never_upgraded",
+      "bg": "icon_house_gold",
+      "vo": "Berkshire Hathaway onu dünyanın en zenginlerinden biri yaptıktan sonra bile hiç daha büyük bir ev almadı.",
+      "on_screen": "HİÇ BÜYÜTMEDİ. BİR KERE BİLE."
+    },
+    {
+      "id": "final_house",
+      "bg": "blank_final",
+      "vo": "İhtiyacı yoktu.",
+      "on_screen": "İHTİYACI YOKTU."
+    }
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "Warren Buffett 150 milyar dolarlıktı ve 1958'de aldığı 31.500 dolarlık evi hiç terk etmedi.",
+  "hashtags": ["#warrenbuffett", "#emlak", "#tutumlu", "#kisiselfinans"]
+}

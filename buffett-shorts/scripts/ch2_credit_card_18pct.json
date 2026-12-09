@@ -6,29 +6,34 @@
   "research_note": "Quote verified across multiple outlets (Fortune, The Motley Fool, AOL, Money.com) in the form 'If I borrowed money at 18 or 20 percent, I'd be broke.' Exact wording varies slightly by outlet (some give 'if I owed any money at 18%, the first thing I'd do...' from a Berkshire annual meeting answer to a shareholder with credit card debt) — used the most consistently-cited short version. NOT used: a specific year/meeting date for the quote, since sources disagree on that detail. Net worth figure ($150B+ at death, Bloomberg Billionaires Index) confirmed via death-coverage articles (AP/Fortune). Death (Dec 1, 2026, age 96) acknowledged briefly, tense corrected throughout.",
   "scenes": [
     {
+      "id": "cc_hook",
+      "bg": "icon_card_red",
       "vo": "Your credit card company is betting you won't read the fine print.",
-      "on_screen": "YOUR CREDIT CARD COMPANY IS BETTING ON THIS",
-      "visual": "Card swipe / checkout screen close-up, fine print scrolling."
+      "on_screen": "YOUR CREDIT CARD COMPANY IS BETTING ON THIS"
     },
     {
+      "id": "buffett_net_worth",
+      "bg": "scene_buffett_portrait",
       "vo": "Warren Buffett, who died this month worth over one hundred fifty billion dollars, was asked what he'd do about high-interest debt.",
-      "on_screen": "WARREN BUFFETT — NET WORTH $150B+",
-      "visual": "Real Buffett portrait photo."
+      "on_screen": "WARREN BUFFETT — NET WORTH $150B+"
     },
     {
+      "id": "rate_quote",
+      "bg": "scene_fees",
       "vo": "His answer: if I borrowed money at 18 or 20 percent, I'd be broke.",
-      "on_screen": "\"IF I BORROWED AT 18-20%, I'D BE BROKE.\"",
-      "visual": "Credit card statement graphic with interest rate (18-20% APR) highlighted in red."
+      "on_screen": "\"IF I BORROWED AT 18-20%, I'D BE BROKE.\""
     },
     {
+      "id": "payoff_beats",
+      "bg": "icon_check_teal",
       "vo": "He said paying off that card beats any investment he could make you.",
-      "on_screen": "PAYING IT OFF BEATS ANY INVESTMENT",
-      "visual": "Side-by-side graphic: stock chart vs. credit card debt shrinking to zero."
+      "on_screen": "PAYING IT OFF BEATS ANY INVESTMENT"
     },
     {
+      "id": "final_cc",
+      "bg": "blank_final",
       "vo": "No stock picks. Just pay it off first.",
-      "on_screen": "NO STOCK PICKS. PAY IT OFF FIRST.",
-      "visual": "Simple text card, hard cut, no outro."
+      "on_screen": "NO STOCK PICKS. PAY IT OFF FIRST."
     }
   ],
   "music": "audio/music/calm_01.mp3",

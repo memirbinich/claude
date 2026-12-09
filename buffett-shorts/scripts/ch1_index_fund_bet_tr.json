@@ -1,0 +1,42 @@
+{
+  "id": "ch1_index_fund_bet_tr",
+  "channel": "Channel 1 — Investing & Index Funds (Türkçe)",
+  "title": "Buffett'ın Wall Street'e karşı 1 milyon dolarlık bahsi",
+  "hook_text": "WARREN BUFFETT, WALL STREET'İN HEDGE FONLARINI 10 YIL BOYUNCA YENDİ — VE TELEFONUNDAN ALABİLECEĞİN BİR FONLA 1.000.000 DOLAR KAZANDI",
+  "research_note": "ch1_index_fund_bet ile aynı doğrulanmış kaynaklar ve rakamlar (Fortune 2012-2018 kapsamı, Long Now Foundation, CNN Money 2018) — sadece VO ve ekran metni Türkçeye çevrildi, iddia veya rakamlarda değişiklik yok. 7.1%/2.2% rakamları ve Buffett'ın 1 Aralık 2026'daki vefatı aynı şekilde geçmiş zamanla ve kısaca belirtildi.",
+  "scenes": [
+    {
+      "id": "hook",
+      "bg": "scene_hook",
+      "vo": "Bir zamanlar hisse seçsin diye birine para ödediysen, kaçırdığın şey tam olarak buydu.",
+      "on_screen": "HİSSE SEÇİCİYE PARA ÖDEYENLERE"
+    },
+    {
+      "id": "bet_setup",
+      "bg": "scene_buffett_portrait",
+      "vo": "Vefat etmeden önce Warren Buffett, sıradan bir S&P 500 endeks fonunun on yılda seçilmiş hedge fonlarını geçeceğine Wall Street'e bir milyon dolar bahse girdi.",
+      "on_screen": "2008: BUFFETT - WALL STREET: 1.000.000$ BAHİS"
+    },
+    {
+      "id": "hedge_fees",
+      "bg": "scene_fees",
+      "vo": "O fonlar, piyasadan daha akıllı olduklarını kanıtlamak için yüksek komisyon alıyordu.",
+      "on_screen": "YÜKSEK KOMİSYON. \"PİYASAYI YENİYORUZ.\""
+    },
+    {
+      "id": "index_result",
+      "bg": "scene_chart_step1_tr",
+      "vo": "Buffett'ın bahsi meseleyi çözdü: endeks fonu yılda yaklaşık yüzde yedi getiri sağladı.",
+      "on_screen": "S&P 500 ENDEKS FONU: YILLIK ~%7"
+    },
+    {
+      "id": "hedge_result",
+      "bg": "scene_chart_step2_tr",
+      "vo": "Hedge fonları ise yaklaşık yüzde iki getirdi.",
+      "on_screen": "SEÇİLMİŞ HEDGE FONLARI: YILLIK ~%2"
+    }
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "Warren Buffett'ın Wall Street'in hedge fonlarına karşı 1.000.000 dolarlık bahsi — kazanan kimdi?",
+  "hashtags": ["#warrenbuffett", "#endeksfon", "#yatirim", "#kisiselfinans"]
+}

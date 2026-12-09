@@ -1,0 +1,36 @@
+{
+  "id": "ch3_mcdonalds_breakfast_tr",
+  "channel": "Channel 3 — What Billionaires Refuse to Spend Money On (Türkçe)",
+  "title": "Buffett kahvaltısına borsaya karar verdirdi",
+  "hook_text": "150 MİLYAR DOLARLIK BİR ADAM HER SABAH KAHVALTI SİPARİŞİNE BORSAYA KARAR VERDİRDİ",
+  "research_note": "ch3_mcdonalds_breakfast ile aynı doğrulanmış kaynaklar (HBO 'Becoming Warren Buffett', Yahoo Finance, Business Insider Japan, Unusual Whales) ve rakamlar ($2.61 / $3.17) — sadece VO ve ekran metni Türkçeye çevrildi, iddialarda değişiklik yok. Görsellerde marka logosu kullanılmadı, sadece jenerik ikon kartları. Vefat aynı şekilde kısaca belirtildi.",
+  "scenes": [
+    {
+      "id": "net_worth_breakfast",
+      "bg": "scene_buffett_portrait",
+      "vo": "Warren Buffett yüz elli milyar dolardan fazla servete sahipti ama kahvaltısına yine de borsa karar veriyordu.",
+      "on_screen": "NET DEĞER: $150 MİLYAR+. KAHVALTI: BORSAYA BAĞLI."
+    },
+    {
+      "id": "market_down",
+      "bg": "icon_dollar_red",
+      "vo": "Bu ay vefat etmeden önce, piyasa düştüğü günlerde eşinin arabada iki dolar altmış bir sent bırakmasını isterdi, iki sosisli köfte için.",
+      "on_screen": "PİYASA DÜŞTÜ → $2.61 (İKİ SOSİSLİ KÖFTE)"
+    },
+    {
+      "id": "market_up",
+      "bg": "icon_dollar_teal",
+      "vo": "Piyasa yükseldiği günlerde ise üç dolar on yedi sente, pastırmalı yumurtalı peynirli bir sandviç alırdı.",
+      "on_screen": "PİYASA YÜKSELDİ → $3.17 (PASTIRMA, YUMURTA, PEYNİR)"
+    },
+    {
+      "id": "final_breakfast",
+      "bg": "blank_final",
+      "vo": "Önce piyasaya bakmadan bütçesini bir kez bile artırmadı.",
+      "on_screen": "DÜNYANIN EN ZENGİNLERİNDEN BİRİ — YİNE DE ÖNCE BAKTI"
+    }
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "Warren Buffett'ın kahvaltı bütçesine borsa karar veriyordu. Gerçekten.",
+  "hashtags": ["#warrenbuffett", "#milyarderaliskanliklari", "#tutumlu", "#kisiselfinans"]
+}
