@@ -2,7 +2,7 @@
   "id": "O6",
   "title": "Versace Eros Flame — orijinal parfüm serisi #6",
   "hook_text": "AÇILIŞ (0-15 DK) 🍋 LİMON · MANDALİNA · ACI PORTAKAL",
-  "research_note": "Nota piramidi birden fazla bağımsız kaynakta (Olfastory, WikiScents, TheArtPerfumeGirl) çapraz kontrol edildi: üst=limon, mandalina, acı portakal (chinotto) akordu, siyah biber (bazı kaynaklar biberiyeyi de üste koyuyor, bazıları kalbe — bu script biberiyeyi kalpte tutuyor, kaynaklar arasında en sık görülen yerleşim); orta=biberiye, pepperwood, sedef otu, gül; alt=sedir, patchouli, vetiver, meşe yosunu, sandal ağacı, tonka fasulyesi, vanilya. Perfümör: Olivier Pescheux, çoğunluk kaynakta tutarlı (bir kaynak farklı bir çift isim veriyor ama Pescheux daha yaygın destekleniyor). Lansman yılı 2018, kaynaklar ay konusunda ayrışıyor (ekim/kasım) ama yıl tutarlı, sadece yıl kullanıldı. Eros Flame'in orijinal Eros'a göre 'daha baharatlı/yoğun' olduğu yönündeki yaygın inceleme yorumları BİLEREK KULLANILMADI çünkü bu bir sensory/performans karşılaştırması (brif kuralı) — bunun yerine şişe tasarımının 'alev' temasına dayanan, tamamen görsel/isimlendirme kaynaklı bir gerçek kullanıldı. Kalıcılık/yayılım gibi duyusal iddialar brif kuralı gereği KONULMADI. Fiyatı çekim günü teyit et. Ürün fotoğrafı gerekiyor: assets/products/versace_eros_flame.jpg (kullanıcıdan istendi).",
+  "research_note": "Nota piramidi birden fazla bağımsız kaynakta (Olfastory, WikiScents, TheArtPerfumeGirl) çapraz kontrol edildi: üst=limon, mandalina, acı portakal (chinotto) akordu, siyah biber (bazı kaynaklar biberiyeyi de üste koyuyor, bazıları kalbe — bu script biberiyeyi kalpte tutuyor, kaynaklar arasında en sık görülen yerleşim); orta=biberiye, pepperwood, sedef otu, gül; alt=sedir, paçuli, vetiver, meşe yosunu, sandal ağacı, tonka fasulyesi, vanilya. Perfümör: Olivier Pescheux, çoğunluk kaynakta tutarlı (bir kaynak farklı bir çift isim veriyor ama Pescheux daha yaygın destekleniyor). Lansman yılı 2018, kaynaklar ay konusunda ayrışıyor (ekim/kasım) ama yıl tutarlı, sadece yıl kullanıldı. Eros Flame'in orijinal Eros'a göre 'daha baharatlı/yoğun' olduğu yönündeki yaygın inceleme yorumları BİLEREK KULLANILMADI çünkü bu bir sensory/performans karşılaştırması (brif kuralı) — bunun yerine şişe tasarımının 'alev' temasına dayanan, tamamen görsel/isimlendirme kaynaklı bir gerçek kullanıldı. Kalıcılık/yayılım gibi duyusal iddialar brif kuralı gereği KONULMADI. Fiyatı çekim günü teyit et. Ürün fotoğrafı gerekiyor: assets/products/versace_eros_flame.jpg (kullanıcıdan istendi).",
   "scenes": [
     {
       "vo": "Açılışta limon, mandalina ve acı portakal var, üzerine siyah biber ekleniyor.",
@@ -33,8 +33,8 @@
       "price_tag": null
     },
     {
-      "vo": "Dip notada sedir, patchouli, vetiver, meşe yosunu, sandal ağacı, tonka fasulyesi ve vanilya var. Zengin ve odunsu bir dip bu.",
-      "on_screen": "DİP NOTA (4 SAAT+) 🪵 SEDİR · PATCHOULI · VETİVER",
+      "vo": "Dip notada sedir, paçuli, vetiver, meşe yosunu, sandal ağacı, tonka fasulyesi ve vanilya var. Zengin ve odunsu bir dip bu.",
+      "on_screen": "DİP NOTA (4 SAAT+) 🪵 SEDİR · PAÇULİ · VETİVER",
       "clip": "05.mp4",
       "note_icon": "wood",
       "price_tag": "[FİYAT] TL"

@@ -2,7 +2,7 @@
   "id": "O7",
   "title": "Versace Eros Parfum — orijinal parfüm serisi #7",
   "hook_text": "AÇILIŞ (0-15 DK) 🍋 LİMON · MANDALİNA · ELEMİ",
-  "research_note": "Nota piramidi iki bağımsız kaynakta (Olfastory, Nordstrom ürün sayfası) tutarlı: üst=limon, mandalina, elemi, siyah biber (Nordstrom ayrıca litsea cubeba da ekliyor); orta=pomarose, sedef otu, lavanta, adaçayı; alt=benzoin, cashmeran, patchouli, vanilya, vetiver. Lansman yılı Parfumo'ya göre 2021 (kullanıcının 'Eros ailesi' talebinde '2023' olarak anıldığı not edildi ama bağımsız kaynak 2021 diyor, bu kullanıldı, çekim öncesi teyit önerilir). Perfümör bilgisi SAĞLAM DEĞİL — sadece Parfumo tek kaynak olarak Olivier Pescheux diyor, başka bağımsız kaynak bulunamadı, bu yüzden scriptte perfümör iddiası KULLANILMADI. 'Parfum' konsantrasyonunun Eros ailesindeki en yoğun versiyon olduğu, konsantrasyon isimlendirmesinin kendisinden (parfum > eau de parfum > eau de toilette sıralaması parfümeri endüstrisinde standart) geliyor, ürüne özgü bir performans iddiası değil. Kalıcılık/yayılım gibi duyusal iddialar brif kuralı gereği KONULMADI. Fiyatı çekim günü teyit et. Ürün fotoğrafı gerekiyor: assets/products/versace_eros_parfum.jpg (kullanıcıdan istendi).",
+  "research_note": "Nota piramidi iki bağımsız kaynakta (Olfastory, Nordstrom ürün sayfası) tutarlı: üst=limon, mandalina, elemi, siyah biber (Nordstrom ayrıca litsea cubeba da ekliyor); orta=pomarose, sedef otu, lavanta, adaçayı; alt=benzoin, cashmeran, paçuli, vanilya, vetiver. Lansman yılı Parfumo'ya göre 2021 (kullanıcının 'Eros ailesi' talebinde '2023' olarak anıldığı not edildi ama bağımsız kaynak 2021 diyor, bu kullanıldı, çekim öncesi teyit önerilir). Perfümör bilgisi SAĞLAM DEĞİL — sadece Parfumo tek kaynak olarak Olivier Pescheux diyor, başka bağımsız kaynak bulunamadı, bu yüzden scriptte perfümör iddiası KULLANILMADI. 'Parfum' konsantrasyonunun Eros ailesindeki en yoğun versiyon olduğu, konsantrasyon isimlendirmesinin kendisinden (parfum > eau de parfum > eau de toilette sıralaması parfümeri endüstrisinde standart) geliyor, ürüne özgü bir performans iddiası değil. Kalıcılık/yayılım gibi duyusal iddialar brif kuralı gereği KONULMADI. Fiyatı çekim günü teyit et. Ürün fotoğrafı gerekiyor: assets/products/versace_eros_parfum.jpg (kullanıcıdan istendi).",
   "scenes": [
     {
       "vo": "Açılışta limon, mandalina ve elemi var, üzerine siyah biber ekleniyor.",
@@ -33,7 +33,7 @@
       "price_tag": null
     },
     {
-      "vo": "Dip notada benzoin, cashmeran, patchouli, vanilya ve vetiver var. Sıcak, ambalı ve tatlı bir dip bu.",
+      "vo": "Dip notada benzoin, cashmeran, paçuli, vanilya ve vetiver var. Sıcak, ambalı ve tatlı bir dip bu.",
       "on_screen": "DİP NOTA (4 SAAT+) ✨ BENZOIN · CASHMERAN · VANİLYA",
       "clip": "05.mp4",
       "note_icon": "vanilla",
