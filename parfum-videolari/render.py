@@ -30,6 +30,7 @@ TMP_ROOT = ROOT / ".tmp"
 STAGE_BG = ROOT / "assets" / "bg" / "stage_bg.png"
 CUTOUTS_DIR = ROOT / "assets" / "products" / "cutouts"
 ICONS_DIR = ROOT / "assets" / "icons"
+INGREDIENTS_DIR = ROOT / "assets" / "ingredients"
 
 WIDTH, HEIGHT, FPS = 1080, 1920, 30
 WORDS_PER_SEC = 2.5
@@ -496,6 +497,23 @@ def fit_product_wh(path: Path, target_w: int, max_h: int) -> tuple:
     return w, h
 
 
+TILT_MAX_DEG = 2.2   # ürün gerçek 3D döndüremediğimiz için: yavaş, küçük açılı sallanma
+TILT_PERIOD_S = 5.0  # bir tam gidiş-dönüş kaç saniyede
+
+
+def _tilt_chain(label_in: str, label_out: str) -> str:
+    """Tek bir ürün/malzeme görseli katmanına, "3D döndürüyor" hissi veren
+    ucuz ama gerçekçi bir yaklaşım olarak yavaş, küçük açılı bir sallanma
+    (±TILT_MAX_DEG, sinüs ile) uygular. Kullanıcı 'parfümün 3d dönmesi'
+    isteği üzerine eklendi — gerçek çoklu açı fotoğrafımız olmadığı için
+    tam bir döner-tabla (turntable) efekti yerine bu yaklaşım kullanılıyor."""
+    return (
+        f"[{label_in}]format=rgba,"
+        f"rotate='{TILT_MAX_DEG}*PI/180*sin(2*PI*t/{TILT_PERIOD_S})':"
+        f"fillcolor=none:ow=iw:oh=ih[{label_out}]"
+    )
+
+
 # Tek/çift ürün sahnelerinde dikey bobbing animasyonunun ortalandığı nokta
 # (H*PRODUCT_ANCHOR_Y_FRAC) ve bob genliği + üstten güvenlik payı düşülerek
 # hesaplanan azami ürün yüksekliği: kapağın kare dışına taşmasını engeller.
@@ -528,8 +546,10 @@ def build_stage_scene_video(product_name, duration, out_path):
         w2, h2 = fit_product_wh(p2, int(WIDTH * 0.40), PRODUCT_MAX_H)
         filter_complex = (
             f"{bg_chain};"
-            f"[1:v]scale={w1}:{h1}[prod1];"
-            f"[2:v]scale={w2}:{h2}[prod2];"
+            f"[1:v]scale={w1}:{h1}[prod1s];"
+            f"[2:v]scale={w2}:{h2}[prod2s];"
+            f"{_tilt_chain('prod1s', 'prod1')};"
+            f"{_tilt_chain('prod2s', 'prod2')};"
             f"[bg][prod1]overlay=x='(W*0.27-w/2)':y='(H*0.27-h/2)'[bg1];"
             f"[bg1][prod2]overlay=x='(W*0.73-w/2)':y='(H*0.27-h/2)'[v]"
         )
@@ -539,7 +559,8 @@ def build_stage_scene_video(product_name, duration, out_path):
         w, h = fit_product_wh(paths[0], int(WIDTH * 0.62), PRODUCT_MAX_H)
         filter_complex = (
             f"{bg_chain};"
-            f"[1:v]scale={w}:{h}[prod];"
+            f"[1:v]scale={w}:{h}[prods];"
+            f"{_tilt_chain('prods', 'prod')};"
             f"[bg][prod]overlay=x='(W-w)/2':y='(H*0.27-h/2)'[v]"
         )
         map_out = "[v]"
@@ -586,8 +607,10 @@ def build_clip_bg_with_product(clip_path, product_name, duration, out_path):
         w2, h2 = fit_product_wh(p2, int(WIDTH * 0.40), PRODUCT_MAX_H)
         filter_complex = (
             f"{bg_chain};"
-            f"[1:v]scale={w1}:{h1}[prod1];"
-            f"[2:v]scale={w2}:{h2}[prod2];"
+            f"[1:v]scale={w1}:{h1}[prod1s];"
+            f"[2:v]scale={w2}:{h2}[prod2s];"
+            f"{_tilt_chain('prod1s', 'prod1')};"
+            f"{_tilt_chain('prod2s', 'prod2')};"
             f"[bg][prod1]overlay=x='(W*0.27-w/2)':y='(H*0.27-h/2)'[bg1];"
             f"[bg1][prod2]overlay=x='(W*0.73-w/2)':y='(H*0.27-h/2)'[v]"
         )
@@ -597,7 +620,8 @@ def build_clip_bg_with_product(clip_path, product_name, duration, out_path):
         w, h = fit_product_wh(paths[0], int(WIDTH * 0.62), PRODUCT_MAX_H)
         filter_complex = (
             f"{bg_chain};"
-            f"[1:v]scale={w}:{h}[prod];"
+            f"[1:v]scale={w}:{h}[prods];"
+            f"{_tilt_chain('prods', 'prod')};"
             f"[bg][prod]overlay=x='(W-w)/2':y='(H*0.27-h/2)'[v]"
         )
         map_out = "[v]"
@@ -760,9 +784,129 @@ def build_nota_recap_scene_video(stages, duration, out_path):
     run(cmd)
 
 
-def build_scene_video(clip_path, duration, out_path, product_image=None, note_icon=None, timeline=False, nota_recap=None):
+def build_headline_scene_video(text, duration, out_path):
+    """Yıl ya da rakip marka adı gibi tek kelime/sayı vurguları için koca,
+    kalın, tam ekran ortalanmış başlık kartı (referans videodaki "2017" /
+    "Aventus" anları gibi) — rekabet/karşılaştırma sahnelerinde rakip marka
+    adını vurgulamak için kullanılıyor."""
+    nframes = max(int(round(duration * FPS)), 1)
+    text_e = _drawtext_escape(text)
+    fontsize = 150 if len(text) <= 8 else max(80, int(1500 / max(len(text), 1)))
+    cmd = ["ffmpeg", "-y", "-loop", "1", "-i", str(STAGE_BG)]
+    filter_complex = (
+        f"[0:v]scale={WIDTH}:{HEIGHT},"
+        f"zoompan=z='min(zoom+0.0006,1.07)':d={nframes}:s={WIDTH}x{HEIGHT}:fps={FPS}[bg];"
+        f"[bg]drawtext=fontfile={DRAWTEXT_FONT}:text='{text_e}':"
+        f"fontcolor=white:fontsize={fontsize}:x=(w-text_w)/2:y=(h-text_h)/2[v]"
+    )
+    cmd += [
+        "-filter_complex", filter_complex, "-map", "[v]",
+        "-t", f"{duration:.3f}", "-r", str(FPS), "-an",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+        str(out_path),
+    ]
+    run(cmd)
+
+
+NOTE_CIRCLE_DIAM = int(WIDTH * 0.34)       # "pair" stilinde her malzeme dairesinin çapı
+NOTE_SATELLITE_DIAM = int(WIDTH * 0.30)    # "satellite" stilinde tek malzeme baloncuğunun çapı
+
+
+def build_note_images_scene_video(images, style, duration, out_path, product_image=None):
+    """Nota/malzeme fotoğrafları sahnesi (referans videodaki ananas/greyfurt
+    ve kuru-odun/meşe-yosunu anları gibi) — ikon yerine gerçek, isim
+    etiketli malzeme fotoğrafları (assets/ingredients/) kullanır.
+    `images`: [{"image": "ananas", "label": "ANANAS"}, ...]
+    `style`: "pair" (üst nota — şişesiz, 2 malzeme yan yana) veya
+    "satellite" (kalp/dip nota — şişenin yanında tek malzeme baloncuğu)."""
+    nframes = max(int(round(duration * FPS)), 1)
+    cmd = ["ffmpeg", "-y", "-loop", "1", "-i", str(STAGE_BG)]
+    bg_chain = (
+        f"[0:v]scale={WIDTH}:{HEIGHT},"
+        f"zoompan=z='min(zoom+0.0006,1.07)':d={nframes}:s={WIDTH}x{HEIGHT}:fps={FPS}[bg]"
+    )
+    parts = [bg_chain]
+    cur = "bg"
+    idx = 1
+    labels = []  # (x_expr, y, text)
+
+    if style == "satellite":
+        names = (
+            list(product_image) if isinstance(product_image, (list, tuple))
+            else ([product_image] if product_image else [])
+        )
+        prod_paths = [p for p in (CUTOUTS_DIR / f"{n}.png" for n in names if n) if p.exists()]
+        if prod_paths:
+            p = prod_paths[0]
+            w, h = fit_product_wh(p, int(WIDTH * 0.40), int(PRODUCT_MAX_H * 0.75))
+            cmd += ["-loop", "1", "-i", str(p)]
+            parts.append(f"[{idx}:v]scale={w}:{h}[prods]")
+            parts.append(_tilt_chain("prods", "prod"))
+            parts.append(f"[{cur}][prod]overlay=x='(W-w)/2':y='(H*0.30-h/2)'[bgp]")
+            cur = "bgp"
+            idx += 1
+
+        img = images[0] if images else None
+        if img:
+            ip = INGREDIENTS_DIR / f"{img['image']}.png"
+            if ip.exists():
+                d = NOTE_SATELLITE_DIAM
+                cx, cy = int(WIDTH * 0.22), int(HEIGHT * 0.30)
+                cmd += ["-loop", "1", "-i", str(ip)]
+                parts.append(f"[{idx}:v]scale={d}:{d}[sats]")
+                parts.append(_tilt_chain("sats", "sat"))
+                parts.append(f"[{cur}][sat]overlay=x={cx - d // 2}:y={cy - d // 2}[bgs]")
+                cur = "bgs"
+                idx += 1
+                labels.append((f"{cx}-text_w/2", cy + d // 2 + 24, img["label"]))
+    else:  # "pair"
+        n = min(len(images), 2)
+        xs = [0.27, 0.73] if n == 2 else [0.5]
+        d = NOTE_CIRCLE_DIAM
+        for i in range(n):
+            img = images[i]
+            ip = INGREDIENTS_DIR / f"{img['image']}.png"
+            if not ip.exists():
+                continue
+            cx, cy = int(WIDTH * xs[i]), int(HEIGHT * 0.32)
+            cmd += ["-loop", "1", "-i", str(ip)]
+            parts.append(f"[{idx}:v]scale={d}:{d}[im{i}s]")
+            parts.append(_tilt_chain(f"im{i}s", f"im{i}"))
+            out_lbl = f"bgi{i}"
+            parts.append(f"[{cur}][im{i}]overlay=x={cx - d // 2}:y={cy - d // 2}[{out_lbl}]")
+            cur = out_lbl
+            idx += 1
+            labels.append((f"{cx}-text_w/2", cy + d // 2 + 24, img["label"]))
+
+    for i, (x_expr, y, text) in enumerate(labels):
+        text_e = _drawtext_escape(text)
+        out_lbl = f"lbl{i}"
+        parts.append(
+            f"[{cur}]drawtext=fontfile={DRAWTEXT_FONT}:text='{text_e}':"
+            f"fontcolor=white:fontsize=30:box=1:boxcolor=0x1a0a0a66:boxborderw=14:"
+            f"x={x_expr}:y={y}[{out_lbl}]"
+        )
+        cur = out_lbl
+
+    filter_complex = ";".join(parts)
+    cmd += [
+        "-filter_complex", filter_complex, "-map", f"[{cur}]",
+        "-t", f"{duration:.3f}", "-r", str(FPS), "-an",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+        str(out_path),
+    ]
+    run(cmd)
+
+
+def build_scene_video(clip_path, duration, out_path, product_image=None, note_icon=None, timeline=False, nota_recap=None, headline=None, note_images=None, note_images_style="pair"):
     if nota_recap:
         build_nota_recap_scene_video(nota_recap, duration, out_path)
+        return
+    if headline:
+        build_headline_scene_video(headline, duration, out_path)
+        return
+    if note_images:
+        build_note_images_scene_video(note_images, note_images_style, duration, out_path, product_image)
         return
     if timeline:
         build_timeline_scene_video(duration, out_path)
@@ -1085,8 +1229,11 @@ def render_video(video_id: str, json_path: Path):
             note_icon = st.scene.get("note_icon")
             timeline = bool(st.scene.get("timeline"))
             nota_recap = st.scene.get("nota_recap")
+            headline = st.scene.get("headline")
+            note_images = st.scene.get("note_images")
+            note_images_style = st.scene.get("note_images_style", "pair")
             seg_path = tmp_dir / f"scene_{st.index:02d}.mp4"
-            build_scene_video(clip_path, st.duration, seg_path, product_image=product_image, note_icon=note_icon, timeline=timeline, nota_recap=nota_recap)
+            build_scene_video(clip_path, st.duration, seg_path, product_image=product_image, note_icon=note_icon, timeline=timeline, nota_recap=nota_recap, headline=headline, note_images=note_images, note_images_style=note_images_style)
             scene_video_paths.append(seg_path)
 
         concat_list = tmp_dir / "concat.txt"

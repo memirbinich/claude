@@ -70,3 +70,39 @@ EKLENMEZ.
 İkon ve ürün görselleri artık sallanmıyor (önceki sinüs tabanlı "bobbing"
 animasyonu render.py'den kaldırıldı) — sahnede sabit duruyorlar. Bu bir
 render.py/kod kuralı, script yazarken dikkat edilecek bir şey yok.
+
+## Referans video görsel dili (bu oturumda eklendi — parfumlopedi.com/Hacivat incelemesinden)
+
+Kullanıcının örnek gösterdiği bir inceleme videosu incelenip render.py'ye
+şu yeni, tekrar kullanılabilir sahne bileşenleri eklendi:
+
+- **`note_images`**: not ikonları (sabit renkli daire) yerine gerçek,
+  isim etiketli malzeme fotoğrafları (Wikimedia Commons'tan, kaynağı
+  belli) dairesel/yumuşak kenarlı kesim olarak gösteriliyor —
+  `[{"image": "<assets/ingredients/ içindeki dosya adı>", "label":
+  "ANANAS"}, ...]`. İki stil var: `"pair"` (üst nota sahnelerinde 2
+  malzeme yan yana, şişe olmadan) ve `"satellite"` (kalp/dip nota
+  sahnelerinde şişenin yanında tek bir malzeme baloncuğu — gerçek
+  referanstaki ince eğri bağlantı çizgisi şimdilik YOK, sadece baloncuk +
+  etiket).
+- **`headline`**: yıl veya rakip marka adı gibi tek kelime/sayı vurguları
+  için koca, kalın, tam ekran ortalanmış beyaz yazı (ör. "2017",
+  "Aventus") — `on_screen`/`vo` yerine kısa bir patlama anı. Rekabet/
+  karşılaştırma sahnelerinde rakip marka adını böyle vermek artık standart.
+- **Şişe hareketi**: tek açıdan ürün fotoğrafımız olduğu için gerçek 3D
+  döndürme yapılamıyor; ürün/stage sahnelerinde artık hafif bir dönme
+  salınımı (±2°, yavaş sinüs) var — "3D döndürüyor" hissi veren ucuz ama
+  gerçekçi bir yaklaşım. Kullanıcı birden fazla açıdan gerçek fotoğraf
+  sağlarsa, açı-geçişli gerçek bir döndürme ileride eklenebilir.
+
+**Henüz eklenmedi, ileride istenirse yapılabilir** (bu oturumda zaman/
+kapsam nedeniyle ertelendi — CLAUDE.md'de "var" diye yazıp render.py'de
+olmayan bir şey bırakmamak için burada açıkça not ediliyor): `section_label`
+rozetleri, `meter_rows` (kalıcılık/yayılım/mevsim için 5 parçalı dolgu
+çubuğu satırları), anket tarzı iki butonlu CTA, üst ilerleme çubuğu ve
+kalıcı kanal marka şeridi. Biri istenirse ayrı bir iş olarak eklenir.
+
+Bu kalıplar brif kuralını DEĞİŞTİRMİYOR — yalnızca zaten kaynaklı/doğrulanmış
+içeriğin nasıl GÖSTERİLECEĞİNİ zenginleştiriyor. Yeni bir sayısal/performans
+iddiası bu bileşenler sayesinde "görsel olarak daha iddialı görünüyor diye"
+asla eklenmez.
