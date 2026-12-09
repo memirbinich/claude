@@ -27,7 +27,8 @@ function layout(biz, title, body) {
 <table width="100%" style="max-width:520px;background:#fff;border-radius:14px;overflow:hidden">
 <tr><td style="background:#16181d;color:#fff;padding:20px 24px;font-size:18px;font-weight:bold">${esc(biz.name)}</td></tr>
 <tr><td style="padding:24px"><h2 style="margin:0 0 12px;font-size:20px">${esc(title)}</h2>${body}</td></tr>
-<tr><td style="padding:14px 24px;background:#faf8f5;color:#777;font-size:12px">${esc(biz.address)} · ${esc(biz.phone)}</td></tr>
+<tr><td style="padding:14px 24px;background:#faf8f5;color:#777;font-size:12px">${esc(biz.address)} · ${esc(biz.phone)}<br>
+Bu e-posta randevunuzla ilgili bilgilendirme amacıyla gönderilmiştir. <a href="${BASE_URL}/${biz.slug}/kvkk" style="color:#777">KVKK Aydınlatma Metni</a></td></tr>
 </table></td></tr></table></body></html>`;
 }
 

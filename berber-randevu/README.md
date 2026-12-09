@@ -94,6 +94,17 @@ OWNER_EMAIL=adresiniz@gmail.com
 - Her gün otomatik veritabanı yedeği `data/backups/` (son 14 gün). Elle: `npm run backup`
 - Ters proxy (Nginx, Render vb.) arkasında `.env` içine `TRUST_PROXY=1` yazın; aksi halde yazmayın
 
+## KVKK
+
+- Her işletme için otomatik **Aydınlatma Metni**: `/<işletme-adresi>/kvkk` (veri sorumlusu, amaçlar, hukuki sebep, aktarım, saklama süresi, m.11 hakları, başvuru yolu)
+- Randevu formunda ve e-postalarda aydınlatma metnine bağlantı; ayrı bir "açık rıza" istenmez (randevu hizmeti m.5/2-c kapsamında)
+- Müşteri bilgilerini tarayıcıda hatırlama **isteğe bağlı** ("Bilgilerimi bu cihazda hatırla")
+- Saklama süresi (varsayılan 12 ay) dolan randevularda ad, telefon, e-posta ve not otomatik anonimleşir; ciro istatistikleri korunur
+- Panel → Güvenlik → **KVKK**: telefon numarasıyla müşteri verisini bulma, JSON olarak indirme ve silme (anonimleştirme)
+- Panelde "Resmi unvan" ve "Müşterilerin göreceği e-posta" alanlarını doldurun; metinde bunlar görünür
+
+> Metin genel bir şablondur. Yayına almadan önce bir hukukçuya göz attırmanız önerilir.
+
 ## Testler
 
 ```bash

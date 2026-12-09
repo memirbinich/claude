@@ -90,7 +90,7 @@ function renderPage(reviews) {
         }).join('')}
       </table>
     </section>
-    <footer>© ${new Date().getFullYear()} ${esc(biz.name)}</footer>`;
+    <footer>© ${new Date().getFullYear()} ${esc(biz.name)} · <a href="/${esc(biz.slug)}/kvkk">KVKK Aydınlatma Metni</a></footer>`;
 
   document.querySelectorAll('[data-service]').forEach((el) => { el.onclick = () => openWizard(Number(el.dataset.service)); });
   drawMap();
@@ -281,8 +281,11 @@ function stepInfo() {
       <input type="text" name="website" id="fWeb" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
       <label class="check"><input type="checkbox" id="fTerms" ${f.terms ? 'checked' : ''}>
         <span><a href="#" id="termsLink">Randevu koşullarını</a> okudum, kabul ediyorum. *</span></label>
+      <label class="check"><input type="checkbox" id="fRemember" ${localStorage.getItem('c_phone') ? 'checked' : ''}>
+        <span class="small">Bilgilerimi bu cihazda hatırla</span></label>
       <div id="formErr"></div>
       <button class="btn accent block" style="margin-top:18px" type="submit">Devam Et</button>
+      <p class="small muted" style="text-align:center">Kişisel verileriniz <a href="/${esc(slug)}/kvkk" target="_blank" rel="noopener">KVKK Aydınlatma Metni</a> kapsamında, yalnızca randevunuz için işlenir.</p>
     </form>`;
   $('#fPhone').oninput = (e) => {
     let d = e.target.value.replace(/\D/g, '').replace(/^90/, '').replace(/^0/, '').slice(0, 10);
@@ -293,7 +296,7 @@ function stepInfo() {
     e.preventDefault();
     const form = {
       name: $('#fName').value.trim(), phone: $('#fPhone').value.trim(), email: $('#fEmail').value.trim(),
-      notes: $('#fNotes').value.trim(), terms: $('#fTerms').checked, website: $('#fWeb').value,
+      notes: $('#fNotes').value.trim(), terms: $('#fTerms').checked, website: $('#fWeb').value, remember: $('#fRemember').checked,
     };
     const errs = [];
     if (form.name.length < 3) errs.push('Lütfen adınızı ve soyadınızı girin.');
@@ -348,9 +351,13 @@ async function submit() {
       method: 'POST',
       body: { serviceId: state.service.id, date: state.date, time: state.time, ...state.form },
     });
-    localStorage.setItem('c_name', state.form.name);
-    localStorage.setItem('c_phone', state.form.phone);
-    if (state.form.email) localStorage.setItem('c_email', state.form.email);
+    if (state.form.remember) {
+      localStorage.setItem('c_name', state.form.name);
+      localStorage.setItem('c_phone', state.form.phone);
+      if (state.form.email) localStorage.setItem('c_email', state.form.email); else localStorage.removeItem('c_email');
+    } else {
+      ['c_name', 'c_phone', 'c_email'].forEach((k) => localStorage.removeItem(k));
+    }
     done(appointment);
   } catch (e) {
     $('#confirmErr').innerHTML = `<div class="err" style="margin-bottom:12px">${esc(e.message)}</div>`;

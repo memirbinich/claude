@@ -202,6 +202,8 @@ function renderSettings() {
         <div class="grid2">${f('sLat', 'Enlem', me.lat, 'number', 'step="any"')}${f('sLng', 'Boylam', me.lng, 'number', 'step="any"')}</div>
         <p class="small muted">Konum: Google Haritalar'da işletmenize sağ tıklayıp çıkan koordinatları yapıştırın.</p>
         ${f('sInstagram', 'Instagram kullanıcı adı', me.instagram)}
+        ${f('sLegal', 'Resmi unvan (KVKK metninde veri sorumlusu, ör. şahıs adı / şirket unvanı)', me.legalName)}
+        ${f('sPublicEmail', 'Müşterilerin göreceği e-posta (KVKK başvuruları, isteğe bağlı)', me.publicEmail, 'email')}
         ${f('sEmail', 'Bildirim e-postası (yeni randevular buraya gelir)', me.ownerEmail, 'email')}
         ${f('sAccent', 'Tema rengi', me.accent, 'color', 'style="height:46px;padding:4px"')}
         <label for="sTerms">Randevu koşulları</label><textarea id="sTerms" rows="3">${esc(me.terms)}</textarea>
@@ -219,6 +221,7 @@ function renderSettings() {
           ${f('sDays', 'Kaç gün ileriye randevu', me.bookingDays, 'number', 'min="1" max="60"')}
           ${f('sCapacity', 'Aynı anda kaç müşteri (koltuk)', me.capacity, 'number', 'min="1" max="20"')}
           ${f('sNotice', 'En az kaç dk önceden', me.minNotice, 'number', 'min="0"')}
+          ${f('sRetention', 'Müşteri verisi kaç ay saklansın (KVKK)', me.retentionMonths, 'number', 'min="1" max="120"')}
         </div>
       </div>
     </div>
@@ -237,7 +240,7 @@ function renderSettings() {
         body: {
           name: v('sName'), tagline: v('sTagline'), about: v('sAbout'), phone: v('sPhone'), whatsapp: v('sWhatsapp'), address: v('sAddress'),
           district: v('sDistrict'), city: v('sCity'), lat: v('sLat'), lng: v('sLng'), instagram: v('sInstagram'), ownerEmail: v('sEmail'),
-          accent: v('sAccent'), terms: v('sTerms'), hours, slotInterval: v('sInterval'), bookingDays: v('sDays'), capacity: v('sCapacity'), minNotice: v('sNotice'),
+          accent: v('sAccent'), terms: v('sTerms'), hours, legalName: v('sLegal'), publicEmail: v('sPublicEmail'), retentionMonths: v('sRetention'), slotInterval: v('sInterval'), bookingDays: v('sDays'), capacity: v('sCapacity'), minNotice: v('sNotice'),
         },
       });
       toast('Kaydedildi');
@@ -272,7 +275,35 @@ function renderSecurity() {
         <li>Ortak bilgisayarda işiniz bitince "Çıkış"a basın.</li>
       </ul>
     </div>
+  </div>
+  <div class="card">
+    <div class="section-title">⚖️ KVKK – Müşteri veri talepleri</div>
+    <p class="small muted">Bir müşteri verilerini görmek veya silinmesini isterse telefon numarasıyla arayın. Silme işlemi ad, telefon, e-posta ve notları
+      kalıcı olarak anonimleştirir (ciro istatistikleri korunur). Kayıtlar ayrıca ${esc(me.retentionMonths)} ay sonra otomatik anonimleşir
+      — süreyi "İşletme & Saatler"den değiştirebilirsiniz. <a href="/${esc(me.slug)}/kvkk" target="_blank">Aydınlatma metnini gör</a></p>
+    <form id="kvkkForm" style="display:flex;gap:8px;flex-wrap:wrap">
+      <input class="input" id="kPhone" type="tel" placeholder="05XX XXX XX XX" style="flex:1;min-width:180px" required>
+      <button class="btn">Ara</button>
+    </form>
+    <div id="kResult" style="margin-top:12px"></div>
   </div>`;
+  $('#kvkkForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const phone = $('#kPhone').value;
+    try {
+      const r = await api(`/api/admin/privacy/lookup?phone=${encodeURIComponent(phone)}`);
+      if (!r.appointments) { $('#kResult').innerHTML = '<p class="muted">Bu numaraya ait kayıt yok.</p>'; return; }
+      $('#kResult').innerHTML = `<p><b>${r.appointments}</b> randevu, <b>${r.reviews}</b> değerlendirme bulundu (${r.names.map(esc).join(', ')}).</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn sm ghost" href="/api/admin/privacy/export?phone=${encodeURIComponent(r.phone)}">Verileri indir (JSON)</a>
+          <button class="btn sm accent" id="kErase">Tüm verilerini sil</button></div>`;
+      $('#kErase').onclick = async () => {
+        if (!confirm('Bu müşterinin tüm kişisel verileri kalıcı olarak anonimleştirilecek. Geri alınamaz. Devam edilsin mi?')) return;
+        const x = await api('/api/admin/privacy/erase', { method: 'POST', body: { phone: r.phone } });
+        $('#kResult').innerHTML = `<p class="open">✓ ${x.erased} kayıt anonimleştirildi.</p>`;
+      };
+    } catch (err) { $('#kResult').innerHTML = `<div class="err">${esc(err.message)}</div>`; }
+  };
   $('#pwForm').onsubmit = async (e) => {
     e.preventDefault();
     if ($('#pwNew').value !== $('#pwNew2').value) { $('#pwErr').innerHTML = '<div class="err" style="margin-bottom:10px">Yeni şifreler eşleşmiyor</div>'; return; }

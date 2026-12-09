@@ -31,6 +31,8 @@ function start() {
     if (day === lastBackupDay) return;
     lastBackupDay = day;
     console.log(`[yedek] alındı: ${backupNow()}`);
+    const n = require('./privacy').applyRetention();
+    if (n) console.log(`[kvkk] saklama süresi dolan ${n} randevu kaydı anonimleştirildi`);
   }, 'yedek');
 }
 

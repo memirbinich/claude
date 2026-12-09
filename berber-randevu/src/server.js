@@ -12,6 +12,7 @@ const { slotsFor, firstAvailable, isBookable } = require('./slots');
 const mail = require('./mail');
 const { nowLocal, toMin, toHHMM, isDate, addDays, DAY_KEYS } = require('./time');
 const { verifyPassword, hashPassword } = require('./auth');
+const privacy = require('./privacy');
 const { securityHeaders, sameOrigin, rateLimit, passwordProblem, HTTPS } = require('./security');
 
 const app = express();
@@ -48,7 +49,7 @@ function publicBiz(b) {
   return {
     slug: b.slug, name: b.name, tagline: b.tagline, about: b.about, phone: b.phone, whatsapp: b.whatsapp,
     address: b.address, city: b.city, district: b.district, lat: b.lat, lng: b.lng, accent: b.accent,
-    instagram: b.instagram, terms: b.terms, hours: JSON.parse(b.hours_json), slotInterval: b.slot_interval,
+    instagram: b.instagram, terms: b.terms, publicEmail: b.public_email, legalName: b.legal_name, retentionMonths: b.retention_months, hours: JSON.parse(b.hours_json), slotInterval: b.slot_interval,
     bookingDays: b.booking_days, today: nowLocal().date, now: nowLocal().minutes,
     rating: { count: stats.n, average: stats.avg || 0 },
   };
@@ -350,15 +351,37 @@ app.put('/api/admin/business', requireAdmin, (req, res) => {
     const valid = /^\d{2}:\d{2}$/.test(h.start || '') && /^\d{2}:\d{2}$/.test(h.end || '') && toMin(h.end) > toMin(h.start);
     hours[k] = h.isOpen && valid ? { isOpen: true, start: h.start, end: h.end } : { isOpen: false, start: '', end: '' };
   }
-  const num = (v, d, lo, hi) => Math.min(hi, Math.max(lo, Number(v) || d));
+  const num = (v, d, lo, hi) => { const n = Number(v); return Math.min(hi, Math.max(lo, v === '' || !Number.isFinite(n) ? d : Math.round(n))); };
   const float = (v) => (v === '' || v == null || Number.isNaN(Number(v)) ? null : Number(v));
   const accent = /^#[0-9a-f]{6}$/i.test(b.accent || '') ? b.accent : req.biz.accent;
   db.prepare(`UPDATE businesses SET name=?, tagline=?, about=?, phone=?, whatsapp=?, address=?, city=?, district=?, lat=?, lng=?, owner_email=?,
-    instagram=?, terms=?, accent=?, hours_json=?, slot_interval=?, booking_days=?, capacity=?, min_notice=? WHERE id=?`).run(
+    instagram=?, terms=?, accent=?, hours_json=?, slot_interval=?, booking_days=?, capacity=?, min_notice=?,
+    public_email=?, legal_name=?, retention_months=? WHERE id=?`).run(
     clean(b.name, 80) || req.biz.name, clean(b.tagline, 160), clean(b.about, 2000), clean(b.phone, 20), clean(b.whatsapp, 20), clean(b.address, 200),
     clean(b.city, 60), clean(b.district, 60), float(b.lat), float(b.lng), clean(b.ownerEmail, 120), clean(b.instagram, 60), clean(b.terms, 1000), accent,
-    JSON.stringify(hours), num(b.slotInterval, 30, 5, 120), num(b.bookingDays, 14, 1, 60), num(b.capacity, 1, 1, 20), num(b.minNotice, 30, 0, 1440), req.biz.id);
+    JSON.stringify(hours), num(b.slotInterval, 30, 5, 120), num(b.bookingDays, 14, 1, 60), num(b.capacity, 1, 1, 20), num(b.minNotice, 30, 0, 1440),
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean(b.publicEmail, 120)) ? clean(b.publicEmail, 120) : '', clean(b.legalName, 160), num(b.retentionMonths, 12, 1, 120), req.biz.id);
   res.json({ ok: true });
+});
+
+// KVKK m.11 requests: find and anonymise every record of one customer (by phone).
+app.get('/api/admin/privacy/lookup', requireAdmin, (req, res) => {
+  const phone = normalizePhone(req.query.phone);
+  if (!phone) return bad(res, 'Geçerli bir telefon numarası girin');
+  res.json({ ok: true, phone, ...privacy.lookup(req.biz.id, phone) });
+});
+app.post('/api/admin/privacy/erase', requireAdmin, (req, res) => {
+  const phone = normalizePhone(req.body?.phone);
+  if (!phone) return bad(res, 'Geçerli bir telefon numarası girin');
+  const n = privacy.eraseCustomer(req.biz.id, phone);
+  console.log(`[kvkk] ${req.biz.slug}: ${n} randevu kaydı anonimleştirildi`);
+  res.json({ ok: true, erased: n });
+});
+app.get('/api/admin/privacy/export', requireAdmin, (req, res) => {
+  const phone = normalizePhone(req.query.phone);
+  if (!phone) return bad(res, 'Geçerli bir telefon numarası girin');
+  res.set('Content-Disposition', `attachment; filename="musteri-verisi-${phone.slice(-4)}.json"`);
+  res.json({ isletme: req.biz.name, telefon: phone, ...privacy.lookup(req.biz.id, phone, true) });
 });
 
 // ---------- pages ----------
@@ -366,6 +389,10 @@ const page = (f) => (req, res) => res.sendFile(path.join(__dirname, '..', 'publi
 app.get('/', page('home.html'));
 app.get('/admin', page('admin.html'));
 app.get('/r/:token', page('appointment.html'));
+app.get('/:slug/kvkk', (req, res, next) => {
+  if (!bySlug.get(req.params.slug.toLowerCase())) return next();
+  page('kvkk.html')(req, res);
+});
 app.get('/:slug', (req, res, next) => {
   if (RESERVED.has(req.params.slug) || !bySlug.get(req.params.slug.toLowerCase())) return next();
   page('business.html')(req, res);

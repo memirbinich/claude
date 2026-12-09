@@ -94,6 +94,10 @@ addColumn('businesses', 'session_version', 'INTEGER NOT NULL DEFAULT 1');
 addColumn('businesses', 'failed_logins', 'INTEGER NOT NULL DEFAULT 0');
 addColumn('businesses', 'locked_until', 'INTEGER NOT NULL DEFAULT 0');
 addColumn('businesses', 'weak_password', 'INTEGER NOT NULL DEFAULT 0');
+addColumn('businesses', 'retention_months', 'INTEGER NOT NULL DEFAULT 12');
+addColumn('businesses', 'public_email', "TEXT DEFAULT ''");
+addColumn('businesses', 'legal_name', "TEXT DEFAULT ''");
+addColumn('appointments', 'anonymized', 'INTEGER NOT NULL DEFAULT 0');
 
 /** Run fn inside a write transaction (serialises concurrent bookings). */
 function tx(fn) {

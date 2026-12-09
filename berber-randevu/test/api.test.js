@@ -168,3 +168,43 @@ test('malformed JSON gives 400, not 500', async () => {
   const res = await fetch(`${base}/api/admin/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{bad' });
   assert.equal(res.status, 400);
 });
+
+test('KVKK: lookup, export and erase a customer', async () => {
+  resetLimits();
+  const { body: svc } = await j(`/api/b/${slug}/services`);
+  const date = openDay();
+  const made = await j(`/api/b/${slug}/appointments`, { method: 'POST', body: { serviceId: svc.services[0].id, date, time: '16:00', name: 'Zeynep Kaya', phone: '05551112233', email: 'z@example.com', notes: 'alerji var', terms: true } });
+  assert.equal(made.status, 201);
+  const login = await j('/api/admin/login', { method: 'POST', body: { slug, password: 'YeniSifre2027' } });
+  const cookie = login.headers.get('set-cookie').split(';')[0];
+
+  const look = await j('/api/admin/privacy/lookup?phone=0555%20111%2022%2033', { headers: { cookie } });
+  assert.equal(look.body.appointments, 1);
+  const exp = await j('/api/admin/privacy/export?phone=05551112233', { headers: { cookie } });
+  assert.equal(exp.body.randevular[0].not, 'alerji var');
+  assert.match(exp.headers.get('content-disposition'), /attachment/);
+
+  const er = await j('/api/admin/privacy/erase', { method: 'POST', headers: { cookie }, body: { phone: '05551112233' } });
+  assert.equal(er.body.erased, 1);
+  assert.equal((await j('/api/admin/privacy/lookup?phone=05551112233', { headers: { cookie } })).body.appointments, 0);
+  assert.equal((await j('/api/admin/privacy/lookup?phone=05551112233')).status, 401, 'requires login');
+});
+
+test('KVKK: retention anonymises old appointments only', () => {
+  const { db } = require('../src/db');
+  const { applyRetention } = require('../src/privacy');
+  const bizId = db.prepare('SELECT id FROM businesses WHERE slug = ?').get(slug).id;
+  const ins = db.prepare("INSERT INTO appointments (business_id, service_name, date, start_min, end_min, name, phone, email, token) VALUES (?, 'Saç', ?, 600, 630, ?, '+905550000000', 'eski@example.com', ?)");
+  ins.run(bizId, addDays(nowLocal().date, -400), 'Eski Müşteri', 'tok-old');
+  ins.run(bizId, addDays(nowLocal().date, -30), 'Yeni Müşteri', 'tok-new');
+  applyRetention();
+  const rows = db.prepare("SELECT token, name, phone, email FROM appointments WHERE token IN ('tok-old','tok-new') ORDER BY token").all();
+  assert.deepEqual(rows.map((r) => [r.token, r.name]), [['tok-new', 'Yeni Müşteri'], ['tok-old', 'Anonim']]);
+  assert.equal(rows[1].email, '');
+});
+
+test('KVKK page is served per business', async () => {
+  const res = await fetch(`${base}/${slug}/kvkk`);
+  assert.equal(res.status, 200);
+  assert.match(await res.text(), /kvkk\.js/);
+});
