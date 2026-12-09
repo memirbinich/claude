@@ -1,19 +1,19 @@
 {
   "id": "O4",
   "title": "Nishane Hacivat — orijinal parfüm serisi #4",
-  "hook_text": "AÇILIŞ (0-15 DK) 🍍 BERGAMOT · GREYFURT · ANANAS",
-  "research_note": "Nota piramidi doğrudan Nishane'in kendi ürün sayfasından (nishane.com/product/hacivat) alındı ve Fragrantica/Parfumo/FragIndex gibi birden fazla bağımsız kaynakla çapraz kontrol edildi: üst=bergamot, greyfurt, ananas; orta=sedir ağacı, yasemin, patchouli; alt=clearwood, kuru kereste odunu (dry timberwood), meşe yosunu. Konsantrasyon: Nishane'in kendi sayfası ürünü 'extrait de parfum' olarak listeliyor (bazı üçüncü taraf siteler 'eau de parfum' yazıyor ama resmi kaynak extrait diyor, o yüzden extrait kullanıldı). Perfümör bilgisi SAĞLAM DEĞİL — sadece ikincil kaynaklarda (Jorge Lee) geçiyor, Nishane'in resmi sayfası isim vermiyor, bu yüzden scriptte perfümör iddiası KULLANILMADI. Marka geçmişi (Nishane 2012'de Mert Güzel ve Murat Katran tarafından İstanbul'da kuruldu, kendilerini 'Türkiye'nin ilk niş parfüm markası' olarak tanımlıyorlar, extrait yoğunluğuna odaklanıyorlar) birden fazla bağımsız kaynakla (Osmetheca, BeautyMatter kaynaklı aktarımlar, marka kendi anlatımı) doğrulandı. Hacivat isminin Karagöz gölge oyunundaki Hacivat karakterinden geldiği de birden fazla kaynakta tutarlı. Kalıcılık/yayılım gibi duyusal iddialar brif kuralı gereği KONULMADI. Fiyatı çekim günü teyit et. Ürün fotoğrafı gerekiyor: assets/products/hacivat.jpg (kullanıcıdan istendi).",
+  "hook_text": "AÇILIŞ (0-15 DK) 🍍 ANANAS · BERGAMOT · GREYFURT",
+  "research_note": "Nota piramidi doğrudan Nishane'in kendi ürün sayfasından (nishane.com/product/hacivat) alındı ve Fragrantica/Parfumo/FragIndex gibi birden fazla bağımsız kaynakla çapraz kontrol edildi: üst=bergamot, greyfurt, ananas; orta=sedir ağacı, yasemin, patchouli; alt=clearwood, kuru kereste odunu (dry timberwood), meşe yosunu. Konsantrasyon: Nishane'in kendi sayfası ürünü 'extrait de parfum' olarak listeliyor (bazı üçüncü taraf siteler 'eau de parfum' yazıyor ama resmi kaynak extrait diyor, o yüzden extrait kullanıldı). Perfümör bilgisi SAĞLAM DEĞİL — sadece ikincil kaynaklarda (Jorge Lee) geçiyor, Nishane'in resmi sayfası isim vermiyor, bu yüzden scriptte perfümör iddiası KULLANILMADI. Marka geçmişi (Nishane 2012'de Mert Güzel ve Murat Katran tarafından İstanbul'da kuruldu, kendilerini 'Türkiye'nin ilk niş parfüm markası' olarak tanımlıyorlar, extrait yoğunluğuna odaklanıyorlar) birden fazla bağımsız kaynakla (Osmetheca, BeautyMatter kaynaklı aktarımlar, marka kendi anlatımı) doğrulandı. Kurucuların geçmişi (Mert Güzel sosyolog ve eski kitap yayıncısı, Murat Katran eski ihracatçı ve 13 yıl İstanbul Şehir Tiyatroları'nda oyuncu) birden fazla bağımsız kaynakta (L'Officiel Monaco röportajı, BeautyMatter aktarımı) tutarlı; ikisi de kendilerini 'parfümör değil, kreatif direktör' olarak tanımlıyor ve dış parfümörlerle (Cécile Zarokian, Jorge Lee gibi isimler kaynaklarda geçiyor) çalışıyorlar — bu nedenle Hacivat'ın kendi parfümör bilgisi scriptte hâlâ kullanılmadı (tek kaynak zayıf). Hacivat isminin Karagöz gölge oyunundaki Hacivat karakterinden geldiği de birden fazla kaynakta tutarlı. KULLANICI İSTEĞİYLE EKLENEN Aventus karşılaştırması: Hacivat ve Creed Aventus'un sık sık karşılaştırıldığı birden fazla bağımsız incelemede (Fragrantica, Chaos Fragrances, Perfume Cultures, WhatScent) doğrulandı — ortak nokta ikisinin de ananas açılışı olması; ama kaynaklar ağız birliğiyle Hacivat'ın bir 'dupe/klon' OLMADIĞINI, dip notalarının tamamen farklı yöne gittiğini (Aventus dumanlı/huş ağacı, Hacivat yosunlu/odunsu) vurguluyor — scriptte 'aynı kokuyor' gibi bir duyusal iddia KULLANILMADI, sadece 'sık karşılaştırılıyor' ve 'dupe değil' gibi kaynaklı topluluk gerçeği aktarıldı. Kalıcılık/kıyaslaması kaynaklar arasında çelişkili olduğu için (longevity/sillage rakamları) hiç kullanılmadı. Kalıcılık/yayılım gibi duyusal iddialar brif kuralı gereği KONULMADI. Fiyatı çekim günü teyit et. Ürün fotoğrafı: assets/products/hacivat.jpg (kullanıcının kendi çektiği/gönderdiği fotoğraf, doğrudan kullanıldı — kareli zemin kaldırıldı).",
   "scenes": [
     {
-      "vo": "Açılışta bergamot, greyfurt ve ananas var. İlk sıkışta ferah ve meyveli bir vuruş hissediyorsun.",
-      "on_screen": "AÇILIŞ (0-15 DK) 🍍 BERGAMOT · GREYFURT · ANANAS",
+      "vo": "Açılışta önce ananas var, sonra bergamot ve greyfurt geliyor. İlk sıkışta ferah ve meyveli bir vuruş hissediyorsun.",
+      "on_screen": "AÇILIŞ (0-15 DK) 🍍 ANANAS · BERGAMOT · GREYFURT",
       "clip": "01.mp4",
       "note_icon": "citrus",
       "price_tag": null
     },
     {
-      "vo": "Hacivat, İstanbul merkezli bağımsız bir niş parfüm markası olan Nishane'den. Marka 2012'de Mert Güzel ve Murat Katran tarafından kuruldu.",
-      "on_screen": "NISHANE: İSTANBUL'UN NİŞ PARFÜM MARKASI 🇹🇷",
+      "vo": "Hacivat, İstanbul merkezli bağımsız bir niş parfüm markası olan Nishane'den. Marka 2012'de, sosyolog Mert Güzel ve eski ihracatçı/oyuncu Murat Katran tarafından kuruldu — kendilerini Türkiye'nin ilk niş parfüm markası olarak tanımlıyorlar.",
+      "on_screen": "NISHANE: TÜRKİYE'NİN İLK NİŞ PARFÜM MARKASI 🇹🇷",
       "clip": "02.mp4",
       "product_image": ["hacivat"],
       "price_tag": null
@@ -22,6 +22,13 @@
       "vo": "İsmini Karagöz gölge oyunundaki Hacivat karakterinden alıyor, ve extrait de parfum yoğunluğunda satılıyor, yani normal bir parfümden daha konsantre.",
       "on_screen": "İSİM: KARAGÖZ'DEKİ HACİVAT KARAKTERİ 🎭",
       "clip": "03.mp4",
+      "product_image": ["hacivat"],
+      "price_tag": null
+    },
+    {
+      "vo": "Hacivat sık sık Creed Aventus ile karşılaştırılıyor, çünkü ikisi de ananasla açılıyor. Ama pek çok inceleme bunun bir dupe olmadığını, dip notaların tamamen farklı yöne gittiğini söylüyor.",
+      "on_screen": "SIK KARŞILAŞTIRILIYOR: CREED AVENTUS 🍍 (DUPE DEĞİL)",
+      "clip": "03b.mp4",
       "product_image": ["hacivat"],
       "price_tag": null
     },
