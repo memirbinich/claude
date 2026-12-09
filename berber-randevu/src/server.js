@@ -18,7 +18,13 @@ const { securityHeaders, sameOrigin, rateLimit, passwordProblem, HTTPS } = requi
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
-if (!process.env.SESSION_SECRET) console.warn('[uyarı] SESSION_SECRET ayarlı değil; yeniden başlatınca panel oturumları düşer.');
+if (!process.env.SESSION_SECRET) {
+  if (String(process.env.BASE_URL || '').startsWith('https://')) {
+    console.error('[hata] Yayında SESSION_SECRET zorunludur. .env dosyasına uzun rastgele bir değer yazın.');
+    process.exit(1);
+  }
+  console.warn('[uyarı] SESSION_SECRET ayarlı değil; yeniden başlatınca panel oturumları düşer.');
+}
 
 app.disable('x-powered-by');
 // Only trust X-Forwarded-For when we are really behind a reverse proxy (e.g. TRUST_PROXY=1 on Render/Nginx);
@@ -31,7 +37,7 @@ app.use(express.static(path.join(__dirname, '..', 'public'), { index: false, max
 app.use('/vendor/leaflet', express.static(path.join(__dirname, '..', 'node_modules', 'leaflet', 'dist'), { maxAge: '7d' }));
 
 // ---------- helpers ----------
-const RESERVED = new Set(['api', 'admin', 'r', 'assets', 'favicon.ico', 'robots.txt']);
+const RESERVED = new Set(['api', 'admin', 'r', 'assets', 'vendor', 'favicon.ico', 'robots.txt', 'healthz']);
 const bySlug = db.prepare('SELECT * FROM businesses WHERE slug = ?');
 const byId = db.prepare('SELECT * FROM businesses WHERE id = ?');
 const clean = (v, max = 200) => String(v ?? '').trim().slice(0, max);
@@ -389,6 +395,15 @@ app.get('/api/admin/privacy/export', requireAdmin, (req, res) => {
   res.json({ isletme: req.biz.name, telefon: phone, ...privacy.lookup(req.biz.id, phone, true) });
 });
 
+// ---------- ops ----------
+app.get('/healthz', (req, res) => {
+  db.prepare('SELECT 1').get();
+  res.set('Cache-Control', 'no-store').json({ ok: true });
+});
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain').send(`User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /r/\nAllow: /\n`);
+});
+
 // ---------- pages ----------
 const page = (f) => (req, res) => res.sendFile(path.join(__dirname, '..', 'public', f));
 app.get('/', page('home.html'));
@@ -411,7 +426,15 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
 });
 
 if (require.main === module) {
-  app.listen(PORT, () => console.log(`Berber randevu sistemi çalışıyor → ${mail.BASE_URL}`));
+  const server = app.listen(PORT, () => console.log(`Berber randevu sistemi çalışıyor → ${mail.BASE_URL}`));
   require('./jobs').start();
+  // Finish in-flight requests and close the database cleanly on deploy/restart.
+  const shutdown = (sig) => {
+    console.log(`[kapanış] ${sig} alındı, sunucu kapatılıyor…`);
+    server.close(() => { try { db.close(); } catch { /* already closed */ } process.exit(0); });
+    setTimeout(() => process.exit(0), 10_000).unref();
+  };
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
 }
 module.exports = { app, normalizePhone };

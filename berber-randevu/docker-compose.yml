@@ -1,0 +1,26 @@
+# VPS kurulumu: Caddy otomatik HTTPS sertifikası alır.
+# 1) .env dosyasını doldurun (BASE_URL=https://alan-adiniz.com, TRUST_PROXY=1)
+# 2) DOMAIN=alan-adiniz.com docker compose up -d
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_PATH: /data/berber.db
+      BACKUP_DIR: /data/backups
+      OUTBOX_DIR: /data/outbox
+      TRUST_PROXY: "1"
+    volumes:
+      - app-data:/data
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    command: caddy reverse-proxy --from ${DOMAIN:?DOMAIN gerekli} --to app:3000
+    volumes:
+      - caddy-data:/data
+    depends_on: [app]
+volumes:
+  app-data:
+  caddy-data:

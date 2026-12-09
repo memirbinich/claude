@@ -30,6 +30,7 @@ function slugify(s) {
 
 function createBusiness(o) {
   const slug = slugify(o.slug || o.name);
+  if (!slug || ['api', 'admin', 'r', 'assets', 'vendor', 'healthz'].includes(slug)) throw new Error(`"${slug}" adresi kullanılamaz`);
   if (db.prepare('SELECT 1 FROM businesses WHERE slug = ?').get(slug)) throw new Error(`"${slug}" adresi zaten kullanılıyor`);
   const r = db.prepare(`INSERT INTO businesses (slug, name, tagline, about, phone, whatsapp, address, city, district, lat, lng, owner_email, admin_pass, hours_json, accent, terms)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(

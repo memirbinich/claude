@@ -78,9 +78,11 @@ OWNER_EMAIL=adresiniz@gmail.com
 
 ## Yayına alma
 
-- `.env` içinde `BASE_URL` gerçek alan adınız olmalı (e-postadaki bağlantılar bunu kullanır) ve `SESSION_SECRET` uzun rastgele bir değer olmalı.
-- Herhangi bir Node sunucusunda (VPS, Render, Railway, Fly.io…) `npm start` ile çalışır. `data/` klasörü kalıcı diskte olmalı (veritabanı ve e-posta kutusu burada).
-- HTTPS arkasında çalıştırın (Nginx / Caddy ya da platformun kendi HTTPS'i).
+Adım adım rehber: **[YAYINLAMA.md](YAYINLAMA.md)** (Render ile tek tık ya da VPS'te Docker + otomatik HTTPS).
+
+- `BASE_URL` gerçek alan adınız (`https://...`) olmalı; bu durumda `SESSION_SECRET` zorunludur, yoksa sunucu açılmaz.
+- Veritabanı, yedekler ve e-posta kutusu `/data` (Docker) veya `data/` klasöründedir; kalıcı diskte olmalı.
+- Sağlık kontrolü: `/healthz`. Sunucu kapanırken açık istekleri bitirir ve veritabanını düzgün kapatır.
 
 ## Hatırlatmalar ve gelmeyen müşteriler
 
