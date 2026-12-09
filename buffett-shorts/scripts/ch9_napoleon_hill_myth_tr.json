@@ -1,0 +1,48 @@
+{
+  "id": "ch9_napoleon_hill_myth_tr",
+  "channel": "Channel 1 — Investing & Index Funds (Finance World Lessons — Myths & Reality) (Türkçe)",
+  "title": "Belki de hiç yaşanmamış bir hikaye üzerine kurulan kişisel gelişim klasiği",
+  "hook_text": "EN ÇOK SATAN KİŞİSEL GELİŞİM KİTAPLARINDAN BİRİ, BELKİ DE HİÇ YAŞANMAMIŞ BİR KURULUŞ HİKAYESİ ANLATIYOR",
+  "research_note": "ch9_napoleon_hill_myth ile aynı kaynaklar: Gizmodo'nun Matt Novak imzalı araştırma yazısı ('The Untold Story of Napoleon Hill'), Wikipedia'nın Napoleon Hill maddesi (Carnegie biyografi yazarı David Nasaw'ı kaynak gösteriyor) ve birkaç başka aktarım (All That's Interesting, çeşitli tarihsel Substack yazıları). MERKEZİ İDDİA, dikkatle yazıldı: Napoleon Hill'in kendi anlatımı — SADECE Andrew Carnegie'nin 1919'daki ölümünden SONRA yayınlanan yazılarında geçiyor — Carnegie'nin 1908'de kendisine, başarılı Amerikalıları röportaj yaparak bir 'başarı felsefesi' damıtmak üzere 20 yıl ücretsiz çalışma teklifi (meydan okuması) verdiğini söylüyor; bu, sonunda Think and Grow Rich (1937) oldu. Carnegie'nin biyografi yazarı David Nasaw, Carnegie ile Hill'in görüştüğüne dair HİÇBİR KANIT bulamadığını belirtti. Görüşmenin bağımsız bir kaydı olmadığı ve iddia tamamen Hill'in kendi sonradan anlatımına dayandığı için, script bunu kesin bir uydurma ya da kesin bir gerçek olarak değil, 'belki de hiç yaşanmadı' / 'hiçbir kayıt bulunamadı' şeklinde ifade ediyor — tarihçilerin gerçekte söylediğiyle birebir örtüşen dürüst bir orta pozisyon. İroni için kullanılan AYRI, bağımsız olarak belgelenmiş olgu: 1908'de (iddia edilen Carnegie görüşmesiyle aynı yıl) Hill, tedarikçi kredisiyle aldığı keresteyi nakite çevirip borcunu ödememekle suçlandığı bir dolandırıcılık iddiası yüzünden Mobile, Alabama'dan tutuklama müzekkereleriyle kaçtı — bu, Gizmodo'nun araştırmasıyla belgelendi ve Wikipedia'da tekrarlanıyor; burada 'mahkum oldu' değil 'tutuklama müzekkerelerinden kaçtı' deniyor, çünkü belgelenmiş bir mahkumiyet yok (Hill ayrıca Mayıs 1908'de çek tahrifatından tutuklandı ve bu suçlamadan beraat etti — bu beraat, script'te kereste dolandırıcılığı müzekkereleriyle KARIŞTIRILMIYOR). SATIŞ RAKAMI: belirli, denetlenmemiş bir rakamdan kaçınıldı (yayıncılar/hayranlar yaygın olarak '100 milyon+' diyor, bağımsız denetlenmiş değil) — script bunun yerine güvenli, geniş çapta desteklenebilir 'on milyonlarca kopya' ifadesini kullanıyor, bu projenin doğrulanamayan süper-latif rakamları gerçek olarak kullanmama kuralıyla tutarlı.",
+  "scenes": [
+    {
+      "id": "hook",
+      "bg": "icon_book_gold",
+      "vo": "En çok satan kişisel gelişim kitaplarından biri, belki de hiç yaşanmamış bir hikaye üzerine kurulu.",
+      "on_screen": "KURULUŞ HİKAYESİ BELKİ DE HİÇ YAŞANMADI"
+    },
+    {
+      "id": "the_claim",
+      "bg": "scene_hill_portrait",
+      "vo": "Napoleon Hill, Andrew Carnegie'nin kendisine 1908'de yirmi yıl boyunca ücretsiz başarı araştırması yapma teklifi verdiğini söyledi.",
+      "on_screen": "HILL'İN İDDİASI: CARNEGIE 1908'DE TEKLİF VERDİ"
+    },
+    {
+      "id": "the_problem",
+      "bg": "icon_x_red",
+      "vo": "Carnegie'nin kendi biyografi yazarı kağıtlarını araştırdı ve ikisinin görüştüğüne dair hiçbir kayıt bulamadı.",
+      "on_screen": "BİYOGRAFİ YAZARI: GÖRÜŞMEYE DAİR \"HİÇBİR KAYIT YOK\""
+    },
+    {
+      "id": "the_irony",
+      "bg": "icon_card_red",
+      "vo": "Aynı yıl Hill, Alabama'da bir kereste dolandırıcılığı yüzünden aslında tutuklama müzekkerelerinden kaçıyordu.",
+      "on_screen": "AYNI YIL: ALABAMA'DA DOLANDIRICILIK MÜZEKKERESİNDEN KAÇIYORDU"
+    },
+    {
+      "id": "the_timing",
+      "bg": "icon_book_gold",
+      "vo": "Hikayeyi ancak Carnegie öldükten ve artık yalanlayamayacağı onlarca yıl sonra yayınladı.",
+      "on_screen": "CARNEGIE ÖLDÜKTEN SONRA YAYINLANDI — YALANLAYAMADI"
+    },
+    {
+      "id": "final_hill",
+      "bg": "blank_final",
+      "vo": "Hikaye doğru olsun ya da olmasın, kitap yine de on milyonlarca kopya sattı.",
+      "on_screen": "ON MİLYONLARCA SATTI — HİKAYE DOĞRU OLSUN YA DA OLMASIN"
+    }
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "Think and Grow Rich'in ünlü kuruluş hikayesi belki de hiç yaşanmadı. Tarihçiler gerçekte ne buldu.",
+  "hashtags": ["#napoleonhill", "#thinkandgrowrich", "#kisiselgelisim", "#kisiselfinans"]
+}

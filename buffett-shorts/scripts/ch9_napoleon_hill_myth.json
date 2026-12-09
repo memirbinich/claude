@@ -1,0 +1,48 @@
+{
+  "id": "ch9_napoleon_hill_myth",
+  "channel": "Channel 1 — Investing & Index Funds (Finance World Lessons — Myths & Reality)",
+  "title": "The self-help classic built on a story that may be fake",
+  "hook_text": "ONE OF THE BEST-SELLING SELF-HELP BOOKS EVER TOLD A FOUNDING STORY THAT MAY HAVE NEVER HAPPENED",
+  "research_note": "Verified across multiple independent sources: Gizmodo's investigative piece by Matt Novak ('The Untold Story of Napoleon Hill'), Wikipedia's Napoleon Hill article (which itself cites Carnegie biographer David Nasaw), and several other pickups (All That's Interesting, Substack historical write-ups). CENTRAL CLAIM, used carefully: Napoleon Hill's own account — told only in his writings published AFTER Andrew Carnegie's 1919 death — says Carnegie personally challenged him in 1908 to spend 20 unpaid years interviewing successful Americans to distill a 'philosophy of success', which became Think and Grow Rich (1937). Carnegie biographer David Nasaw has stated he found no evidence of any sort that Carnegie and Hill ever met. Because no independent record of the meeting exists and the claim rests entirely on Hill's own later telling, the script phrases this as 'may have never happened' / 'found no record', NOT as a confirmed fabrication or a confirmed truth — an accurate middle position matching what historians actually say. SEPARATE, independently documented fact used for the irony beat: in 1908 (the same year as the claimed Carnegie meeting), Hill fled Mobile, Alabama with arrest warrants outstanding over an alleged lumber-sales fraud scheme (selling lumber bought on supplier credit for cash and not repaying the suppliers) — this is documented by Gizmodo's research and repeated in Wikipedia's article, kept here as 'fleeing arrest warrants', not 'convicted', since no conviction is documented (he was separately arrested in May 1908 for altering checks and was acquitted of that specific charge — that acquittal is NOT conflated with the lumber-fraud warrants in this script). SALES FIGURE: avoided a specific unaudited number (publishers/fans commonly cite '100 million+ copies', not independently audited) — script instead uses the safe, widely-supportable 'tens of millions of copies', consistent with this project's rule against using unverifiable superlative figures as fact.",
+  "scenes": [
+    {
+      "id": "hook",
+      "bg": "icon_book_gold",
+      "vo": "One of the best-selling self-help books ever told is built on a story that may have never happened.",
+      "on_screen": "ITS FOUNDING STORY MAY HAVE NEVER HAPPENED"
+    },
+    {
+      "id": "the_claim",
+      "bg": "scene_hill_portrait",
+      "vo": "Napoleon Hill said Andrew Carnegie personally challenged him in 1908 to study success, unpaid, for twenty years.",
+      "on_screen": "HILL'S CLAIM: CARNEGIE CHALLENGED HIM IN 1908"
+    },
+    {
+      "id": "the_problem",
+      "bg": "icon_x_red",
+      "vo": "Carnegie's own biographer searched his papers and found no record that the two men ever met.",
+      "on_screen": "CARNEGIE'S BIOGRAPHER: \"NO RECORD\" OF A MEETING"
+    },
+    {
+      "id": "the_irony",
+      "bg": "icon_card_red",
+      "vo": "That same year, Hill was actually fleeing arrest warrants over a lumber fraud scheme in Alabama.",
+      "on_screen": "SAME YEAR: FLEEING FRAUD WARRANTS IN ALABAMA"
+    },
+    {
+      "id": "the_timing",
+      "bg": "icon_book_gold",
+      "vo": "He only published the story decades later, after Carnegie had already died and couldn't deny it.",
+      "on_screen": "PUBLISHED AFTER CARNEGIE DIED — COULDN'T DENY IT"
+    },
+    {
+      "id": "final_hill",
+      "bg": "blank_final",
+      "vo": "The book still sold tens of millions of copies — true story or not.",
+      "on_screen": "SOLD TENS OF MILLIONS — TRUE STORY OR NOT"
+    }
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "Think and Grow Rich's famous origin story may never have happened. Here's what historians actually found.",
+  "hashtags": ["#napoleonhill", "#thinkandgrowrich", "#selfhelp", "#personalfinance"]
+}

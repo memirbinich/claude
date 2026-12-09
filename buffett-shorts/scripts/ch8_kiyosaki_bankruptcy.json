@@ -1,0 +1,48 @@
+{
+  "id": "ch8_kiyosaki_bankruptcy",
+  "channel": "Channel 1 — Investing & Index Funds (Finance World Lessons — Mistakes & Comebacks)",
+  "title": "The bankruptcy behind the world's best-selling money book",
+  "hook_text": "THE COMPANY BEHIND RICH DAD POOR DAD WAS ORDERED TO PAY $24 MILLION — THEN FILED BANKRUPTCY",
+  "research_note": "Verified across multiple independent outlets: NBC News, CBS News, ABC/Good Morning America, CNBC (Reuters wire brief), and the American Bankruptcy Institute (abi.org), all reporting the same core facts in Aug–Oct 2012. FACTS USED: Rich Global LLC — the entity holding Robert Kiyosaki's 'Rich Dad' brand/seminar rights — filed for Chapter 7 bankruptcy in a Wyoming court. This followed an April 2012 federal jury verdict (US District Judge Shira Scheindlin, SDNY) awarding The Learning Annex (Bill Zanker) a seminar profit-sharing judgment; reported figures cluster around $23.7–24 million, phrased here as 'nearly twenty-four million' to match the most-cited precise figure ($23,687,957.21 per court filing as reported by NBC/CBS). Rich Global LLC's bankruptcy filing listed roughly $26M in liabilities vs. ~$1.8M in assets (Slate, citing WSJ) — used here as 'under two million dollars in assets', a safe rounding. IMPORTANT NUANCE, phrased carefully: this was a CORPORATE Chapter 7 filing, not a personal bankruptcy — multiple sources (NBC, Rich Dad Co.'s own CEO statement) explicitly confirm Kiyosaki did not file personally and did not pay the judgment from personal assets; the script says exactly this ('never filed personally, kept his own money') rather than implying he personally went broke. The closing line frames this as consistent with Kiyosaki's own published philosophy (using corporate structures to hold/limit risk, a direct echo of the asset/liability framing already covered in ch7) rather than asserting motive we can't verify — it's presented as an observed irony, not a claimed admission.",
+  "scenes": [
+    {
+      "id": "hook",
+      "bg": "icon_book_gold",
+      "vo": "The company behind one of the best-selling money books ever filed for bankruptcy.",
+      "on_screen": "RICH DAD POOR DAD'S OWN COMPANY — BANKRUPT"
+    },
+    {
+      "id": "kiyosaki_reveal",
+      "bg": "scene_kiyosaki_portrait",
+      "vo": "In 2012, a jury ordered Robert Kiyosaki's company, Rich Global LLC, to pay nearly twenty-four million dollars.",
+      "on_screen": "2012: ORDERED TO PAY ~$24,000,000"
+    },
+    {
+      "id": "why",
+      "bg": "icon_x_red",
+      "vo": "A jury said his company never honored a seminar profit-sharing deal with The Learning Annex.",
+      "on_screen": "LOST THE CASE: SEMINAR PROFIT-SHARE DISPUTE"
+    },
+    {
+      "id": "filing",
+      "bg": "icon_card_red",
+      "vo": "Instead of paying, Rich Global LLC filed Chapter 7 bankruptcy with under two million dollars in assets.",
+      "on_screen": "FILED CHAPTER 7. ASSETS: UNDER $2,000,000"
+    },
+    {
+      "id": "caveat",
+      "bg": "icon_dollar_teal",
+      "vo": "Kiyosaki never filed personally — he kept his own money and he kept writing.",
+      "on_screen": "KIYOSAKI DIDN'T FILE PERSONALLY. HE KEPT WRITING."
+    },
+    {
+      "id": "final_kiyosaki",
+      "bg": "blank_final",
+      "vo": "The same book that teaches 'use a company to take the risk' is what his own bankruptcy used.",
+      "on_screen": "THE BOOK'S OWN LESSON — USED ON ITSELF"
+    }
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "Rich Dad Poor Dad's own company went bankrupt owing $24M. Here's what actually happened.",
+  "hashtags": ["#richdadpoordad", "#robertkiyosaki", "#personalfinance", "#bankruptcy"]
+}

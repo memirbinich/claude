@@ -1,0 +1,48 @@
+{
+  "id": "ch8_kiyosaki_bankruptcy_tr",
+  "channel": "Channel 1 — Investing & Index Funds (Finance World Lessons — Mistakes & Comebacks) (Türkçe)",
+  "title": "Dünyanın en çok satan para kitabının arkasındaki iflas",
+  "hook_text": "ZENGİN BABA YOKSUL BABA'NIN ARKASINDAKİ ŞİRKETE 24 MİLYON DOLAR ÖDEME EMRİ VERİLDİ — SONRA İFLAS ETTİ",
+  "research_note": "ch8_kiyosaki_bankruptcy ile aynı kaynaklar: NBC News, CBS News, ABC/Good Morning America, CNBC (Reuters), American Bankruptcy Institute — hepsi Ağustos-Ekim 2012'de aynı temel olguları bildirdi. Robert Kiyosaki'nin 'Rich Dad' marka/seminer haklarını elinde tutan Rich Global LLC, Wyoming'de Chapter 7 (tasfiye) iflası başvurdu. Bu, Nisan 2012'de bir federal jürinin (Hakim Shira Scheindlin, SDNY) The Learning Annex (Bill Zanker) lehine verdiği seminer kâr-paylaşım kararının ardından geldi; bildirilen rakam 23.7-24 milyon dolar arasında, en çok tekrarlanan kesin rakama (23.687.957,21$) göre 'yaklaşık yirmi dört milyon' olarak yazıldı. Rich Global LLC'nin iflas başvurusu yaklaşık 26M$ borca karşılık ~1.8M$ varlık gösterdi (Slate, WSJ kaynaklı) — 'iki milyon dolardan az varlık' olarak güvenli bir yuvarlamayla kullanıldı. ÖNEMLİ NÜANS: bu KURUMSAL bir Chapter 7 başvurusuydu, kişisel iflas değil — birden fazla kaynak (NBC, Rich Dad Co.'nun kendi CEO'sunun açıklaması) Kiyosaki'nin kişisel olarak başvurmadığını ve ödemeyi kişisel varlıklarından yapmadığını açıkça doğruluyor; script bunu birebir söylüyor ('kişisel olarak başvurmadı, kendi parasını korudu'), kişisel olarak battığını ima etmiyor. Kapanış cümlesi bunu, doğrulayamayacağımız bir niyet iddiası olarak değil, gözlemlenen bir ironi olarak sunuyor (Kiyosaki'nin kendi yayınladığı varlık/yükümlülük felsefesiyle - zaten ch7'de işlenen - doğrudan örtüşen bir gözlem).",
+  "scenes": [
+    {
+      "id": "hook",
+      "bg": "icon_book_gold",
+      "vo": "En çok satan para kitaplarından birinin arkasındaki şirket iflas etti.",
+      "on_screen": "ZENGİN BABA YOKSUL BABA'NIN KENDİ ŞİRKETİ — İFLAS"
+    },
+    {
+      "id": "kiyosaki_reveal",
+      "bg": "scene_kiyosaki_portrait",
+      "vo": "2012'de bir jüri, Robert Kiyosaki'nin şirketi Rich Global LLC'ye yaklaşık yirmi dört milyon dolar ödeme emri verdi.",
+      "on_screen": "2012: ~24.000.000$ ÖDEME EMRİ"
+    },
+    {
+      "id": "why",
+      "bg": "icon_x_red",
+      "vo": "Jüri, şirketinin The Learning Annex ile yaptığı bir seminer kâr paylaşım anlaşmasına uymadığını söyledi.",
+      "on_screen": "DAVAYI KAYBETTİ: SEMİNER KÂR PAYLAŞIM ANLAŞMAZLIĞI"
+    },
+    {
+      "id": "filing",
+      "bg": "icon_card_red",
+      "vo": "Ödemek yerine Rich Global LLC, iki milyon dolardan az varlıkla Chapter 7 iflası başvurdu.",
+      "on_screen": "CHAPTER 7 İFLAS. VARLIK: 2 MİLYON DOLARDAN AZ"
+    },
+    {
+      "id": "caveat",
+      "bg": "icon_dollar_teal",
+      "vo": "Kiyosaki kişisel olarak başvurmadı, kendi parasını korudu ve yazmaya devam etti.",
+      "on_screen": "KİYOSAKİ KİŞİSEL BAŞVURMADI. YAZMAYA DEVAM ETTİ."
+    },
+    {
+      "id": "final_kiyosaki",
+      "bg": "blank_final",
+      "vo": "Riski bir şirkete yıkmayı öğreten kitabın kendisi, tam da bu iflasta kullanıldı.",
+      "on_screen": "KİTABIN KENDİ DERSİ — KENDİSİNE KARŞI KULLANILDI"
+    }
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "Zengin Baba Yoksul Baba'nın kendi şirketi 24 milyon dolar borçla iflas etti. İşte gerçekte ne oldu.",
+  "hashtags": ["#zenginbabayoksulbaba", "#robertkiyosaki", "#kisiselfinans", "#iflas"]
+}

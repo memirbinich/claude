@@ -258,6 +258,16 @@ def scene_dalio_portrait():
     save(img, BG_DIR / "scene_dalio_portrait.png")
 
 
+def scene_kiyosaki_portrait():
+    img = photo_bg(SOURCE_DIR / "kiyosaki_portrait.jpg")
+    save(img, BG_DIR / "scene_kiyosaki_portrait.png")
+
+
+def scene_hill_portrait():
+    img = photo_bg(SOURCE_DIR / "hill_portrait.jpg")
+    save(img, BG_DIR / "scene_hill_portrait.png")
+
+
 def _render_bar_chart(bars, out_png, title="Annualized return, 2008–2017"):
     """bars: list of (label, value_pct, color_hex). Renders a transparent-bg
     matplotlib bar chart sized to drop straight onto the 1080x1920 card."""
@@ -333,6 +343,8 @@ def main():
     scene_chart_step2_tr()
     scene_bogle_portrait()
     scene_dalio_portrait()
+    scene_kiyosaki_portrait()
+    scene_hill_portrait()
 
 
 if __name__ == "__main__":

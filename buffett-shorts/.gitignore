@@ -5,3 +5,4 @@ pcm.raw
 __pycache__/
 .tmp/
 output/
+.tts_models/
