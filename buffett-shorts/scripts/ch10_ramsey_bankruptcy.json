@@ -1,0 +1,18 @@
+{
+  "id": "ch10_ramsey_bankruptcy",
+  "channel": "Channel 1 — Investing & Index Funds (Finance World Lessons — Mistakes & Comebacks)",
+  "title": "The debt-free guru who went bankrupt himself",
+  "hook_text": "THE MAN WHO TEACHES MILLIONS TO LIVE DEBT-FREE FILED FOR BANKRUPTCY HIMSELF",
+  "research_note": "Verified across Ramsey Solutions' own 'Dave's Bankruptcy Story' page (ramseysolutions.com), Wikipedia, IBTimes, Benzinga, and White Coat Investor's piece on financial gurus who went broke — all consistent on the core facts. FACTS USED: in the mid-1980s Dave Ramsey built a real-estate portfolio reportedly worth around four million dollars, financed heavily with short-term bank loans. When the Tax Reform Act of 1986 changed real-estate tax rules, a bank that held a large piece of his debt was sold and the new owner called in his loans; unable to refinance in time, Ramsey's business collapsed. He filed for Chapter 7 bankruptcy in September 1988 (Ramsey's own account dates it specifically to September 23, 1988), the SAME DAY a sheriff arrived to seize furniture from his family's home, including items from his newborn daughter Rachel's room — this detail comes directly from Ramsey's own retelling (Ramsey Solutions site, repeated in multiple interviews) and is flagged here as his own account rather than independently documented court record, phrased accordingly ('by his own account'). After the bankruptcy, Ramsey rebuilt through financial counseling, writing, and radio — he does not claim the debt-free message was his ORIGINAL plan; it grew out of this experience, which is the irony/lesson the script highlights. No numeric figure here is used as an exact court-verified total — the four-million-dollar figure is the commonly and consistently cited one across all sources and is presented as such, not as an audited precise sum.",
+  "scenes": [
+    {"id": "hook", "bg": "icon_x_red", "vo": "The man who teaches millions of people to live debt-free once went bankrupt himself.", "on_screen": "THE DEBT-FREE GURU — ONCE WENT BANKRUPT"},
+    {"id": "ramsey_reveal", "bg": "scene_ramsey_portrait", "vo": "In the 1980s, Dave Ramsey built a real estate portfolio worth about four million dollars, almost entirely on short-term loans.", "on_screen": "1980s: ~$4,000,000 IN REAL ESTATE — ON SHORT-TERM DEBT"},
+    {"id": "collapse", "bg": "icon_card_red", "vo": "When the bank that held his loans was sold, the new owner called in the debt and his business collapsed.", "on_screen": "LOANS CALLED IN. THE BUSINESS COLLAPSED."},
+    {"id": "the_day", "bg": "icon_house_red", "vo": "By his own account, he filed Chapter 7 bankruptcy the same day a sheriff came to take furniture from his family's home.", "on_screen": "FILED CHAPTER 7 — SAME DAY THE SHERIFF CAME"},
+    {"id": "rebuild", "bg": "icon_check_teal", "vo": "He rebuilt through counseling and radio, and that collapse became the reason he now teaches people to avoid debt.", "on_screen": "HE REBUILT. THAT'S WHERE THE LESSON CAME FROM"},
+    {"id": "final_ramsey", "bg": "blank_final", "vo": "The debt-free message didn't start as a plan, it started as a bankruptcy.", "on_screen": "THE MESSAGE STARTED AS A BANKRUPTCY"}
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "Dave Ramsey built his debt-free empire out of his own 1988 bankruptcy. Here's what actually happened.",
+  "hashtags": ["#daveramsey", "#personalfinance", "#debtfree", "#financetok"]
+}

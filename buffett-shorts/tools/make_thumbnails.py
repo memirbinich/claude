@@ -19,6 +19,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 THUMB_DIR = ROOT / "assets" / "thumbnails"
+BG_DIR = ROOT / "assets" / "bg"
 FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
 
@@ -105,6 +106,15 @@ def make(video_id, photo_file, headline, stamp_text, stamp_color=MUTED_RED):
     save(img, THUMB_DIR / f"{video_id}.png")
 
 
+def make_icon(video_id, bg_name, headline, stamp_text, stamp_color=MUTED_RED):
+    # For subjects with no available real photo (no-fabrication rule): reuse
+    # the scene's own icon-card background instead of faking a portrait.
+    img = Image.open(BG_DIR / f"{bg_name}.png").convert("RGB")
+    img, _ = draw_headline(img, headline, top_y=780)
+    img = draw_stamp(img, stamp_text, color=stamp_color)
+    save(img, THUMB_DIR / f"{video_id}.png")
+
+
 def main():
     make(
         "ch1_index_fund_bet", "buffett_portrait.jpg",
@@ -145,6 +155,46 @@ def main():
         "ch9_napoleon_hill_myth_tr", "hill_portrait.jpg",
         "Bu Kuruluş Hikayesi Uydurma mı?",
         "EFSANE?", stamp_color=GOLD,
+    )
+    make(
+        "ch10_ramsey_bankruptcy", "ramsey_portrait.jpg",
+        "The Debt-Free Guru Went Bankrupt Himself",
+        "BANKRUPT", stamp_color=MUTED_RED,
+    )
+    make(
+        "ch10_ramsey_bankruptcy_tr", "ramsey_portrait.jpg",
+        "Borçsuz Yaşam Gurusu Kendisi İflas Etmişti",
+        "İFLAS", stamp_color=MUTED_RED,
+    )
+    make_icon(
+        "ch11_mustache_retirement", "icon_dollar_teal",
+        "He Retired at 30 — No Lottery, No Startup Exit",
+        "$600K", stamp_color=TEAL,
+    )
+    make_icon(
+        "ch11_mustache_retirement_tr", "icon_dollar_teal",
+        "30 Yaşında Emekli Oldu — Piyango Yok",
+        "600K$", stamp_color=TEAL,
+    )
+    make(
+        "ch12_orman_broker_loss", "orman_portrait.jpg",
+        "She Lost $50,000 Before Becoming a Money Icon",
+        "SHE LOST IT ALL", stamp_color=MUTED_RED,
+    )
+    make(
+        "ch12_orman_broker_loss_tr", "orman_portrait.jpg",
+        "Ünlü Olmadan Önce 50.000 Dolar Kaybetti",
+        "HER ŞEYİNİ KAYBETTİ", stamp_color=MUTED_RED,
+    )
+    make_icon(
+        "ch13_pape_barefoot_investor", "icon_book_gold",
+        "Australia's Best-Selling Book Is About Money",
+        "#1 BESTSELLER", stamp_color=GOLD,
+    )
+    make_icon(
+        "ch13_pape_barefoot_investor_tr", "icon_book_gold",
+        "Avustralya'nın En Çok Satan Kitabı Para Üzerine",
+        "ÇOK SATAN #1", stamp_color=GOLD,
     )
 
 

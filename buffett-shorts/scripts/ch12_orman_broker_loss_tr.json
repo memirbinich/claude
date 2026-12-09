@@ -1,0 +1,17 @@
+{
+  "id": "ch12_orman_broker_loss_tr",
+  "channel": "Channel 1 — Investing & Index Funds (Finance World Lessons — Mistakes & Comebacks)",
+  "title": "Kendi brokerine her şeyini kaybetti — sonra kendisi broker oldu",
+  "hook_text": "BİR BROKER, TÜM BİRİKİMİNİ ÜÇ AYDA KAYBETTİ — SONRA DÜNYANIN EN ÜNLÜ FİNANS DANIŞMANLARINDAN BİRİ OLDU",
+  "research_note": "Suze Orman'ın suzeorman.com üzerindeki kendi yayınlanmış anlatımı ve bu genel çizgiyi doğrulayan çok sayıda ikincil profil üzerinden doğrulandı. KULLANILAN OLGULAR: 24 yaşlarındayken, bir hizmet işinde çalışırken (kaynaklar onu garson olarak tarif ediyor; bazı profiller aynı dönemde bir fırın tezgahı işinden de bahsediyor — bu fark not edildi, script daha tutarlı tekrarlanan detay olan 'garson'u kullanıyor), Orman bir restoran açmak isteyen arkadaşlarından ve düzenli müşterilerinden yaklaşık elli bin dolar topladı. O dönemki brokeri parayı, riski anlamadığı opsiyon işlemlerine yatırdı ve yaklaşık üç ayda kaybetti; kendi anlatımına göre broker ayrıca bu riski taşıyabileceğini gösteren sahte evraklar da düzenlemişti. Konuyu takip etti ve kendi anlatımına göre parasını faiziyle birlikte geri aldı. Ardından kendisi broker oldu, 1980'lerin başında Merrill Lynch'te çalıştı, sonra 1983'te Prudential-Bache Securities'e geçti. BELİRSİZLİK NOTU: kaynaklar, iddiasını Merrill Lynch'te çalışırken mi yoksa sonra mı yaptığı konusunda tam tutarlı değil — script bu zamanlama detayını belirtmekten kaçınıyor ve sadece tüm kaynakların hemfikir olduğu sırayı veriyor (parayı kaybetti -> geri aldı -> kendisi broker oldu).",
+  "scenes": [
+    {"id": "hook", "bg": "icon_dollar_red", "vo": "Bir broker, tüm birikimini üç ayda kaybetti — sonra dünyanın en ünlü finans danışmanlarından biri oldu.", "on_screen": "3 AYDA HER ŞEYİNİ KAYBETTİ — SONRA ÜNLÜ OLDU"},
+    {"id": "orman_reveal", "bg": "scene_orman_portrait", "vo": "Yirmili yaşlarında, garsonluk yaparken, Suze Orman bir restoran açmak için arkadaşlarından ve müşterilerinden yaklaşık elli bin dolar topladı.", "on_screen": "GARSONKEN: RESTORAN İÇİN ~50.000 DOLAR TOPLADI"},
+    {"id": "the_loss", "bg": "icon_x_red", "vo": "Brokeri parayı, kendisinin anlamadığı riskli opsiyon işlemlerine yatırdı ve üç ayda kaybetti.", "on_screen": "BROKER KUMAR OYNADI. 3 AYDA BİTTİ."},
+    {"id": "the_fightback", "bg": "icon_check_teal", "vo": "Parasını geri almak için mücadele etti ve kendi anlatımına göre faiziyle birlikte geri aldı.", "on_screen": "MÜCADELE ETTİ — FAİZİYLE GERİ ALDI"},
+    {"id": "final_orman", "bg": "blank_final", "vo": "O kayıp onu kendisi broker olmaya, ve sonunda kişisel finansın en tanınan seslerinden biri olmaya itti.", "on_screen": "O KAYIP ONU UZMAN YAPAN ŞEY OLDU"}
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "Suze Orman tüm birikimini bir brokere kaybetti — sonra kendisi broker oldu. İşte gerçek hikaye.",
+  "hashtags": ["#suzeorman", "#kisiselfinans", "#finans", "#paratok"]
+}

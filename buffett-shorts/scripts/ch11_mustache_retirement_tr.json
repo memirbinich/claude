@@ -1,0 +1,17 @@
+{
+  "id": "ch11_mustache_retirement_tr",
+  "channel": "Channel 1 — Investing & Index Funds (Finance World Lessons)",
+  "title": "Bir yazılımcı 30 yaşında tamamen emekli oldu — piyango yok, startup çıkışı yok",
+  "hook_text": "BİR YAZILIM MÜHENDİSİ 30 YAŞINDA TAMAMEN ÇALIŞMAYI BIRAKTI — PİYANGO YOK, STARTUP ÇIKIŞI YOK",
+  "research_note": "Wikipedia, AARP, PBS NewsHour ve Pete Adeney ('Mr. Money Mustache') hakkında çok sayıda iş-basını profili üzerinden doğrulandı, hepsi temel anlatımda tutarlı. KULLANILAN OLGULAR: Adeney ve eşi yazılım mühendisi olarak çalıştı, agresif biçimde tasarruf etti, ve 2005 civarında, 30 yaşındayken, ikisi birlikte yaklaşık altı yüz bin dolar biriktirmişti — bu rakam ikincil kaynaklarda tutarlı şekilde tekrarlanıyor (Adeney'nin kendisinin denetlenmiş kesin bir rakam olarak yayınladığı bir şey değil), bu yüzden 'bildirildiğine göre' / 'yaklaşık' diye ifade edildi. Bununla tam zamanlı çalışmayı bıraktılar ve şimdi Colorado'nun Longmont kasabasında, yıllık yaklaşık yirmi beş bin dolarlık bir hane bütçesiyle yaşıyorlar (kaynaklar 24-25 bin dolar arasında değişiyor; güvenli yuvarlama olarak 25.000 kullanıldı, burada not edildi). 2011'de Adeney, Mr. Money Mustache blogunu başlattı; birçok kaynak (PBS, AARP, iş basını) bunu modern FIRE (Finansal Bağımsızlık, Erken Emeklilik) hareketini popülerleştiren en etkili güçlerden biri olarak gösteriyor, ve kendisi bu hareketin en tanınmış yüzlerinden biri olarak tarif ediliyor — 'FIRE'ı kurduğu' iddia edilmiyor, çünkü kavram blogundan önceye, 1992 tarihli 'Your Money or Your Life' kitabına kadar uzanıyor; bunun yerine 'hareketin en tanınmış seslerinden biri' diye ifade edildi.",
+  "scenes": [
+    {"id": "hook", "bg": "icon_x_red", "vo": "Bir yazılım mühendisi otuz yaşında tamamen çalışmayı bıraktı — piyango yok, startup çıkışı yok.", "on_screen": "30 YAŞINDA EMEKLİ. PİYANGO YOK. STARTUP ÇIKIŞI YOK."},
+    {"id": "mustache_reveal", "bg": "icon_dollar_teal", "vo": "Pete Adeney ve eşi, sıradan mühendislik maaşlarından agresif biçimde tasarruf etti ve 2005'e kadar yaklaşık altı yüz bin dolar biriktirdiler.", "on_screen": "2005'E KADAR: ~600.000 DOLAR — SIRADAN MAAŞLARDAN"},
+    {"id": "the_method", "bg": "icon_check_teal", "vo": "Miras yok, kripto yok — sadece acımasız derecede yüksek bir tasarruf oranı ve gelir arttıkça yaşam tarzını şişirmeyi reddetmek.", "on_screen": "YÖNTEM: AŞIRI TASARRUF ORANI, ŞANS DEĞİL"},
+    {"id": "the_number", "bg": "icon_dollar_teal", "vo": "Bugün Colorado'da, bildirildiğine göre yılda yaklaşık yirmi beş bin dolarlık bir hane bütçesiyle yaşıyorlar.", "on_screen": "YILLIK ~25.000 DOLARLA YAŞIYOR — KENDİ TERCİHİ"},
+    {"id": "final_mustache", "bg": "blank_final", "vo": "2011'de başlattığı blog, tüm FIRE hareketinin — Finansal Bağımsızlık, Erken Emeklilik — arkasındaki en yüksek seslerden biri oldu.", "on_screen": "FIRE HAREKETİNİ İNŞA EDEN SESLERDEN BİRİ"}
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "Sıradan bir mühendis maaşıyla 30 yaşında emekli oldu. İşte arkasındaki gerçek matematik.",
+  "hashtags": ["#fire", "#finansalozgurluk", "#kisiselfinans", "#erkenemeklilik"]
+}

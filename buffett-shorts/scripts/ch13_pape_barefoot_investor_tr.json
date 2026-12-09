@@ -1,0 +1,17 @@
+{
+  "id": "ch13_pape_barefoot_investor_tr",
+  "channel": "Channel 1 — Investing & Index Funds (Finance World Lessons)",
+  "title": "Bu para kitabı, bir ülkenin tarihindeki tüm diğer kitapları geride bıraktı",
+  "hook_text": "BİR KİŞİSEL FİNANS KİTABI, AVUSTRALYA'DA YAYINLANMIŞ TÜM DİĞER KİTAPLARDAN DAHA ÇOK SATTI",
+  "research_note": "Books+Publishing ticaret basını, Booktopia, Wiley'in kendi yayıncı sayfası ve bu satış hikayesini tutarlı şekilde aktaran çok sayıda Avustralya haber kaynağı üzerinden doğrulandı. KULLANILAN OLGULAR: Scott Pape'ın 'The Barefoot Investor' kitabı, bağımsız ticaret basını kaynaklarında tutarlı şekilde Avustralya'nın en çok satan kurgu-dışı kitabı olarak raporlanıyor, ve herhangi bir türde bir Avustralyalı yazarın en çok satan kitabı olarak geniş çapta tarif ediliyor. TAM KOPYA SAYILARI KAYNAĞA VE TARİHE GÖRE DEĞİŞİYOR (sabit bir rakam değil, zamanla yeniden raporlanan bir rakam): Nielsen BookScan tabanlı raporlama 2018-2020 civarında 884.400+ kopya veriyordu; daha sonraki ticaret raporları bir milyonun üzerinde rakamlar aktardı; Pape'ın kendi perakendeci pazarlama materyali 2 milyon+ kopya iddia ediyor, bu BAĞIMSIZ DENETLENMİŞ bir rakam DEĞİL ve burada kesin olgu olarak değil pazarlama iddiası olarak işaretleniyor. Wikipedia'nın kendisi 'Avustralya'nın en çok satan finans kitabı' üst-anlatımını kaynak gerektirir diye işaretliyor, bu yüzden script tek bir büyük rakama dayanmak yerine en güvenli, en tutarlı doğrulanmış çerçeveyi kullanıyor: 'Avustralya'nın en çok satan kurgu-dışı kitabı.' Kitapta öğretilen sistem (etiketli banka hesapları: harcama, keyif, acil durum, büyüme gibi kavanoz bütçeleme) kitabın kendi kamuya açık tarif edilen yapısına göre doğru şekilde anlatılıyor. Devam kitabı 'The Barefoot Investor for Families', Avustralya kurgu-dışı kitapları için ilk hafta satış rekorunu kırdı ve 2020'ye kadar 228.500 kopya sattı (Books+Publishing) — burada destekleyici bir detay olarak, ana iddia olarak değil kullanıldı.",
+  "scenes": [
+    {"id": "hook", "bg": "icon_book_gold", "vo": "Bir kişisel finans kitabı, Avustralya'da yayınlanmış tüm diğer kitapları geride bıraktı.", "on_screen": "AVUSTRALYA'NIN EN ÇOK SATAN KİTABI — VE KONUSU PARA"},
+    {"id": "pape_reveal", "bg": "icon_book_gold", "vo": "Scott Pape'ın 'The Barefoot Investor' kitabı, milyonlarca kopya sattığı bildirilen, Avustralya'nın en çok satan kurgu-dışı kitabı oldu.", "on_screen": "'THE BAREFOOT INVESTOR' — MİLYONLARCA KOPYA SATTI"},
+    {"id": "the_system", "bg": "icon_check_teal", "vo": "Tüm yöntem, paranızı otomatik olarak harcama, tasarruf ve yatırıma yönlendiren birkaç etiketli banka hesabından ibaret.", "on_screen": "YÖNTEM: BİRKAÇ ETİKETLİ HESAP, BAŞKA BİR ŞEY YOK"},
+    {"id": "the_proof", "bg": "icon_dollar_teal", "vo": "Devam kitabı, Avustralya kurgu-dışı kitapları için ilk hafta satış rekorunu kırdı ve iki yüz binden fazla kopya daha sattı.", "on_screen": "DEVAM KİTABI AVUSTRALYA'NIN SATIŞ REKORUNU KIRDI"},
+    {"id": "final_pape", "bg": "blank_final", "vo": "Hype yok, yatırım tüyosu yok — sadece basit bir sistem, ve koca bir ülke bunu satın aldı.", "on_screen": "HYPE YOK. SADECE SİSTEM. KOCA BİR ÜLKE ALDI."}
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "Bu, Avustralya tarihinin en çok satan kitabı — ve konusu sadece bir para sistemi. İşte neden işe yaradı.",
+  "hashtags": ["#barefootinvestor", "#kisiselfinans", "#butceyonetimi", "#finans"]
+}

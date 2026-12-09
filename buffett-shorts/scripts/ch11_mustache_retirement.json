@@ -1,0 +1,17 @@
+{
+  "id": "ch11_mustache_retirement",
+  "channel": "Channel 1 — Investing & Index Funds (Finance World Lessons)",
+  "title": "He retired from software at 30 with no lottery, no startup exit",
+  "hook_text": "ONE SOFTWARE ENGINEER QUIT WORKING FOR GOOD AT AGE 30 — NO LOTTERY, NO STARTUP EXIT",
+  "research_note": "Verified across Wikipedia, AARP, PBS NewsHour, and multiple business-press profiles of Pete Adeney ('Mr. Money Mustache'), all consistent on the core account. FACTS USED: Adeney and his wife worked as software engineers, saved aggressively, and by around 2005, at age 30, had accumulated roughly $600,000 between them — this figure is reported consistently across secondary sources (not a figure Adeney has published as an audited exact sum), so it is phrased here as 'reportedly' / 'around'. They used that to stop full-time work and now live in Longmont, Colorado on a household budget reported at roughly $25,000 a year (sources vary $24k-$25k; $25,000 used as the safe rounded figure, noted here). In 2011 Adeney started the Mr. Money Mustache blog, which multiple outlets (PBS, AARP, business press) credit as one of the most influential forces in popularizing the modern FIRE (Financial Independence, Retire Early) movement, and he is widely described as one of its best-known public faces — phrased as 'one of the movement's best-known voices' rather than claiming he founded FIRE, since the concept predates his blog (it traces further back to the 1992 book 'Your Money or Your Life'). No claim is made about his current net worth or investment specifics beyond what's publicly and consistently reported.",
+  "scenes": [
+    {"id": "hook", "bg": "icon_x_red", "vo": "One software engineer stopped working for good at age thirty — no lottery, no startup exit.", "on_screen": "RETIRED AT 30. NO LOTTERY. NO STARTUP EXIT."},
+    {"id": "mustache_reveal", "bg": "icon_dollar_teal", "vo": "Pete Adeney and his wife saved aggressively from ordinary engineering salaries, and by 2005 had reportedly saved around six hundred thousand dollars.", "on_screen": "BY 2005: ~$600,000 SAVED — FROM REGULAR SALARIES"},
+    {"id": "the_method", "bg": "icon_check_teal", "vo": "No inheritance, no crypto — just a brutally high savings rate and a refusal to inflate their lifestyle as their income grew.", "on_screen": "THE METHOD: EXTREME SAVINGS RATE, NOT LUCK"},
+    {"id": "the_number", "bg": "icon_dollar_teal", "vo": "Today they live in Colorado on a reported household budget of around twenty-five thousand dollars a year.", "on_screen": "LIVING ON ~$25,000/YEAR — BY CHOICE"},
+    {"id": "final_mustache", "bg": "blank_final", "vo": "His 2011 blog became one of the loudest voices behind the entire FIRE movement — Financial Independence, Retire Early.", "on_screen": "ONE OF THE VOICES THAT BUILT THE FIRE MOVEMENT"}
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "He retired at 30 on a regular engineer's salary. Here's the actual math behind it.",
+  "hashtags": ["#fire", "#financialindependence", "#personalfinance", "#mrmoneymustache"]
+}

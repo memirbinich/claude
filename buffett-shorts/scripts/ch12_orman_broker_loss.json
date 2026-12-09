@@ -1,0 +1,17 @@
+{
+  "id": "ch12_orman_broker_loss",
+  "channel": "Channel 1 — Investing & Index Funds (Finance World Lessons — Mistakes & Comebacks)",
+  "title": "She lost everything to her own broker — then became one",
+  "hook_text": "A BROKER LOST ALL HER SAVINGS IN THREE MONTHS — SHE BECAME ONE OF THE MOST FAMOUS FINANCIAL ADVISORS ALIVE",
+  "research_note": "Verified against Suze Orman's own published account on suzeorman.com (her bio/story pages) plus multiple secondary profiles corroborating the broad arc. FACTS USED: around age 24, while working a service job (sources describe her as a waitress; some profiles also mention a bakery-counter job in the same period — this discrepancy is noted and the script uses 'waitress', the more consistently repeated detail), Orman collected roughly fifty thousand dollars from friends and regular customers who wanted to help her open a restaurant. Her broker at the time put the money into options trading without her understanding the risk, and lost it within about three months; by her own account, the broker had also falsified paperwork suggesting she had the financial standing to bear that risk. She pursued the matter and recovered her money, by her own account with interest. She then became a broker herself, working at Merrill Lynch in the early 1980s before moving to Prudential-Bache Securities in 1983. NOTE ON UNCERTAINTY: sources are not fully consistent on whether she filed her claim/complaint while still employed at Merrill Lynch or after — this script avoids specifying employer-timing detail for the recovery itself to stay within what's consistently corroborated, and states only the sequence (lost money -> recovered it -> became a broker) which all sources agree on.",
+  "scenes": [
+    {"id": "hook", "bg": "icon_dollar_red", "vo": "A broker lost every dollar of her savings in three months — she went on to become one of the most famous financial advisors alive.", "on_screen": "LOST EVERYTHING IN 3 MONTHS — THEN BECAME FAMOUS FOR MONEY ADVICE"},
+    {"id": "orman_reveal", "bg": "scene_orman_portrait", "vo": "In her twenties, while working as a waitress, Suze Orman collected about fifty thousand dollars from friends and customers to open a restaurant.", "on_screen": "AS A WAITRESS: COLLECTED ~$50,000 FOR A RESTAURANT"},
+    {"id": "the_loss", "bg": "icon_x_red", "vo": "Her broker put it all into risky options trades without her understanding, and lost it within three months.", "on_screen": "BROKER GAMBLED IT AWAY. GONE IN 3 MONTHS."},
+    {"id": "the_fightback", "bg": "icon_check_teal", "vo": "She fought to get her money back, and by her own account recovered it with interest.", "on_screen": "SHE FOUGHT BACK — AND GOT IT BACK, WITH INTEREST"},
+    {"id": "final_orman", "bg": "blank_final", "vo": "That loss is what pushed her to become a broker herself — and eventually one of the most recognized voices in personal finance.", "on_screen": "THE LOSS IS WHAT MADE HER BECOME THE EXPERT"}
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "Suze Orman lost her entire savings to a broker — then became one. Here's the real story.",
+  "hashtags": ["#suzeorman", "#personalfinance", "#moneytok", "#financetok"]
+}

@@ -241,6 +241,7 @@ def scene_icon_library():
     icon_card_scene("icon_dollar_red", draw_dollar_icon, MUTED_RED)
     icon_card_scene("icon_dollar_teal", draw_dollar_icon, TEAL)
     icon_card_scene("icon_house_gold", draw_house_icon, GOLD)
+    icon_card_scene("icon_house_red", draw_house_icon, MUTED_RED)
     icon_card_scene("icon_ring_gold", draw_ring_icon, GOLD)
     icon_card_scene("icon_x_red", draw_x_icon, MUTED_RED)
     icon_card_scene("icon_book_gold", draw_book_icon, GOLD)
@@ -266,6 +267,18 @@ def scene_kiyosaki_portrait():
 def scene_hill_portrait():
     img = photo_bg(SOURCE_DIR / "hill_portrait.jpg")
     save(img, BG_DIR / "scene_hill_portrait.png")
+
+
+def scene_ramsey_portrait():
+    img = photo_bg(SOURCE_DIR / "ramsey_portrait.jpg")
+    save(img, BG_DIR / "scene_ramsey_portrait.png")
+
+
+def scene_orman_portrait():
+    img = photo_bg(SOURCE_DIR / "orman_portrait.jpg")
+    save(img, BG_DIR / "scene_orman_portrait.png")
+
+
 
 
 def _render_bar_chart(bars, out_png, title="Annualized return, 2008–2017"):
@@ -345,6 +358,8 @@ def main():
     scene_dalio_portrait()
     scene_kiyosaki_portrait()
     scene_hill_portrait()
+    scene_ramsey_portrait()
+    scene_orman_portrait()
 
 
 if __name__ == "__main__":

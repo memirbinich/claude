@@ -1,0 +1,18 @@
+{
+  "id": "ch10_ramsey_bankruptcy_tr",
+  "channel": "Channel 1 — Investing & Index Funds (Finance World Lessons — Mistakes & Comebacks)",
+  "title": "Borçsuz yaşamayı öğreten adam bir zamanlar iflas etmişti",
+  "hook_text": "MİLYONLARCA İNSANA BORÇSUZ YAŞAMAYI ÖĞRETEN ADAM, BİR ZAMANLAR İFLAS ETTİ",
+  "research_note": "Ramsey Solutions'ın kendi 'Dave's Bankruptcy Story' sayfası, Wikipedia, IBTimes, Benzinga ve White Coat Investor'ın 'iflas eden finans guruları' yazısı üzerinden doğrulandı — temel olgularda hepsi tutarlı. KULLANILAN OLGULAR: 1980'lerin ortasında Dave Ramsey, büyük kısmı kısa vadeli banka kredileriyle finanse edilen, yaklaşık dört milyon dolarlık bir gayrimenkul portföyü kurdu. 1986 Vergi Reformu Yasası gayrimenkul vergi kurallarını değiştirince, kredilerinin büyük bölümünü elinde tutan banka satıldı ve yeni sahip kredileri geri çağırdı; zamanında yeniden finansman sağlayamayınca işi çöktü. Eylül 1988'de (Ramsey'nin kendi anlatımına göre özellikle 23 Eylül 1988) Bölüm 7 iflası başvurusu yaptı — AYNI GÜN bir şerif ailesinin evinden, yeni doğan kızı Rachel'ın odasındaki eşyalar dahil, mobilya haczetmeye geldi. Bu detay doğrudan Ramsey'nin kendi anlatımından geliyor (Ramsey Solutions sitesi, birçok röportajda tekrarlanıyor) ve bağımsız doğrulanmış mahkeme kaydı olarak değil 'kendi anlatımına göre' diye işaretleniyor. İflastan sonra Ramsey, finansal danışmanlık, yazarlık ve radyo üzerinden kendini yeniden inşa etti — borçsuz yaşam mesajının ORİJİNAL planı olduğunu iddia etmiyor; bu mesaj bu deneyimden doğdu, script'in vurguladığı ironi/ders de bu. Dört milyon dolar rakamı denetlenmiş kesin bir mahkeme toplamı olarak değil, tüm kaynaklarda tutarlı şekilde tekrarlanan rakam olarak kullanıldı.",
+  "scenes": [
+    {"id": "hook", "bg": "icon_x_red", "vo": "Milyonlarca insana borçsuz yaşamayı öğreten adam, bir zamanlar kendisi iflas etmişti.", "on_screen": "BORÇSUZ YAŞAM GURUSU — BİR ZAMANLAR İFLAS ETTİ"},
+    {"id": "ramsey_reveal", "bg": "scene_ramsey_portrait", "vo": "1980'lerde Dave Ramsey, neredeyse tamamen kısa vadeli kredilerle, yaklaşık dört milyon dolarlık bir gayrimenkul portföyü kurmuştu.", "on_screen": "1980'LER: ~4.000.000 DOLARLIK GAYRİMENKUL — KISA VADELİ BORÇLA"},
+    {"id": "collapse", "bg": "icon_card_red", "vo": "Kredilerini elinde tutan banka satılınca, yeni sahibi borcu geri çağırdı ve işi çöktü.", "on_screen": "KREDİLER GERİ ÇAĞRILDI. İŞ ÇÖKTÜ."},
+    {"id": "the_day", "bg": "icon_house_red", "vo": "Kendi anlatımına göre, bir şerifin evine eşya haczetmeye geldiği gün Bölüm 7 iflas başvurusu yaptı.", "on_screen": "İFLAS BAŞVURUSU — ŞERİFİN GELDİĞİ GÜN"},
+    {"id": "rebuild", "bg": "icon_check_teal", "vo": "Danışmanlık ve radyo üzerinden kendini yeniden inşa etti, ve o çöküş bugün insanlara borçtan kaçınmayı öğretmesinin sebebi oldu.", "on_screen": "YENİDEN İNŞA ETTİ. DERS ORADAN DOĞDU"},
+    {"id": "final_ramsey", "bg": "blank_final", "vo": "Borçsuz yaşam mesajı bir plan olarak başlamadı — bir iflas olarak başladı.", "on_screen": "MESAJ BİR İFLASLA BAŞLADI"}
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "Dave Ramsey borçsuz yaşam imparatorluğunu 1988'deki kendi iflasının üzerine kurdu. İşte gerçek hikaye.",
+  "hashtags": ["#daveramsey", "#kisiselfinans", "#borçsuzyaşam", "#finans"]
+}
