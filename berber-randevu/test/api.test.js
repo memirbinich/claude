@@ -208,3 +208,35 @@ test('KVKK page is served per business', async () => {
   assert.equal(res.status, 200);
   assert.match(await res.text(), /kvkk\.js/);
 });
+
+test('reminders: day-before and soon mails are sent once, at the right time', async () => {
+  const { db } = require('../src/db');
+  const { sendDueReminders } = require('../src/reminders');
+  const bizId = db.prepare('SELECT id FROM businesses WHERE slug = ?').get(slug).id;
+  const before = fs.readdirSync(process.env.OUTBOX_DIR).length;
+  // Appointment on "day X" at 15:00, booked long ago.
+  const day = '2030-06-10';
+  db.prepare(`INSERT INTO appointments (business_id, service_name, date, start_min, end_min, name, phone, email, token, created_at)
+    VALUES (?, 'Saç', ?, 900, 930, 'Hatırla Beni', '+905551230000', 'hatirla@example.com', 'tok-rem', '2030-06-01 10:00:00')`).run(bizId, day);
+  const count = () => fs.readdirSync(process.env.OUTBOX_DIR).filter((f) => f.includes('hatirla@')).length;
+
+  assert.equal(await sendDueReminders({ date: '2030-06-09', minutes: 10 * 60 }), 0, 'too early (29 h before)');
+  assert.equal(await sendDueReminders({ date: '2030-06-09', minutes: 16 * 60 }), 1, '23 h before → day reminder');
+  assert.equal(await sendDueReminders({ date: '2030-06-09', minutes: 17 * 60 }), 0, 'not twice');
+  assert.equal(await sendDueReminders({ date: '2030-06-10', minutes: 13 * 60 + 30 }), 1, '90 min before → soon reminder');
+  assert.equal(await sendDueReminders({ date: '2030-06-10', minutes: 14 * 60 }), 0, 'not twice');
+  assert.equal(count(), 2);
+  assert.ok(fs.readdirSync(process.env.OUTBOX_DIR).length >= before + 2);
+});
+
+test('no-show blocklist stops online booking after the limit', async () => {
+  resetLimits();
+  const { db } = require('../src/db');
+  const bizId = db.prepare('SELECT id FROM businesses WHERE slug = ?').get(slug).id;
+  const ins = db.prepare("INSERT INTO appointments (business_id, service_name, date, start_min, end_min, name, phone, status, token) VALUES (?, 'Saç', '2020-01-01', 600, 630, 'Gelmez', '+905557770000', 'no_show', ?)");
+  for (let i = 0; i < 3; i++) ins.run(bizId, `tok-ns-${i}`);
+  const { body: svc } = await j(`/api/b/${slug}/services`);
+  const r = await j(`/api/b/${slug}/appointments`, { method: 'POST', body: { serviceId: svc.services[0].id, date: openDay(), time: '17:00', name: 'Gelmez Bey', phone: '05557770000', terms: true } });
+  assert.equal(r.status, 403);
+  assert.match(r.body.error, /işletmeyi arayın/);
+});

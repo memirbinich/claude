@@ -124,4 +124,19 @@ Görüşünüz bizim için çok değerli.</p>${btn(link, 'Değerlendir')}`),
   });
 });
 
-module.exports = { bookingConfirmed, bookingCancelled, reviewRequest, BASE_URL, OUTBOX };
+const reminder = safe(async (biz, a, kind) => {
+  if (!a.email) return;
+  const when = kind === 'day' ? 'yarın' : 'birazdan';
+  const maps = biz.lat != null
+    ? `https://www.google.com/maps/dir/?api=1&destination=${biz.lat},${biz.lng}`
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${biz.name} ${biz.address} ${biz.district} ${biz.city}`)}`;
+  await send(biz, {
+    to: a.email,
+    subject: `Hatırlatma: randevunuz ${when} saat ${toHHMM(a.start_min)} – ${biz.name}`,
+    html: layout(biz, `Randevunuz ${when} ⏰`, `<p>Merhaba ${esc(a.name)}, randevunuzu hatırlatmak istedik.</p>${detailsTable(a)}
+<p style="font-size:13px;color:#555">Gelemeyecekseniz lütfen iptal edin, başka bir müşterimize yer açılsın.</p>
+${btn(maps, 'Yol tarifi', '#16181d')}${btn(`${BASE_URL}/r/${a.token}`, 'Randevuyu görüntüle / iptal et')}`),
+  });
+});
+
+module.exports = { reminder, bookingConfirmed, bookingCancelled, reviewRequest, BASE_URL, OUTBOX };

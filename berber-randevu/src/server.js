@@ -145,6 +145,10 @@ app.post('/api/b/:slug/appointments', rateLimit('book', 8, 10 * 60e3), loadBiz, 
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return bad(res, 'E-posta adresi geçersiz');
   if (!b.terms) return bad(res, 'Randevu koşullarını kabul etmelisiniz');
   if (b.website) return bad(res, 'Geçersiz istek'); // honeypot
+  if (req.biz.no_show_limit > 0) {
+    const misses = db.prepare("SELECT COUNT(*) n FROM appointments WHERE business_id = ? AND phone = ? AND status = 'no_show'").get(req.biz.id, phone).n;
+    if (misses >= req.biz.no_show_limit) return bad(res, 'Bu numarayla online randevu alınamıyor. Lütfen randevu için işletmeyi arayın.', 403);
+  }
 
   const start = toMin(b.time);
   let appt;
@@ -256,13 +260,14 @@ app.post('/api/admin/password', requireAdmin, rateLimit('pw', 10, 15 * 60e3), (r
 
 app.get('/api/admin/me', requireAdmin, (req, res) => {
   const b = req.biz;
-  res.json({ ok: true, business: { ...publicBiz(b), ownerEmail: b.owner_email, capacity: b.capacity, minNotice: b.min_notice, weakPassword: Boolean(b.weak_password) } });
+  res.json({ ok: true, business: { ...publicBiz(b), ownerEmail: b.owner_email, capacity: b.capacity, minNotice: b.min_notice, reminders: Boolean(b.reminders), noShowLimit: b.no_show_limit, weakPassword: Boolean(b.weak_password) } });
 });
 
 app.get('/api/admin/appointments', requireAdmin, (req, res) => {
   const from = isDate(req.query.from) ? req.query.from : nowLocal().date;
   const to = isDate(req.query.to) ? req.query.to : addDays(from, 0);
-  const rows = db.prepare('SELECT * FROM appointments WHERE business_id = ? AND date BETWEEN ? AND ? ORDER BY date, start_min').all(req.biz.id, from, to);
+  const rows = db.prepare(`SELECT a.*, (SELECT COUNT(*) FROM appointments x WHERE x.business_id = a.business_id AND x.phone = a.phone AND a.phone != '-'
+      AND x.status = 'no_show') AS no_shows FROM appointments a WHERE a.business_id = ? AND a.date BETWEEN ? AND ? ORDER BY a.date, a.start_min`).all(req.biz.id, from, to);
   const blocks = db.prepare('SELECT id, date, start_min, end_min, reason FROM blocks WHERE business_id = ? AND date BETWEEN ? AND ? ORDER BY date, start_min').all(req.biz.id, from, to);
   res.json({ ok: true, appointments: rows.map(apptView), blocks: blocks.map((x) => ({ ...x, start: toHHMM(x.start_min), end: toHHMM(x.end_min) })) });
 });
@@ -356,11 +361,11 @@ app.put('/api/admin/business', requireAdmin, (req, res) => {
   const accent = /^#[0-9a-f]{6}$/i.test(b.accent || '') ? b.accent : req.biz.accent;
   db.prepare(`UPDATE businesses SET name=?, tagline=?, about=?, phone=?, whatsapp=?, address=?, city=?, district=?, lat=?, lng=?, owner_email=?,
     instagram=?, terms=?, accent=?, hours_json=?, slot_interval=?, booking_days=?, capacity=?, min_notice=?,
-    public_email=?, legal_name=?, retention_months=? WHERE id=?`).run(
+    public_email=?, legal_name=?, retention_months=?, reminders=?, no_show_limit=? WHERE id=?`).run(
     clean(b.name, 80) || req.biz.name, clean(b.tagline, 160), clean(b.about, 2000), clean(b.phone, 20), clean(b.whatsapp, 20), clean(b.address, 200),
     clean(b.city, 60), clean(b.district, 60), float(b.lat), float(b.lng), clean(b.ownerEmail, 120), clean(b.instagram, 60), clean(b.terms, 1000), accent,
     JSON.stringify(hours), num(b.slotInterval, 30, 5, 120), num(b.bookingDays, 14, 1, 60), num(b.capacity, 1, 1, 20), num(b.minNotice, 30, 0, 1440),
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean(b.publicEmail, 120)) ? clean(b.publicEmail, 120) : '', clean(b.legalName, 160), num(b.retentionMonths, 12, 1, 120), req.biz.id);
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean(b.publicEmail, 120)) ? clean(b.publicEmail, 120) : '', clean(b.legalName, 160), num(b.retentionMonths, 12, 1, 120), b.reminders === false ? 0 : 1, num(b.noShowLimit, 3, 0, 20), req.biz.id);
   res.json({ ok: true });
 });
 

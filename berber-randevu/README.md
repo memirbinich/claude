@@ -82,6 +82,13 @@ OWNER_EMAIL=adresiniz@gmail.com
 - Herhangi bir Node sunucusunda (VPS, Render, Railway, Fly.io…) `npm start` ile çalışır. `data/` klasörü kalıcı diskte olmalı (veritabanı ve e-posta kutusu burada).
 - HTTPS arkasında çalıştırın (Nginx / Caddy ya da platformun kendi HTTPS'i).
 
+## Hatırlatmalar ve gelmeyen müşteriler
+
+- Müşteriye randevudan **1 gün** ve **2 saat önce** hatırlatma e-postası (yol tarifi + iptal bağlantısıyla). Her biri bir kez gider;
+  son dakika alınan randevularda anlamsız hatırlatma gönderilmez. Panelden kapatılabilir.
+- Panelde "Gelmedi" işaretlenen müşterinin yanında **"⚠ N kez gelmedi"** uyarısı görünür.
+- Belirli sayıda (varsayılan 3) gelmeyen numara online randevu alamaz, "işletmeyi arayın" mesajı görür. 0 yapılırsa kapanır.
+
 ## Güvenlik
 
 - Panel şifreleri `scrypt` ile saklanır; en az 10 karakter, harf + rakam, yaygın şifreler reddedilir

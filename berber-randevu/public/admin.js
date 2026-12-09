@@ -138,7 +138,8 @@ function apptRow(a) {
   return `<div class="appt" style="${a.status === 'cancelled' ? 'opacity:.5' : ''}">
     <div><div class="t">${a.start}</div><div class="small muted">${a.end}</div></div>
     <div style="min-width:0">
-      <div><b>${esc(a.name)}</b> <span class="badge ${a.status}">${STATUS[a.status]}</span></div>
+      <div><b>${esc(a.name)}</b> <span class="badge ${a.status}">${STATUS[a.status]}</span>
+        ${a.no_shows ? `<span class="badge no_show" title="Bu numara daha önce randevusuna gelmedi">⚠ ${a.no_shows} kez gelmedi</span>` : ''}</div>
       <div class="small muted">${esc(a.service_name)} · ${money(a.price)}</div>
       <div class="small">${tel !== '-' ? `<a href="tel:${esc(tel)}">${esc(a.phone)}</a> · <a href="https://wa.me/${esc(tel.replace(/\D/g, ''))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
         ${a.email ? ` · ${esc(a.email)}` : ''}</div>
@@ -221,6 +222,9 @@ function renderSettings() {
           ${f('sDays', 'Kaç gün ileriye randevu', me.bookingDays, 'number', 'min="1" max="60"')}
           ${f('sCapacity', 'Aynı anda kaç müşteri (koltuk)', me.capacity, 'number', 'min="1" max="20"')}
           ${f('sNotice', 'En az kaç dk önceden', me.minNotice, 'number', 'min="0"')}
+          <div><label class="check" style="margin-top:38px"><input type="checkbox" id="sReminders" ${me.reminders ? 'checked' : ''}>
+            <span>Hatırlatma e-postaları (1 gün ve 2 saat önce)</span></label></div>
+          ${f('sNoShow', 'Kaç kez gelmeyen online randevu alamasın (0 = kapalı)', me.noShowLimit, 'number', 'min="0" max="20"')}
           ${f('sRetention', 'Müşteri verisi kaç ay saklansın (KVKK)', me.retentionMonths, 'number', 'min="1" max="120"')}
         </div>
       </div>
@@ -240,7 +244,7 @@ function renderSettings() {
         body: {
           name: v('sName'), tagline: v('sTagline'), about: v('sAbout'), phone: v('sPhone'), whatsapp: v('sWhatsapp'), address: v('sAddress'),
           district: v('sDistrict'), city: v('sCity'), lat: v('sLat'), lng: v('sLng'), instagram: v('sInstagram'), ownerEmail: v('sEmail'),
-          accent: v('sAccent'), terms: v('sTerms'), hours, legalName: v('sLegal'), publicEmail: v('sPublicEmail'), retentionMonths: v('sRetention'), slotInterval: v('sInterval'), bookingDays: v('sDays'), capacity: v('sCapacity'), minNotice: v('sNotice'),
+          accent: v('sAccent'), terms: v('sTerms'), hours, legalName: v('sLegal'), publicEmail: v('sPublicEmail'), retentionMonths: v('sRetention'), reminders: $('#sReminders').checked, noShowLimit: v('sNoShow'), slotInterval: v('sInterval'), bookingDays: v('sDays'), capacity: v('sCapacity'), minNotice: v('sNotice'),
         },
       });
       toast('Kaydedildi');

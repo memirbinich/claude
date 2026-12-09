@@ -98,6 +98,11 @@ addColumn('businesses', 'retention_months', 'INTEGER NOT NULL DEFAULT 12');
 addColumn('businesses', 'public_email', "TEXT DEFAULT ''");
 addColumn('businesses', 'legal_name', "TEXT DEFAULT ''");
 addColumn('appointments', 'anonymized', 'INTEGER NOT NULL DEFAULT 0');
+addColumn('appointments', 'reminded_day', 'INTEGER NOT NULL DEFAULT 0');
+addColumn('appointments', 'reminded_soon', 'INTEGER NOT NULL DEFAULT 0');
+addColumn('businesses', 'reminders', 'INTEGER NOT NULL DEFAULT 1');
+addColumn('businesses', 'no_show_limit', 'INTEGER NOT NULL DEFAULT 3');
+db.exec('CREATE INDEX IF NOT EXISTS idx_appt_phone ON appointments(business_id, phone)');
 
 /** Run fn inside a write transaction (serialises concurrent bookings). */
 function tx(fn) {

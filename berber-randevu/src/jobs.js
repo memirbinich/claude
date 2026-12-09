@@ -25,6 +25,17 @@ function every(ms, fn, name) {
 
 let lastBackupDay = '';
 function start() {
+  const { sendDueReminders } = require('./reminders');
+  let busy = false;
+  setInterval(async () => {
+    if (busy) return;
+    busy = true;
+    try {
+      const n = await sendDueReminders();
+      if (n) console.log(`[hatırlatma] ${n} e-posta gönderildi`);
+    } catch (e) { console.error('[hatırlatma] hata:', e.message); } finally { busy = false; }
+  }, 5 * 60e3).unref();
+
   // Check every 10 minutes; take one backup per calendar day.
   every(10 * 60e3, () => {
     const day = new Date().toISOString().slice(0, 10);
