@@ -99,3 +99,39 @@ altyazı, sahne/ikon/ürün/timeline şablonları). `note_icon`, `product_image`
 `price_tag`, `timeline` alanları bu proje için kullanılmayabilir ama
 pipeline'da zararsız — kullanılacaksa (ör. bir rakam karşılaştırması için
 "timeline" tarzı bir animasyon) olduğu gibi çalışır.
+
+## TTS — güncel durum (bu oturumda değişti)
+
+Yukarıdaki edge-tts planı bu ortamda ÇALIŞMIYOR: edge-tts WebSocket upgrade
+kullanıyor, bu proxy'de WebSocket upgrade desteklenmiyor (rapor edilir,
+etrafından dolanılmaz). Kullanıcı kendi VO'sunu sağlamadığında/ElevenLabs'e
+yapıştırmadığında varsayılan üretim yolu artık `tools/synthesize_vo.py`
+(Piper, yerel/offline/ücretsiz): İngilizce `en_US-ryan-high`, Türkçe
+`tr_TR-dfki-medium` (`.tts_models/`, gitignore'da — model dosyaları commit
+edilmez). Kullanım: `python3 tools/synthesize_vo.py <video_id>` (id `_tr` ile
+bitiyorsa otomatik TR modeli seçer) — audio/vo/<id>.mp3 üretir, render.py'nin
+sessizlik-tabanlı senkronuyla uyumlu ~0.9sn sahne arası sessizlik bırakır.
+
+## Yayın paketi — HER yeni bölüm için otomatik (bu oturumda eklendi)
+
+Kullanıcı iste­di: her yeni bölüm (EN+TR) render edildikten sonra, SORULMADAN,
+şu üçü de otomatik üretilir:
+
+1. **Başlık önerisi** — YouTube Shorts VE TikTok için ayrı ayrı, ilk ~40
+   karakterde merak/çelişki kuran bir hook ("X yaptı... ama Y oldu" tarzı),
+   videonun içeriğiyle birebir örtüşen (yanıltıcı başlık YASAK — izlenme
+   süresini düşürüp algoritmayı cezalandırır). EN+TR ayrı yazılır, birebir
+   çeviri değil, her dilde kendi başına çalışan bir hook olmalı.
+2. **Hashtag seti** — geniş/trend (ör. #moneytok #financetok #personalfinance)
+   + konuya özel (ör. #robertkiyosaki #richdadpoordad) karışımı, 4-6 etiket.
+   Trend etiketler zamanla değişir — her seferinde körü körüne aynı listeyi
+   kopyalamak yerine, büyük bir kampanya öncesi hızlı bir WebSearch ile hâlâ
+   aktif olup olmadığı teyit edilir.
+3. **Thumbnail** — `tools/make_thumbnails.py` (gerçek kaynak fotoğraf/portre
+   üzerine koca kalın başlık + köşede renkli "damga" rozeti, ör. "BANKRUPT",
+   "MYTH?"). Yeni bölüm eklerken bu script'e yeni bir `make(...)` çağrısı
+   eklenir (id, portre/fotoğraf dosyası, headline, damga metni). Çıktı:
+   `assets/thumbnails/<id>.png` (1080x1920, Shorts/TikTok kapak oranı).
+
+Bu üçü de episode'un render'ı tamamlandıktan HEMEN SONRA, kullanıcı ayrıca
+istemeden yapılır ve kullanıcıya iletilir.
