@@ -35,6 +35,7 @@ WIDTH, HEIGHT, FPS = 1080, 1920, 30
 WORDS_PER_SEC = 2.5
 MIN_SCENE_DUR = 1.2
 SCENE_GAP = 0.12  # sahneler arası küçük nefes payı (sn)
+SPEECH_SPEEDUP = 1.12  # video "yavaş" geri bildirimi üzerine: tüm VO sesi bu kadar hızlandırılır (pitch korunur, atempo)
 
 DEFAULT_VOICE = "tr-TR-AhmetNeural"
 TTS_RATE = "+8%"
@@ -311,6 +312,23 @@ def synthesize_scene_vo(text: str, out_mp3: Path, out_srt: Path, voice: str):
     return False, False
 
 
+def speed_up_audio(path: Path, factor: float):
+    """Verilen ses dosyasını, perdeyi bozmadan (atempo) factor kadar hızlandırıp
+    yerine yazar. "Video çok yavaş" geri bildirimi üzerine eklendi — TTS motoru
+    ne olursa olsun (gTTS'in sabit bir hız parametresi yok) konuşma hızını
+    aynı şekilde artırmak için burada, süre/zamanlama hesaplanmadan ÖNCE
+    uygulanır, böylece tüm sahne süreleri zaten hızlandırılmış sesten çıkar."""
+    if factor == 1.0:
+        return
+    tmp_out = path.with_suffix(".sped.mp3")
+    run([
+        "ffmpeg", "-y", "-i", str(path),
+        "-filter:a", f"atempo={factor:.4f}",
+        str(tmp_out),
+    ])
+    tmp_out.replace(path)
+
+
 def make_silence(out_path: Path, duration: float):
     run([
         "ffmpeg", "-y", "-f", "lavfi",
@@ -385,13 +403,16 @@ def build_scene_audio_and_timing(video_id: str, data: dict, tmp_dir: Path):
         out_srt = tmp_dir / f"vo_scene{i:02d}.srt"
         ok, has_word_timing = synthesize_scene_vo(text, out_mp3, out_srt, voice)
         if ok:
+            speed_up_audio(out_mp3, SPEECH_SPEEDUP)
             dur = ffprobe_duration(out_mp3)
             words = parse_srt_word_boundaries(out_srt) if has_word_timing else []
-            if not words:
+            if words:
+                words = [(a / SPEECH_SPEEDUP, b / SPEECH_SPEEDUP, w) for a, b, w in words]
+            else:
                 words = estimate_word_boundaries(text, dur)
         else:
             word_count = max(len(text.split()), 1)
-            dur = max(word_count / WORDS_PER_SEC, MIN_SCENE_DUR)
+            dur = max(word_count / WORDS_PER_SEC, MIN_SCENE_DUR) / SPEECH_SPEEDUP
             make_silence(out_mp3, dur)
             words = estimate_word_boundaries(text, dur)
         scene_files.append((out_mp3, dur, words))
@@ -634,7 +655,82 @@ def build_timeline_scene_video(duration, out_path):
     run(cmd)
 
 
-def build_scene_video(clip_path, duration, out_path, product_image=None, note_icon=None, timeline=False):
+DRAWTEXT_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"  # Türkçe karakterleri (ç,ş,ı,ğ,ü,ö) düzgün çizer
+
+
+def _drawtext_escape(text: str) -> str:
+    return (
+        text.replace("\\", "\\\\\\\\")
+        .replace("'", "’")
+        .replace(":", "\\:")
+        .replace(",", "\\,")
+    )
+
+
+def build_nota_recap_scene_video(stages, duration, out_path):
+    """Nota piramidi özet sahnesi: üst nota -> kalp notası -> dip nota
+    arasında kendi Türkçe adlandırmamızı (literal 'top/middle/base' değil)
+    koruyarak soldan kaydırmalı (slide) geçiş yapan 3 kart. `stages`:
+    [(etiket, nota_metni), ...] — script'teki ilgili sahnelerin on_screen
+    metninden türetilir, burada yeni bir kalıcılık/nota iddiası ÜRETİLMEZ,
+    sadece daha önce script'te zaten var olan nota listesini tekrar özetler."""
+    overlap = 0.35
+    n = max(len(stages), 1)
+    seg_len = duration / n + overlap
+    nframes = max(int(round(seg_len * FPS)), 1)
+
+    cmd = ["ffmpeg", "-y"]
+    for _ in stages:
+        cmd += ["-loop", "1", "-i", str(STAGE_BG)]
+
+    seg_outs = []
+    filter_parts = []
+    for i, (label, notes) in enumerate(stages):
+        label_e = _drawtext_escape(label)
+        notes_e = _drawtext_escape(notes)
+        bgc = (
+            f"[{i}:v]scale={WIDTH}:{HEIGHT},"
+            f"zoompan=z='min(zoom+0.0006,1.07)':d={nframes}:s={WIDTH}x{HEIGHT}:fps={FPS}[bgi{i}]"
+        )
+        txt = (
+            f"[bgi{i}]drawtext=fontfile={DRAWTEXT_FONT}:text='{label_e}':"
+            f"fontcolor=0x33C8FF:fontsize=70:x=(w-text_w)/2:y=h*0.42-80,"
+            f"drawtext=fontfile={DRAWTEXT_FONT}:text='{notes_e}':"
+            f"fontcolor=white:fontsize=42:x=(w-text_w)/2:y=h*0.42+30[seg{i}]"
+        )
+        filter_parts.append(f"{bgc};{txt}")
+        seg_outs.append(f"[seg{i}]")
+
+    xfade_chain = []
+    cur_label = seg_outs[0]
+    cur_total = seg_len
+    for i in range(1, len(seg_outs)):
+        offset = cur_total - overlap
+        out_label = f"[x{i}]" if i < len(seg_outs) - 1 else "[v]"
+        xfade_chain.append(
+            f"{cur_label}{seg_outs[i]}xfade=transition=slideleft:duration={overlap:.3f}:offset={offset:.3f}{out_label}"
+        )
+        cur_total = cur_total + seg_len - overlap
+        cur_label = out_label
+
+    if len(seg_outs) == 1:
+        filter_complex = ";".join(filter_parts) + f";{seg_outs[0]}copy[v]"
+    else:
+        filter_complex = ";".join(filter_parts) + ";" + ";".join(xfade_chain)
+
+    cmd += [
+        "-filter_complex", filter_complex, "-map", "[v]",
+        "-t", f"{duration:.3f}", "-r", str(FPS), "-an",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+        str(out_path),
+    ]
+    run(cmd)
+
+
+def build_scene_video(clip_path, duration, out_path, product_image=None, note_icon=None, timeline=False, nota_recap=None):
+    if nota_recap:
+        build_nota_recap_scene_video(nota_recap, duration, out_path)
+        return
     if timeline:
         build_timeline_scene_video(duration, out_path)
         return
@@ -700,7 +796,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Caption,{FONT_NAME},62,&H00FFFFFF,&H00999999,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,4,0,5,{CAPTION_MARGIN_L},{CAPTION_MARGIN_R},0,1
+Style: Caption,{FONT_NAME},62,&H00FFFFFF,&H00999999,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,4,0,2,{CAPTION_MARGIN_L},{CAPTION_MARGIN_R},{CAPTION_MARGIN_V_FROM_BOTTOM},1
 Style: OnScreen,{FONT_NAME},56,&H00FFFFFF,&H000000FF,&H80000000,&H00000000,1,0,0,0,100,100,0,0,3,20,0,8,60,60,{on_screen_marginv},1
 Style: Hook,{FONT_NAME},78,&H0033C8FF,&H000000FF,&H00101018,&H00000000,1,0,0,0,100,100,0,0,1,6,2,5,60,{CAPTION_MARGIN_R},0,1
 Style: PriceTag,{FONT_NAME},44,&H00102030,&H000000FF,&H1400D4FF,&H00000000,1,0,0,0,100,100,0,0,3,18,0,7,40,40,140,1
@@ -955,8 +1051,9 @@ def render_video(video_id: str, json_path: Path):
             product_image = st.scene.get("product_image")
             note_icon = st.scene.get("note_icon")
             timeline = bool(st.scene.get("timeline"))
+            nota_recap = st.scene.get("nota_recap")
             seg_path = tmp_dir / f"scene_{st.index:02d}.mp4"
-            build_scene_video(clip_path, st.duration, seg_path, product_image=product_image, note_icon=note_icon, timeline=timeline)
+            build_scene_video(clip_path, st.duration, seg_path, product_image=product_image, note_icon=note_icon, timeline=timeline, nota_recap=nota_recap)
             scene_video_paths.append(seg_path)
 
         concat_list = tmp_dir / "concat.txt"
