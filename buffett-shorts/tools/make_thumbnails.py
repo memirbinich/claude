@@ -107,6 +107,26 @@ def make(video_id, photo_file, headline, stamp_text, stamp_color=MUTED_RED):
 
 def main():
     make(
+        "ch1_index_fund_bet", "buffett_portrait.jpg",
+        "He Bet $1,000,000 Against Wall Street",
+        "HE WON", stamp_color=TEAL,
+    )
+    make(
+        "ch2_credit_card_18pct", "buffett_portrait.jpg",
+        "His Credit Card Warning Will Shock You",
+        "18%", stamp_color=MUTED_RED,
+    )
+    make(
+        "ch3_mcdonalds_breakfast", "buffett_portrait.jpg",
+        "The Market Decided His Breakfast",
+        "$150B+", stamp_color=GOLD,
+    )
+    make(
+        "ch4_1958_house", "buffett_portrait.jpg",
+        "He Never Left This $31,500 House",
+        "$150B+", stamp_color=GOLD,
+    )
+    make(
         "ch8_kiyosaki_bankruptcy", "kiyosaki_portrait.jpg",
         "His Company Went Bankrupt — Owing $24M",
         "BANKRUPT", stamp_color=MUTED_RED,
