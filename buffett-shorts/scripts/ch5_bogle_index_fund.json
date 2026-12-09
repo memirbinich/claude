@@ -1,0 +1,42 @@
+{
+  "id": "ch5_bogle_index_fund",
+  "channel": "Channel 1 — Investing & Index Funds (Finance World Lessons)",
+  "title": "The 'failure' that became the biggest idea in investing",
+  "hook_text": "IN 1976, WALL STREET CALLED THIS MAN'S IDEA A COMPLETE FAILURE — HE WAS RIGHT AND THEY WERE WRONG",
+  "research_note": "Verified via CNBC (2018/2019 coverage of Buffett's tributes to Bogle), Commoncog's case study on Vanguard's founding, and Investopedia/Fool.com background pieces. John Bogle founded The Vanguard Group in 1974 and launched the First Index Investment Trust in 1976 (precursor to the Vanguard 500 Index Fund) — it raised far less money than hoped and was widely mocked on Wall Street, nicknamed 'Bogle's Folly.' Buffett's praise is well-documented and directly quoted: at Berkshire's 2017 annual meeting he said Bogle 'has done probably more for the American investor than any man in the country,' and in his 2016 shareholder letter wrote that if a statue is ever erected to honor the person who has done the most for American investors, 'the hands-down choice should be Jack Bogle.' Bogle died in January 2019 at age 89. NOT used: a specific dollar figure for current total index-fund assets, since estimates vary by source and date — kept to the general 'trillions' framing, which is consistent across sources.",
+  "scenes": [
+    {
+      "id": "hook",
+      "bg": "scene_hook",
+      "vo": "In 1976, Wall Street mocked one man's idea as a total failure.",
+      "on_screen": "1976: WALL STREET CALLED THIS \"A FAILURE\""
+    },
+    {
+      "id": "bogle_launch",
+      "bg": "scene_bogle_portrait",
+      "vo": "John Bogle launched the first index fund for everyday investors, and almost nobody bought it.",
+      "on_screen": "JOHN BOGLE: FIRST INDEX FUND FOR EVERYDAY INVESTORS"
+    },
+    {
+      "id": "mocked",
+      "bg": "icon_x_red",
+      "vo": "Critics on Wall Street called it Bogle's Folly, a bet that you can't beat the market, so don't even try.",
+      "on_screen": "CRITICS CALLED IT \"BOGLE'S FOLLY\""
+    },
+    {
+      "id": "buffett_tribute",
+      "bg": "scene_buffett_portrait",
+      "vo": "Warren Buffett later said that if investors ever built a statue, it should be of Bogle, not him.",
+      "on_screen": "BUFFETT: \"THE STATUE SHOULD BE OF BOGLE\""
+    },
+    {
+      "id": "final_bogle",
+      "bg": "blank_final",
+      "vo": "Today, index funds hold trillions of dollars for ordinary investors who were told it would never work.",
+      "on_screen": "TODAY: TRILLIONS INVESTED IN INDEX FUNDS"
+    }
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "The index fund was mocked as 'Bogle's Folly.' Warren Buffett says he deserves a statue.",
+  "hashtags": ["#warrenbuffett", "#indexfunds", "#johnbogle", "#investing"]
+}

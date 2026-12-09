@@ -1,0 +1,36 @@
+{
+  "id": "ch7_kiyosaki_rich_dad_poor_dad",
+  "channel": "Channel 1 — Investing & Index Funds (Finance World Lessons)",
+  "title": "The one-sentence definition that made a finance book sell 40 million copies",
+  "hook_text": "ONE FINANCE BOOK SOLD OVER FORTY MILLION COPIES BY REDEFINING ONE WORD: ASSET",
+  "research_note": "IMPORTANT CAVEAT, handled deliberately: 'Rich Dad Poor Dad' (1997) by Robert Kiyosaki frames its lesson around two father figures — his own father ('poor dad') and a friend's father ('rich dad'). The real-world existence of 'rich dad' as a single, identifiable person is disputed: Kiyosaki's own public statements about him have shifted over time (in one interview he compared 'Rich Dad' to Harry Potter), and journalist John T. Reed has published criticism concluding the character may be fictional or composite. Because this could not be independently verified, this script makes NO claim that 'rich dad' was a real, specific person and tells NO biographical two-dads story — it sticks only to the book's actual, verifiable content: the asset/liability definitions and the 'your house is probably a liability' argument, which are directly and accurately quoted from the book itself, attributed to Kiyosaki as the book's author. The '40 million+ copies' figure is the widely-cited publisher/author figure repeated across many outlets; it is not independently audited sales data, so it is phrased as a commonly cited estimate. No photo of Kiyosaki used — the visuals stick to icon cards illustrating the concept itself, not a biography.",
+  "scenes": [
+    {
+      "id": "hook",
+      "bg": "icon_book_gold",
+      "vo": "One finance book sold over forty million copies by saying the rich don't work for money.",
+      "on_screen": "40M+ COPIES SOLD. ONE SIMPLE IDEA."
+    },
+    {
+      "id": "kiyosaki_lesson",
+      "bg": "icon_book_gold",
+      "vo": "In Rich Dad Poor Dad, Robert Kiyosaki defined an asset as anything that puts money in your pocket, and a liability as anything that takes it out.",
+      "on_screen": "ASSET: PUTS MONEY IN. LIABILITY: TAKES IT OUT."
+    },
+    {
+      "id": "house_liability",
+      "bg": "icon_house_gold",
+      "vo": "He argued most people call their house an asset, when for most owners it's actually a liability.",
+      "on_screen": "\"YOUR HOUSE IS PROBABLY A LIABILITY\""
+    },
+    {
+      "id": "final_kiyosaki",
+      "bg": "icon_check_teal",
+      "vo": "Buy things that pay you, and skip the ones that just cost you.",
+      "on_screen": "BUY WHAT PAYS YOU. SKIP WHAT COSTS YOU."
+    }
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "The asset vs. liability definition that made Rich Dad Poor Dad a bestseller.",
+  "hashtags": ["#richdadpoordad", "#personalfinance", "#investing", "#moneytips"]
+}

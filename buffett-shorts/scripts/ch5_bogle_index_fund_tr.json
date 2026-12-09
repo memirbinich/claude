@@ -1,0 +1,42 @@
+{
+  "id": "ch5_bogle_index_fund_tr",
+  "channel": "Channel 1 — Investing & Index Funds (Finance World Lessons) (Türkçe)",
+  "title": "Yatırımcılık tarihinin en büyük fikri haline gelen 'başarısızlık'",
+  "hook_text": "1976'DA WALL STREET BU ADAMIN FİKRİNİ TAM BİR BAŞARISIZLIK OLARAK NİTELENDİRDİ — HAKLI OLAN OYDU",
+  "research_note": "ch5_bogle_index_fund ile aynı doğrulanmış kaynaklar ve alıntılar (CNBC, Commoncog, Fool.com) — sadece VO ve ekran metni Türkçeye çevrildi, iddialarda değişiklik yok.",
+  "scenes": [
+    {
+      "id": "hook",
+      "bg": "scene_hook",
+      "vo": "1976'da Wall Street bir adamın fikrini tam bir başarısızlık diye alaya aldı.",
+      "on_screen": "1976: WALL STREET BUNU \"BAŞARISIZLIK\" DEDİ"
+    },
+    {
+      "id": "bogle_launch",
+      "bg": "scene_bogle_portrait",
+      "vo": "John Bogle sıradan yatırımcılar için ilk endeks fonunu çıkardı, ama neredeyse hiç kimse almadı.",
+      "on_screen": "JOHN BOGLE: SIRADAN YATIRIMCI İÇİN İLK ENDEKS FONU"
+    },
+    {
+      "id": "mocked",
+      "bg": "icon_x_red",
+      "vo": "Wall Street'teki eleştirmenler buna Bogle'ın Aptallığı dedi, piyasayı yenemezsin öyleyse deneme bile diyorlardı.",
+      "on_screen": "ELEŞTİRMENLER: \"BOGLE'IN APTALLIĞI\""
+    },
+    {
+      "id": "buffett_tribute",
+      "bg": "scene_buffett_portrait",
+      "vo": "Warren Buffett daha sonra, yatırımcılar bir heykel dikecekse bunun kendisine değil Bogle'a ait olması gerektiğini söyledi.",
+      "on_screen": "BUFFETT: \"HEYKEL BOGLE'A AİT OLMALI\""
+    },
+    {
+      "id": "final_bogle",
+      "bg": "blank_final",
+      "vo": "Bugün endeks fonları, hiç işe yaramaz denilen sıradan yatırımcıların trilyonlarca dolarını tutuyor.",
+      "on_screen": "BUGÜN: TRİLYONLARCA DOLAR ENDEKS FONUNDA"
+    }
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "Endeks fonuna önceden 'Bogle'ın Aptallığı' dediler. Buffett'a göre heykel ona ait olmalı.",
+  "hashtags": ["#warrenbuffett", "#endeksfon", "#yatirim", "#kisiselfinans"]
+}

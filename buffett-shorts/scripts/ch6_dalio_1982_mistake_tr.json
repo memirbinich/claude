@@ -1,0 +1,42 @@
+{
+  "id": "ch6_dalio_1982_mistake_tr",
+  "channel": "Channel 1 — Investing & Index Funds (Finance World Lessons — Mistakes & Comebacks) (Türkçe)",
+  "title": "Ray Dalio'yu neredeyse bitiren tahmin",
+  "hook_text": "1982'DE BİR YATIRIMCI TAHMİNİNDEN O KADAR EMİNDİ Kİ ULUSAL TELEVİZYONA ÇIKIP SÖYLEDİ — TAMAMEN YANILMIŞTI",
+  "research_note": "ch6_dalio_1982_mistake ile aynı doğrulanmış kaynaklar ve alıntılar (CNBC, Dalio'nun kendi kitabı 'Principles') — sadece VO ve ekran metni Türkçeye çevrildi, iddialarda değişiklik yok. 'İflas etti' yerine 'her şeyini kaybetti' ifadesi kullanıldı (kaynaklar resmi iflas başvurusu değil, finansal çöküş olduğunu belirtiyor).",
+  "scenes": [
+    {
+      "id": "hook",
+      "bg": "scene_hook",
+      "vo": "1982'de bir yatırımcı tahmininden o kadar emindi ki ulusal televizyona çıkıp söyledi.",
+      "on_screen": "1982: TELEVİZYONA ÇIKIP KRİZ ÇAĞRISI YAPTI"
+    },
+    {
+      "id": "dalio_wrong",
+      "bg": "scene_dalio_portrait",
+      "vo": "Ray Dalio, Meksika borcunu ödeyemeyince büyük bir ekonomik çöküş öngördü, ve tamamen yanıldı.",
+      "on_screen": "RAY DALIO'NUN TAHMİNİ: TAMAMEN YANLIŞ"
+    },
+    {
+      "id": "broke",
+      "bg": "icon_x_red",
+      "vo": "Şirketi neredeyse tüm müşterilerini kaybetti, ve o bile geçinmek için babasından borç almak zorunda kaldı.",
+      "on_screen": "NEREDEYSE HER ŞEYİ KAYBETTİ. BABASINDAN BORÇ ALDI."
+    },
+    {
+      "id": "lesson",
+      "bg": "icon_check_teal",
+      "vo": "Daha sonra her şeyini kaybetmenin başına gelen en iyi şeylerden biri olduğunu söyledi, çünkü ona alçakgönüllülüğü öğretti.",
+      "on_screen": "\"BAŞIMA GELEN EN İYİ ŞEYLERDEN BİRİ\""
+    },
+    {
+      "id": "final_dalio",
+      "bg": "blank_final",
+      "vo": "O başarısızlık, dünyanın en büyük hedge fonlarından birinin arkasındaki süreci inşa etti.",
+      "on_screen": "O BAŞARISIZLIK DÜNYANIN EN BÜYÜK HEDGE FONUNU İNŞA ETTİ"
+    }
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "Ray Dalio televizyona çıktı, kriz dedi, tamamen yanıldı. Sonrasında olanlar.",
+  "hashtags": ["#raydalio", "#yatirim", "#kisiselfinans", "#bridgewater"]
+}

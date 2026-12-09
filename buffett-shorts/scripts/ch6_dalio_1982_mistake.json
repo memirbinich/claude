@@ -1,0 +1,42 @@
+{
+  "id": "ch6_dalio_1982_mistake",
+  "channel": "Channel 1 — Investing & Index Funds (Finance World Lessons — Mistakes & Comebacks)",
+  "title": "The prediction that nearly destroyed Ray Dalio",
+  "hook_text": "IN 1982, ONE INVESTOR WAS SO SURE OF HIS PREDICTION, HE WENT ON NATIONAL TV TO SAY IT — HE WAS COMPLETELY WRONG",
+  "research_note": "Verified via CNBC (2017 and 2019 pieces quoting Dalio directly, including his Congressional testimony and TV appearance) and Dalio's own account in his book 'Principles' and public interviews. In 1982, after Mexico defaulted on its debt, Dalio publicly predicted a US and global depression — he testified before Congress and said it on television — and was wrong by a wide margin. Bridgewater lost nearly all its clients and shrank to just Dalio himself; he has said he had to borrow money from his father to get by. Sources note 'went broke' describes being financially wiped out, not necessarily a formal personal bankruptcy filing — phrased carefully here to match that nuance (no claim of a legal bankruptcy). Dalio's own quote, consistently cited: going broke 'was one of the best things that ever happened to me' because it taught him humility and led him to build Bridgewater's culture of stress-testing ideas — Bridgewater later grew into one of the largest hedge funds in the world (widely reported, though exact rankings shift year to year — kept to the general 'largest hedge funds' framing).",
+  "scenes": [
+    {
+      "id": "hook",
+      "bg": "scene_hook",
+      "vo": "In 1982, one investor was so confident in his prediction that he went on national television to say it.",
+      "on_screen": "1982: HE WENT ON TV TO CALL A DEPRESSION"
+    },
+    {
+      "id": "dalio_wrong",
+      "bg": "scene_dalio_portrait",
+      "vo": "Ray Dalio predicted an economic collapse after Mexico defaulted on its debt, and he was completely wrong.",
+      "on_screen": "RAY DALIO'S PREDICTION: DEAD WRONG"
+    },
+    {
+      "id": "broke",
+      "bg": "icon_x_red",
+      "vo": "His firm lost almost every client, and he had to borrow money from his own father just to get by.",
+      "on_screen": "LOST NEARLY EVERYTHING. BORROWED FROM HIS DAD."
+    },
+    {
+      "id": "lesson",
+      "bg": "icon_check_teal",
+      "vo": "He later said going broke was one of the best things that ever happened to him, because it taught him humility.",
+      "on_screen": "\"ONE OF THE BEST THINGS THAT EVER HAPPENED TO ME\""
+    },
+    {
+      "id": "final_dalio",
+      "bg": "blank_final",
+      "vo": "That failure built the process behind one of the largest hedge funds in the world.",
+      "on_screen": "THAT FAILURE BUILT ONE OF THE WORLD'S BIGGEST HEDGE FUNDS"
+    }
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "Ray Dalio went on TV, called a depression, and was completely wrong. Here's what happened next.",
+  "hashtags": ["#raydalio", "#investing", "#personalfinance", "#bridgewater"]
+}

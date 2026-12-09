@@ -192,6 +192,25 @@ def draw_check_icon(img, cx, cy, r=90, color=TEAL):
     return img
 
 
+def draw_x_icon(img, cx, cy, r=90, color=MUTED_RED):
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=color, width=6)
+    k = r * 0.42
+    d.line([(cx - k, cy - k), (cx + k, cy + k)], fill=color, width=10)
+    d.line([(cx - k, cy + k), (cx + k, cy - k)], fill=color, width=10)
+    return img
+
+
+def draw_book_icon(img, cx, cy, r=90, color=GOLD):
+    d = ImageDraw.Draw(img)
+    w, h = r * 1.5, r * 1.9
+    x0, y0 = cx - w / 2, cy - h / 2
+    x1, y1 = cx + w / 2, cy + h / 2
+    d.rounded_rectangle([x0, y0, x1, y1], radius=10, outline=color, width=6)
+    d.line([(cx, y0 + 8), (cx, y1 - 8)], fill=color, width=5)
+    return img
+
+
 def scene_hook():
     img = base_card(accent=GOLD)
     img = draw_dollar_icon(img, W // 2, int(H * 0.32))
@@ -223,8 +242,20 @@ def scene_icon_library():
     icon_card_scene("icon_dollar_teal", draw_dollar_icon, TEAL)
     icon_card_scene("icon_house_gold", draw_house_icon, GOLD)
     icon_card_scene("icon_ring_gold", draw_ring_icon, GOLD)
+    icon_card_scene("icon_x_red", draw_x_icon, MUTED_RED)
+    icon_card_scene("icon_book_gold", draw_book_icon, GOLD)
     img = base_card()
     save(img, BG_DIR / "blank_final.png")
+
+
+def scene_bogle_portrait():
+    img = photo_bg(SOURCE_DIR / "bogle_portrait.jpg")
+    save(img, BG_DIR / "scene_bogle_portrait.png")
+
+
+def scene_dalio_portrait():
+    img = photo_bg(SOURCE_DIR / "dalio_portrait.jpg")
+    save(img, BG_DIR / "scene_dalio_portrait.png")
 
 
 def _render_bar_chart(bars, out_png, title="Annualized return, 2008–2017"):
@@ -300,6 +331,8 @@ def main():
     scene_icon_library()
     scene_chart_step1_tr()
     scene_chart_step2_tr()
+    scene_bogle_portrait()
+    scene_dalio_portrait()
 
 
 if __name__ == "__main__":

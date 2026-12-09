@@ -1,0 +1,36 @@
+{
+  "id": "ch7_kiyosaki_rich_dad_poor_dad_tr",
+  "channel": "Channel 1 — Investing & Index Funds (Finance World Lessons) (Türkçe)",
+  "title": "Bir kelimeyi yeniden tanımlayarak 40 milyon satan kitap",
+  "hook_text": "BİR FİNANS KİTABI TEK BİR KELİMEYİ YENİDEN TANIMLAYARAK 40 MİLYONDAN FAZLA SATTI: VARLIK",
+  "research_note": "ch7_kiyosaki_rich_dad_poor_dad ile aynı dikkatli çerçeveleme — 'zengin baba'nın gerçek, tek bir kişi olup olmadığı tartışmalı (Kiyosaki'nin kendi açıklamaları zamanla değişti, eleştirmen John T. Reed karakterin kurgu olabileceğini öne sürdü). Bu nedenle script İKİ BABA hikayesini gerçek bir biyografi olarak ANLATMIYOR, sadece kitabın doğrulanabilir içeriğine (varlık/yükümlülük tanımı, 'eviniz muhtemelen bir yükümlülüktür' argümanı) bağlı kalıyor, bunlar Kiyosaki'nin kitabının kendisinden doğrudan alıntı. '40 milyon+' rakamı yaygın olarak tekrarlanan yayıncı/yazar rakamı, bağımsız denetlenmiş satış verisi değil. Kiyosaki'nin fotoğrafı kullanılmadı, sadece kavramı anlatan ikon kartları.",
+  "scenes": [
+    {
+      "id": "hook",
+      "bg": "icon_book_gold",
+      "vo": "Bir finans kitabı, zenginlerin para için çalışmadığını söyleyerek kırk milyondan fazla sattı.",
+      "on_screen": "40M+ SATIŞ. TEK BİR BASİT FİKİR."
+    },
+    {
+      "id": "kiyosaki_lesson",
+      "bg": "icon_book_gold",
+      "vo": "Zengin Baba Yoksul Baba'da Robert Kiyosaki, varlığı cebine para koyan her şey, yükümlülüğü ise cebinden para çıkaran her şey olarak tanımladı.",
+      "on_screen": "VARLIK: PARA KOYAR. YÜKÜMLÜLÜK: PARA ÇIKARIR."
+    },
+    {
+      "id": "house_liability",
+      "bg": "icon_house_gold",
+      "vo": "Çoğu insanın evini varlık saydığını, ama çoğu ev sahibi için aslında bir yükümlülük olduğunu savundu.",
+      "on_screen": "\"EVİNİZ MUHTEMELEN BİR YÜKÜMLÜLÜK\""
+    },
+    {
+      "id": "final_kiyosaki",
+      "bg": "icon_check_teal",
+      "vo": "Sana para kazandıran şeyleri al, sadece masraf çıkaranları değil.",
+      "on_screen": "SANA ÖDEYENİ AL. SANA MALİYET ÇIKARANI GEÇ."
+    }
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "Zengin Baba Yoksul Baba'yı çok satan yapan varlık/yükümlülük tanımı.",
+  "hashtags": ["#zenginbabayoksulbaba", "#kisiselfinans", "#yatirim", "#paratavsiyesi"]
+}
