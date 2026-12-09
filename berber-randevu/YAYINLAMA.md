@@ -22,8 +22,9 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 1. https://render.com → GitHub hesabınızla kaydolun.
 2. Sağ üstten **New → Blueprint** seçin, `memirbinich/claude` deposunu bağlayın.
-   - Render `berber-randevu/render.yaml` dosyasını bulur. Bulamazsa "Blueprint path" kısmına `berber-randevu/render.yaml` yazın.
+   - Render deponun kökündeki `render.yaml` dosyasını otomatik bulur.
    - Dal (branch) olarak `claude/hopeful-pascal-u669u6`'yı (veya birleştirdiyseniz `main`'i) seçin.
+   - Depo gizli (private) ise Render, GitHub'da bu depoya erişim izni ister: **"Only select repositories" → claude** seçip onaylayın.
 3. Sizden şu değerler istenecek:
    | Ad | Değer |
    |---|---|

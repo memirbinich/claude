@@ -1,4 +1,4 @@
-# Render.com Blueprint: New → Blueprint → bu repoyu seçin.
+# Render.com Blueprint (berber-randevu): New → Blueprint → bu repoyu seçin. Ayrıntı: berber-randevu/YAYINLAMA.md
 # Kalıcı disk için "Starter" plan gerekir (ücretsiz planda veriler her yeniden başlatmada silinir).
 services:
   - type: web
