@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Online Randevu</title>
+  <meta name="description" content="Online berber randevusu">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap topbar">
+      <button class="icon-btn" id="shareBtn" aria-label="Paylaş">⤴</button>
+      <button class="icon-btn" onclick="toggleTheme()" aria-label="Karanlık / aydınlık mod">☾</button>
+    </div>
+  </header>
+
+  <main class="wrap" id="main">
+    <div class="spinner"></div>
+  </main>
+
+  <section class="seo hidden" id="seo"><div class="wrap" id="seoInner"></div></section>
+
+  <div class="cta hidden" id="cta"><div class="wrap" style="padding:0"><button class="btn accent block" id="ctaBtn">📅 Randevu Al</button></div></div>
+
+  <!-- Booking wizard -->
+  <div class="sheet hidden" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <div class="wrap">
+        <div class="sheet-top">
+          <button class="icon-btn" id="backBtn" aria-label="Geri">←</button>
+          <h2 id="sheetTitle" style="font-size:17px;flex:1"></h2>
+          <button class="icon-btn" id="closeBtn" aria-label="Kapat">✕</button>
+        </div>
+        <div class="steps" id="steps">
+          <div>Hizmet</div><div>Tarih</div><div>Bilgi</div><div>Onay</div><div>Tamam</div>
+        </div>
+      </div>
+    </div>
+    <div class="wrap" id="stepBody" style="padding-bottom:40px"></div>
+  </div>
+
+  <script src="/common.js"></script>
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/business.js"></script>
+</body>
+</html>

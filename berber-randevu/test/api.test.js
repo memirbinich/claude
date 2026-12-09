@@ -1,0 +1,110 @@
+'use strict';
+const os = require('node:os');
+const path = require('node:path');
+const fs = require('node:fs');
+const test = require('node:test');
+const assert = require('node:assert');
+
+// Isolated DB and outbox for every run.
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'berber-test-'));
+process.env.DB_PATH = path.join(dir, 'test.db');
+process.env.SESSION_SECRET = 'test-secret';
+process.env.OUTBOX_DIR = path.join(dir, 'outbox');
+delete process.env.SMTP_HOST;
+
+const { createBusiness } = require('../scripts/lib');
+const { app, normalizePhone } = require('../src/server');
+const { nowLocal, addDays, dayKey } = require('../src/time');
+
+let base;
+let server;
+const slug = 'test-berber';
+test.before(async () => {
+  createBusiness({ slug, name: 'Test Berber', password: 'sifre12345', ownerEmail: 'owner@example.com' });
+  server = app.listen(0);
+  await new Promise((r) => server.once('listening', r));
+  base = `http://127.0.0.1:${server.address().port}`;
+});
+test.after(() => server.close());
+
+const j = async (url, opts = {}) => {
+  const res = await fetch(base + url, { ...opts, headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) }, body: opts.body && JSON.stringify(opts.body) });
+  return { status: res.status, body: await res.json(), headers: res.headers };
+};
+// Next open day after today (default hours: Sunday closed).
+function openDay() {
+  let d = addDays(nowLocal().date, 1);
+  while (dayKey(d) === 'sunday') d = addDays(d, 1);
+  return d;
+}
+
+test('phone normalisation', () => {
+  assert.equal(normalizePhone('0532 111 22 33'), '+905321112233');
+  assert.equal(normalizePhone('+90 532 111 2233'), '+905321112233');
+  assert.equal(normalizePhone('5321112233'), '+905321112233');
+  assert.equal(normalizePhone('0212 111 22 33'), null);
+});
+
+test('booking flow: create, block double booking, overlap, cancel', async () => {
+  const { body: svc } = await j(`/api/b/${slug}/services`);
+  const haircut = svc.services.find((s) => s.duration === 30);
+  const combo = svc.services.find((s) => s.duration === 45);
+  const date = openDay();
+
+  const ok = await j(`/api/b/${slug}/appointments`, { method: 'POST', body: { serviceId: haircut.id, date, time: '14:00', name: 'Ali Veli', phone: '05321112233', email: 'ali@example.com', terms: true } });
+  assert.equal(ok.status, 201);
+  assert.ok(ok.body.appointment.token);
+
+  const dup = await j(`/api/b/${slug}/appointments`, { method: 'POST', body: { serviceId: haircut.id, date, time: '14:00', name: 'Başka Biri', phone: '05329998877', terms: true } });
+  assert.equal(dup.status, 409);
+
+  const slots = (await j(`/api/b/${slug}/slots?date=${date}&serviceId=${combo.id}`)).body.slots;
+  const at = (t) => slots.find((s) => s.time === t).status;
+  assert.equal(at('13:00'), 'available');
+  assert.equal(at('13:30'), 'busy'); // 13:30-14:15 overlaps 14:00
+  assert.equal(at('14:30'), 'available');
+  assert.equal(at('20:30'), 'closed'); // would end after 21:00
+
+  const cancel = await j(`/api/r/${ok.body.appointment.token}/cancel`, { method: 'POST' });
+  assert.equal(cancel.status, 200);
+  const after = (await j(`/api/b/${slug}/slots?date=${date}&serviceId=${haircut.id}`)).body.slots;
+  assert.equal(after.find((s) => s.time === '14:00').status, 'available');
+});
+
+test('validation errors', async () => {
+  const { body: svc } = await j(`/api/b/${slug}/services`);
+  const date = openDay();
+  const r = await j(`/api/b/${slug}/appointments`, { method: 'POST', body: { serviceId: svc.services[0].id, date, time: '15:00', name: 'Ali Veli', phone: '123', terms: true } });
+  assert.equal(r.status, 400);
+  const noTerms = await j(`/api/b/${slug}/appointments`, { method: 'POST', body: { serviceId: svc.services[0].id, date, time: '15:00', name: 'Ali Veli', phone: '05321112233' } });
+  assert.equal(noTerms.status, 400);
+});
+
+test('admin requires login and can manage', async () => {
+  assert.equal((await j('/api/admin/me')).status, 401);
+  assert.equal((await j('/api/admin/login', { method: 'POST', body: { slug, password: 'yanlis' } })).status, 401);
+  const login = await j('/api/admin/login', { method: 'POST', body: { slug, password: 'sifre12345' } });
+  assert.equal(login.status, 200);
+  const cookie = login.headers.get('set-cookie').split(';')[0];
+  const me = await j('/api/admin/me', { headers: { cookie } });
+  assert.equal(me.body.business.slug, slug);
+  const forged = await j('/api/admin/me', { headers: { cookie: cookie.replace(/.$/, (c) => (c === 'A' ? 'B' : 'A')) } });
+  assert.equal(forged.status, 401);
+
+  const date = openDay();
+  const blk = await j('/api/admin/blocks', { method: 'POST', headers: { cookie }, body: { date, start: '12:00', end: '13:00', reason: 'Öğle arası' } });
+  assert.equal(blk.status, 201);
+  const { body: svc } = await j(`/api/b/${slug}/services`);
+  const slots = (await j(`/api/b/${slug}/slots?date=${date}&serviceId=${svc.services[0].id}`)).body.slots;
+  assert.equal(slots.find((s) => s.time === '12:30').status, 'closed');
+});
+
+test('confirmation + cancellation e-mails go to customer and owner', async () => {
+  await new Promise((r) => setTimeout(r, 300));
+  const files = fs.readdirSync(process.env.OUTBOX_DIR).sort();
+  const to = (addr) => files.filter((f) => f.includes(addr)).length;
+  assert.equal(to('ali@example.com'), 2); // confirmed + cancelled
+  assert.equal(to('owner@example.com'), 2); // new booking + customer cancelled
+  const customerMails = files.filter((f) => f.includes('ali@')).map((f) => fs.readFileSync(path.join(process.env.OUTBOX_DIR, f), 'utf8'));
+  assert.ok(customerMails.some((m) => m.includes('text/calendar')), 'confirmation carries an .ics invite');
+});

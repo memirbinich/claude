@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>İşletme Paneli</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <section id="login" class="wrap hidden" style="padding-top:60px">
+    <div class="card">
+      <h2>✂️ İşletme Paneli</h2>
+      <p class="muted small">Randevularınızı, hizmetlerinizi ve çalışma saatlerinizi yönetin.</p>
+      <form id="loginForm">
+        <label for="lSlug">İşletme adresi</label>
+        <input class="input" id="lSlug" placeholder="ornek-berber" autocomplete="username" required>
+        <label for="lPass">Şifre</label>
+        <input class="input" id="lPass" type="password" autocomplete="current-password" required>
+        <div id="lErr"></div>
+        <button class="btn block" style="margin-top:16px">Giriş yap</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="app" class="hidden">
+    <div class="wrap wide" style="padding-top:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <h1 style="font-size:20px" id="bizName"></h1>
+        <div style="display:flex;gap:6px">
+          <a class="btn sm ghost" id="viewPage" target="_blank">Sayfayı gör</a>
+          <button class="btn sm ghost" onclick="toggleTheme()">◐</button>
+          <button class="btn sm ghost" id="logout">Çıkış</button>
+        </div>
+      </div>
+      <nav class="admin-nav" id="tabs">
+        <button data-tab="appts" class="on">Randevular</button>
+        <button data-tab="services">Hizmetler</button>
+        <button data-tab="settings">İşletme & Saatler</button>
+      </nav>
+      <div id="tab-appts"></div>
+      <div id="tab-services" class="hidden"></div>
+      <div id="tab-settings" class="hidden"></div>
+    </div>
+  </section>
+
+  <script src="/common.js"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>

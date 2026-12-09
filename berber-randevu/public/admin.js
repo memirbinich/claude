@@ -1,0 +1,244 @@
+/* global $, esc, api, DAY_TR, addDays, trLong, money, toast */
+let me;
+let services = [];
+let viewDate;
+const STATUS = { confirmed: 'Onaylı', cancelled: 'İptal', completed: 'Tamamlandı', no_show: 'Gelmedi' };
+const WEEK = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+
+boot();
+
+async function boot() {
+  try {
+    me = (await api('/api/admin/me')).business;
+  } catch {
+    $('#login').classList.remove('hidden');
+    $('#lSlug').value = localStorage.getItem('admin_slug') || '';
+    return;
+  }
+  document.documentElement.style.setProperty('--accent', me.accent);
+  $('#app').classList.remove('hidden');
+  $('#bizName').textContent = me.name;
+  $('#viewPage').href = `/${me.slug}`;
+  viewDate = viewDate || me.today;
+  services = (await api('/api/admin/services')).services;
+  renderAppts();
+  renderServices();
+  renderSettings();
+}
+
+$('#loginForm').onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await api('/api/admin/login', { method: 'POST', body: { slug: $('#lSlug').value.trim(), password: $('#lPass').value } });
+    localStorage.setItem('admin_slug', $('#lSlug').value.trim());
+    $('#login').classList.add('hidden');
+    boot();
+  } catch (err) {
+    $('#lErr').innerHTML = `<div class="err">${esc(err.message)}</div>`;
+  }
+};
+$('#logout').onclick = async () => { await api('/api/admin/logout', { method: 'POST' }); location.reload(); };
+$('#tabs').onclick = (e) => {
+  const t = e.target.dataset.tab;
+  if (!t) return;
+  document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+  ['appts', 'services', 'settings'].forEach((x) => $(`#tab-${x}`).classList.toggle('hidden', x !== t));
+};
+
+// ---------- Appointments ----------
+async function renderAppts() {
+  const [list, stats] = await Promise.all([
+    api(`/api/admin/appointments?from=${viewDate}&to=${viewDate}`), api('/api/admin/stats'),
+  ]);
+  const active = list.appointments.filter((a) => a.status !== 'cancelled');
+  $('#tab-appts').innerHTML = `
+    <div class="stats">
+      <div class="stat"><span class="small muted">Bugün</span><b>${stats.today.n}</b><span class="small muted">${money(stats.today.revenue)}</span></div>
+      <div class="stat"><span class="small muted">7 gün</span><b>${stats.week.n}</b><span class="small muted">${money(stats.week.revenue)}</span></div>
+      <div class="stat"><span class="small muted">Bu ay</span><b>${stats.month.n}</b><span class="small muted">${money(stats.month.revenue)}</span></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="btn sm ghost" id="prevDay">←</button>
+        <input type="date" class="input" id="dayPick" value="${viewDate}" style="flex:1">
+        <button class="btn sm ghost" id="nextDay">→</button>
+        <button class="btn sm ghost" id="todayBtn">Bugün</button>
+      </div>
+      <div class="small muted" style="margin:10px 0 4px">${esc(trLong(viewDate))} · ${active.length} randevu · ${money(active.reduce((s, a) => s + (a.price || 0), 0))}</div>
+      ${list.appointments.length ? list.appointments.map(apptRow).join('') : '<p class="muted">Bu gün için randevu yok.</p>'}
+      ${list.blocks.length ? `<div class="section-title" style="margin-top:14px">⛔ Kapatılan saatler</div>${list.blocks.map((b) =>
+        `<div style="display:flex;justify-content:space-between;padding:6px 0"><span>${b.start} – ${b.end} ${esc(b.reason)}</span>
+         <button class="btn sm ghost" data-unblock="${b.id}">Kaldır</button></div>`).join('')}` : ''}
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="section-title">➕ Elden randevu ekle</div>
+        <form id="walkin">
+          <select id="wService">${services.filter((s) => s.active).map((s) => `<option value="${s.id}">${esc(s.name)} (${s.duration} dk)</option>`).join('')}</select>
+          <div class="grid2"><input class="input" type="time" id="wTime" required step="300" style="margin-top:8px"><input class="input" id="wName" placeholder="Ad Soyad" style="margin-top:8px"></div>
+          <input class="input" id="wPhone" placeholder="Telefon (isteğe bağlı)" style="margin-top:8px">
+          <button class="btn block sm" style="margin-top:8px">Ekle</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="section-title">⛔ Saat kapat (mola, izin)</div>
+        <form id="blockForm">
+          <div class="grid2"><input class="input" type="time" id="bStart" required><input class="input" type="time" id="bEnd" required></div>
+          <input class="input" id="bReason" placeholder="Sebep (isteğe bağlı)" style="margin-top:8px">
+          <button class="btn block sm" style="margin-top:8px">Kapat</button>
+        </form>
+      </div>
+    </div>`;
+
+  const setDay = (d) => { viewDate = d; renderAppts(); };
+  $('#prevDay').onclick = () => setDay(addDays(viewDate, -1));
+  $('#nextDay').onclick = () => setDay(addDays(viewDate, 1));
+  $('#todayBtn').onclick = () => setDay(me.today);
+  $('#dayPick').onchange = (e) => e.target.value && setDay(e.target.value);
+  document.querySelectorAll('[data-status]').forEach((el) => {
+    el.onclick = async () => {
+      const [id, status] = el.dataset.status.split(':');
+      if (status === 'cancelled' && !confirm('Randevu iptal edilsin mi? Müşterinin e-postası varsa bilgilendirilir.')) return;
+      await api(`/api/admin/appointments/${id}`, { method: 'PATCH', body: { status } });
+      toast(status === 'completed' ? 'Tamamlandı – değerlendirme e-postası gönderildi' : 'Güncellendi');
+      renderAppts();
+    };
+  });
+  document.querySelectorAll('[data-unblock]').forEach((el) => {
+    el.onclick = async () => { await api(`/api/admin/blocks/${el.dataset.unblock}`, { method: 'DELETE' }); renderAppts(); };
+  });
+  $('#walkin').onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await api('/api/admin/appointments', { method: 'POST', body: { serviceId: $('#wService').value, date: viewDate, time: $('#wTime').value, name: $('#wName').value, phone: $('#wPhone').value } });
+      toast('Randevu eklendi');
+      renderAppts();
+    } catch (err) { toast(err.message); }
+  };
+  $('#blockForm').onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await api('/api/admin/blocks', { method: 'POST', body: { date: viewDate, start: $('#bStart').value, end: $('#bEnd').value, reason: $('#bReason').value } });
+      toast('Saatler kapatıldı');
+      renderAppts();
+    } catch (err) { toast(err.message); }
+  };
+}
+
+function apptRow(a) {
+  const tel = a.phone.replace(/\s/g, '');
+  const actions = a.status === 'confirmed'
+    ? `<button class="btn sm" data-status="${a.id}:completed">✓ Geldi</button>
+       <button class="btn sm ghost" data-status="${a.id}:no_show">Gelmedi</button>
+       <button class="btn sm ghost" data-status="${a.id}:cancelled">İptal</button>`
+    : `<button class="btn sm ghost" data-status="${a.id}:confirmed">Geri al</button>`;
+  return `<div class="appt" style="${a.status === 'cancelled' ? 'opacity:.5' : ''}">
+    <div><div class="t">${a.start}</div><div class="small muted">${a.end}</div></div>
+    <div style="min-width:0">
+      <div><b>${esc(a.name)}</b> <span class="badge ${a.status}">${STATUS[a.status]}</span></div>
+      <div class="small muted">${esc(a.service_name)} · ${money(a.price)}</div>
+      <div class="small">${tel !== '-' ? `<a href="tel:${esc(tel)}">${esc(a.phone)}</a> · <a href="https://wa.me/${esc(tel.replace(/\D/g, ''))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+        ${a.email ? ` · ${esc(a.email)}` : ''}</div>
+      ${a.notes ? `<div class="small">📝 ${esc(a.notes)}</div>` : ''}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:4px">${actions}</div>
+  </div>`;
+}
+
+// ---------- Services ----------
+function renderServices() {
+  $('#tab-services').innerHTML = `<div class="card">
+    <div class="section-title">Hizmetler</div>
+    <p class="small muted">"Eski fiyat" doldurulursa hizmet indirimli paket olarak öne çıkar.</p>
+    <div style="overflow-x:auto"><table class="list">
+      <tr><th>Sıra</th><th>Ad</th><th>Açıklama</th><th>Süre (dk)</th><th>Fiyat ₺</th><th>Eski fiyat ₺</th><th>Aktif</th><th></th></tr>
+      ${services.map((s) => svcRow(s)).join('')}
+      ${svcRow({ id: 'new', name: '', description: '', duration: 30, price: '', original_price: '', sort: services.length, active: 1 })}
+    </table></div></div>`;
+  document.querySelectorAll('[data-save]').forEach((btn) => {
+    btn.onclick = async () => {
+      const id = btn.dataset.save;
+      const row = btn.closest('tr');
+      const v = (k) => row.querySelector(`[name=${k}]`);
+      const body = {
+        name: v('name').value, description: v('description').value, duration: v('duration').value, price: v('price').value,
+        original_price: v('original_price').value, sort: v('sort').value, active: v('active').checked,
+      };
+      try {
+        await api(id === 'new' ? '/api/admin/services' : `/api/admin/services/${id}`, { method: id === 'new' ? 'POST' : 'PUT', body });
+        services = (await api('/api/admin/services')).services;
+        renderServices();
+        renderAppts();
+        toast('Kaydedildi');
+      } catch (e) { toast(e.message); }
+    };
+  });
+}
+function svcRow(s) {
+  const inp = (n, val, type = 'text', w = 80) => `<input class="input" style="padding:8px;min-width:${w}px" name="${n}" type="${type}" value="${esc(val ?? '')}">`;
+  return `<tr>
+    <td>${inp('sort', s.sort, 'number', 50)}</td><td>${inp('name', s.name, 'text', 140)}</td><td>${inp('description', s.description, 'text', 160)}</td>
+    <td>${inp('duration', s.duration, 'number', 60)}</td><td>${inp('price', s.price, 'number', 70)}</td><td>${inp('original_price', s.original_price, 'number', 70)}</td>
+    <td><input type="checkbox" name="active" ${s.active ? 'checked' : ''}></td>
+    <td><button class="btn sm" data-save="${s.id}">${s.id === 'new' ? 'Ekle' : 'Kaydet'}</button></td></tr>`;
+}
+
+// ---------- Settings ----------
+function renderSettings() {
+  const f = (id, label, val, type = 'text', extra = '') => `<div><label for="${id}">${label}</label><input class="input" id="${id}" type="${type}" value="${esc(val ?? '')}" ${extra}></div>`;
+  $('#tab-settings').innerHTML = `<form id="setForm">
+    <div class="grid2">
+      <div class="card">
+        <div class="section-title">İşletme bilgileri</div>
+        ${f('sName', 'İşletme adı', me.name)}
+        ${f('sTagline', 'Kısa açıklama', me.tagline)}
+        <label for="sAbout">Hakkımızda (sayfanın altında görünür)</label><textarea id="sAbout" rows="4">${esc(me.about)}</textarea>
+        <div class="grid2">${f('sPhone', 'Telefon', me.phone)}${f('sWhatsapp', 'WhatsApp', me.whatsapp)}</div>
+        ${f('sAddress', 'Adres', me.address)}
+        <div class="grid2">${f('sDistrict', 'İlçe', me.district)}${f('sCity', 'İl', me.city)}</div>
+        <div class="grid2">${f('sLat', 'Enlem', me.lat, 'number', 'step="any"')}${f('sLng', 'Boylam', me.lng, 'number', 'step="any"')}</div>
+        <p class="small muted">Konum: Google Haritalar'da işletmenize sağ tıklayıp çıkan koordinatları yapıştırın.</p>
+        ${f('sInstagram', 'Instagram kullanıcı adı', me.instagram)}
+        ${f('sEmail', 'Bildirim e-postası (yeni randevular buraya gelir)', me.ownerEmail, 'email')}
+        ${f('sAccent', 'Tema rengi', me.accent, 'color', 'style="height:46px;padding:4px"')}
+        <label for="sTerms">Randevu koşulları</label><textarea id="sTerms" rows="3">${esc(me.terms)}</textarea>
+      </div>
+      <div class="card">
+        <div class="section-title">Çalışma saatleri</div>
+        ${WEEK.map((k) => {
+          const h = me.hours[k];
+          return `<div class="day-row"><span>${DAY_TR[k]}</span><input type="checkbox" data-open="${k}" ${h.isOpen ? 'checked' : ''}>
+            <input class="input" type="time" data-start="${k}" value="${h.start || '10:00'}" style="padding:8px"><input class="input" type="time" data-end="${k}" value="${h.end || '21:00'}" style="padding:8px"></div>`;
+        }).join('')}
+        <div class="section-title" style="margin-top:18px">Randevu kuralları</div>
+        <div class="grid2">
+          ${f('sInterval', 'Saat aralığı (dk)', me.slotInterval, 'number', 'min="5" max="120"')}
+          ${f('sDays', 'Kaç gün ileriye randevu', me.bookingDays, 'number', 'min="1" max="60"')}
+          ${f('sCapacity', 'Aynı anda kaç müşteri (koltuk)', me.capacity, 'number', 'min="1" max="20"')}
+          ${f('sNotice', 'En az kaç dk önceden', me.minNotice, 'number', 'min="0"')}
+        </div>
+      </div>
+    </div>
+    <button class="btn accent block" style="margin:6px 0 40px">Kaydet</button>
+  </form>`;
+  $('#setForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const hours = {};
+    WEEK.forEach((k) => {
+      hours[k] = { isOpen: $(`[data-open=${k}]`).checked, start: $(`[data-start=${k}]`).value, end: $(`[data-end=${k}]`).value };
+    });
+    const v = (id) => $(`#${id}`).value;
+    try {
+      await api('/api/admin/business', {
+        method: 'PUT',
+        body: {
+          name: v('sName'), tagline: v('sTagline'), about: v('sAbout'), phone: v('sPhone'), whatsapp: v('sWhatsapp'), address: v('sAddress'),
+          district: v('sDistrict'), city: v('sCity'), lat: v('sLat'), lng: v('sLng'), instagram: v('sInstagram'), ownerEmail: v('sEmail'),
+          accent: v('sAccent'), terms: v('sTerms'), hours, slotInterval: v('sInterval'), bookingDays: v('sDays'), capacity: v('sCapacity'), minNotice: v('sNotice'),
+        },
+      });
+      toast('Kaydedildi');
+      boot();
+    } catch (err) { toast(err.message); }
+  };
+}

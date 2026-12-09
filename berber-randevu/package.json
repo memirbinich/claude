@@ -1,0 +1,22 @@
+{
+  "name": "berber-randevu",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Herhangi bir berber için online randevu sayfası ve yönetim paneli",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch src/server.js",
+    "seed": "node --disable-warning=ExperimentalWarning scripts/seed.js",
+    "new-business": "node --disable-warning=ExperimentalWarning scripts/new-business.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "dependencies": {
+    "express": "^4.22.3",
+    "leaflet": "^1.9.4",
+    "nodemailer": "^6.10.1"
+  }
+}

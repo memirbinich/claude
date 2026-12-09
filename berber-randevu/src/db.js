@@ -1,0 +1,101 @@
+'use strict';
+const path = require('node:path');
+const fs = require('node:fs');
+const { DatabaseSync } = require('node:sqlite');
+
+const DB_PATH = process.env.DB_PATH || path.join(__dirname, '..', 'data', 'berber.db');
+fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+
+const db = new DatabaseSync(DB_PATH);
+db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+
+db.exec(`
+CREATE TABLE IF NOT EXISTS businesses (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug          TEXT NOT NULL UNIQUE,
+  name          TEXT NOT NULL,
+  tagline       TEXT DEFAULT '',
+  about         TEXT DEFAULT '',
+  phone         TEXT DEFAULT '',
+  whatsapp      TEXT DEFAULT '',
+  address       TEXT DEFAULT '',
+  city          TEXT DEFAULT '',
+  district      TEXT DEFAULT '',
+  lat           REAL,
+  lng           REAL,
+  owner_email   TEXT DEFAULT '',
+  admin_pass    TEXT NOT NULL,
+  hours_json    TEXT NOT NULL,
+  slot_interval INTEGER NOT NULL DEFAULT 30,
+  booking_days  INTEGER NOT NULL DEFAULT 14,
+  capacity      INTEGER NOT NULL DEFAULT 1,
+  min_notice    INTEGER NOT NULL DEFAULT 30,
+  accent        TEXT DEFAULT '#c8102e',
+  instagram     TEXT DEFAULT '',
+  terms         TEXT DEFAULT '',
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS services (
+  id             INTEGER PRIMARY KEY AUTOINCREMENT,
+  business_id    INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+  name           TEXT NOT NULL,
+  description    TEXT DEFAULT '',
+  price          INTEGER,
+  original_price INTEGER,
+  duration       INTEGER NOT NULL DEFAULT 30,
+  sort           INTEGER NOT NULL DEFAULT 0,
+  active         INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS appointments (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  business_id  INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+  service_id   INTEGER REFERENCES services(id) ON DELETE SET NULL,
+  service_name TEXT NOT NULL,
+  price        INTEGER,
+  date         TEXT NOT NULL,
+  start_min    INTEGER NOT NULL,
+  end_min      INTEGER NOT NULL,
+  name         TEXT NOT NULL,
+  phone        TEXT NOT NULL,
+  email        TEXT DEFAULT '',
+  notes        TEXT DEFAULT '',
+  status       TEXT NOT NULL DEFAULT 'confirmed',
+  token        TEXT NOT NULL UNIQUE,
+  reviewed     INTEGER NOT NULL DEFAULT 0,
+  created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_appt_day ON appointments(business_id, date);
+CREATE TABLE IF NOT EXISTS blocks (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+  date        TEXT NOT NULL,
+  start_min   INTEGER NOT NULL,
+  end_min     INTEGER NOT NULL,
+  reason      TEXT DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS reviews (
+  id             INTEGER PRIMARY KEY AUTOINCREMENT,
+  business_id    INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+  appointment_id INTEGER UNIQUE REFERENCES appointments(id) ON DELETE SET NULL,
+  service_name   TEXT DEFAULT '',
+  customer_name  TEXT NOT NULL,
+  rating         INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  comment        TEXT DEFAULT '',
+  created_at     TEXT NOT NULL DEFAULT (datetime('now'))
+);
+`);
+
+/** Run fn inside a write transaction (serialises concurrent bookings). */
+function tx(fn) {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const out = fn();
+    db.exec('COMMIT');
+    return out;
+  } catch (e) {
+    db.exec('ROLLBACK');
+    throw e;
+  }
+}
+
+module.exports = { db, tx, DB_PATH };

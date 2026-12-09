@@ -1,0 +1,102 @@
+# ✂️ Berber Online Randevu
+
+Herhangi bir berber için kurulabilen online randevu sayfası + işletme paneli.
+Tek sunucuda birden fazla berber barındırılabilir; her biri kendi adresini alır (`siteniz.com/ali-usta`).
+
+## Özellikler
+
+**Müşteri sayfası (`/<işletme-adresi>`)**
+- İşletme kartı: puan, “şu an açık / kapalı” durumu, Ara · WhatsApp · Yol tarifi butonları
+- Hizmet listesi (süre, fiyat, indirimli paketler “kazanç” etiketiyle öne çıkar)
+- Değerlendirmeler, harita (OpenStreetMap), iletişim, haftalık çalışma saatleri
+- SSS ve tanıtım metni + schema.org `BarberShop` verisi (Google için)
+- Karanlık mod, paylaş butonu, mobil öncelikli tasarım
+
+**Randevu akışı:** Hizmet → Tarih/Saat → Bilgi → Onay → Tamam
+- 14 günlük tarih şeridi, saatler “Müsait / Dolu / Kapalı” olarak gösterilir
+- Gün doluysa “İlk uygun randevu” önerisi
+- Hizmet süresine göre çakışma kontrolü, aynı anda kaç koltuk çalıştığı (kapasite) ayarı
+- Telefon doğrulama (+90 5XX), randevu koşulları onayı, spam için gizli alan + istek sınırı
+- Aynı saate iki kişi aynı anda basarsa sadece biri alır (veritabanı işlemi ile)
+- Başarı ekranında “Takvime ekle” ve randevu detay/iptal bağlantısı
+
+**E-postalar**
+- Müşteriye: onay (+ `.ics` takvim daveti ve iptal bağlantısı), iptal bildirimi, “Geldi” işaretlenince değerlendirme isteği
+- İşletmeye: yeni randevu ve müşteri iptali bildirimi
+- SMTP ayarlanmamışsa e-postalar `data/outbox/` klasörüne `.eml` dosyası olarak yazılır (test için)
+
+**Müşteri randevu sayfası (`/r/<kod>`)**: detay, tek tıkla iptal, yıldızlı değerlendirme.
+
+**İşletme paneli (`/admin`)**
+- Günlük randevu listesi, günlük / haftalık / aylık sayı ve ciro
+- Geldi / Gelmedi / İptal / Geri al; telefon ve WhatsApp kısayolları
+- Elden (telefonla / kapıdan) randevu ekleme, mola-izin için saat kapatma
+- Hizmet ekleme/düzenleme (fiyat, eski fiyat, süre, sıra, aktif)
+- İşletme bilgileri, konum, tema rengi, randevu koşulları, çalışma saatleri,
+  saat aralığı, kaç gün ileriye randevu, koltuk sayısı, en az kaç dk önceden
+
+## Kurulum
+
+Gereken: **Node.js 22.5+** (veritabanı Node'un yerleşik SQLite'ı; ayrıca veritabanı kurmak gerekmez).
+
+```bash
+cd berber-randevu
+npm install
+cp .env.example .env      # sonra .env dosyasını düzenleyin
+npm run seed              # /ornek-berber demo işletmesini oluşturur (şifre: demo1234)
+npm start                 # http://localhost:3000/ornek-berber
+```
+
+Panel: `http://localhost:3000/admin` → işletme adresi `ornek-berber`, şifre `demo1234`.
+
+## Yeni berber ekleme
+
+```bash
+npm run new-business -- --name "Ali Usta Berber" --password "guclu-bir-sifre" \
+  --phone "+905321234567" --email sahip@ornek.com --district Konak --city İzmir
+```
+
+Çıktıdaki adres (`/ali-usta-berber`) berberin müşterilerine vereceği bağlantıdır.
+Hizmetler, saatler, konum ve renk panelden düzenlenir.
+
+## Gerçek e-posta gönderimi (Gmail ile test)
+
+1. Google Hesabı → Güvenlik → **2 Adımlı Doğrulama**'yı açın.
+2. Aynı sayfada **Uygulama şifreleri** → yeni şifre oluşturun (16 haneli).
+3. `.env` dosyasına yazın:
+
+```
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_USER=adresiniz@gmail.com
+SMTP_PASS=xxxxxxxxxxxxxxxx
+MAIL_FROM=adresiniz@gmail.com
+OWNER_EMAIL=adresiniz@gmail.com
+```
+
+4. Sunucuyu yeniden başlatın, sayfadan bir randevu alın: hem müşteri onayı hem işletme bildirimi gelir.
+
+## Yayına alma
+
+- `.env` içinde `BASE_URL` gerçek alan adınız olmalı (e-postadaki bağlantılar bunu kullanır) ve `SESSION_SECRET` uzun rastgele bir değer olmalı.
+- Herhangi bir Node sunucusunda (VPS, Render, Railway, Fly.io…) `npm start` ile çalışır. `data/` klasörü kalıcı diskte olmalı (veritabanı ve e-posta kutusu burada).
+- HTTPS arkasında çalıştırın (Nginx / Caddy ya da platformun kendi HTTPS'i).
+
+## Testler
+
+```bash
+npm test
+```
+
+Randevu oluşturma, çift randevu engeli, süre çakışması, iptal, doğrulama, panel girişi / sahte çerez, saat kapatma ve e-postalar test edilir.
+
+## Yapı
+
+```
+src/server.js   API + sayfa yönlendirmeleri
+src/slots.js    Müsait saat hesaplama
+src/mail.js     E-posta şablonları ve gönderim
+src/db.js       SQLite şeması
+public/         Müşteri sayfası, randevu sihirbazı, panel (bağımlılıksız JS)
+scripts/        seed ve yeni işletme ekleme
+```

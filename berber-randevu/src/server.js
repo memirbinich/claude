@@ -1,0 +1,352 @@
+'use strict';
+const path = require('node:path');
+const fs = require('node:fs');
+const crypto = require('node:crypto');
+
+const envFile = path.join(__dirname, '..', '.env');
+if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
+
+const express = require('express');
+const { db, tx } = require('./db');
+const { slotsFor, firstAvailable, isBookable } = require('./slots');
+const mail = require('./mail');
+const { nowLocal, toMin, toHHMM, isDate, addDays, DAY_KEYS } = require('./time');
+const { verifyPassword } = require('./auth');
+
+const app = express();
+const PORT = Number(process.env.PORT || 3000);
+const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+if (!process.env.SESSION_SECRET) console.warn('[uyarı] SESSION_SECRET ayarlı değil; yeniden başlatınca panel oturumları düşer.');
+
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+app.use(express.json({ limit: '100kb' }));
+app.use((req, res, next) => {
+  res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'SAMEORIGIN' });
+  next();
+});
+app.use(express.static(path.join(__dirname, '..', 'public'), { index: false, maxAge: '1h' }));
+app.use('/vendor/leaflet', express.static(path.join(__dirname, '..', 'node_modules', 'leaflet', 'dist'), { maxAge: '7d' }));
+
+// ---------- helpers ----------
+const RESERVED = new Set(['api', 'admin', 'r', 'assets', 'favicon.ico', 'robots.txt']);
+const bySlug = db.prepare('SELECT * FROM businesses WHERE slug = ?');
+const byId = db.prepare('SELECT * FROM businesses WHERE id = ?');
+const clean = (v, max = 200) => String(v ?? '').trim().slice(0, max);
+const bad = (res, msg, code = 400) => res.status(code).json({ ok: false, error: msg });
+
+function loadBiz(req, res, next) {
+  const biz = bySlug.get(String(req.params.slug || '').toLowerCase());
+  if (!biz) return bad(res, 'İşletme bulunamadı', 404);
+  req.biz = biz;
+  next();
+}
+
+function publicBiz(b) {
+  const stats = db.prepare('SELECT COUNT(*) n, ROUND(AVG(rating), 1) avg FROM reviews WHERE business_id = ?').get(b.id);
+  return {
+    slug: b.slug, name: b.name, tagline: b.tagline, about: b.about, phone: b.phone, whatsapp: b.whatsapp,
+    address: b.address, city: b.city, district: b.district, lat: b.lat, lng: b.lng, accent: b.accent,
+    instagram: b.instagram, terms: b.terms, hours: JSON.parse(b.hours_json), slotInterval: b.slot_interval,
+    bookingDays: b.booking_days, today: nowLocal().date, now: nowLocal().minutes,
+    rating: { count: stats.n, average: stats.avg || 0 },
+  };
+}
+
+function normalizePhone(raw) {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (d.startsWith('90')) d = d.slice(2);
+  if (d.startsWith('0')) d = d.slice(1);
+  return /^5\d{9}$/.test(d) ? `+90${d}` : null;
+}
+
+// Tiny in-memory rate limiter for public writes.
+const hits = new Map();
+function rateLimit(max, windowMs) {
+  return (req, res, next) => {
+    const key = req.ip + req.path;
+    const now = Date.now();
+    const arr = (hits.get(key) || []).filter((t) => now - t < windowMs);
+    if (arr.length >= max) return bad(res, 'Çok fazla deneme. Lütfen biraz sonra tekrar deneyin.', 429);
+    arr.push(now);
+    hits.set(key, arr);
+    next();
+  };
+}
+
+// Signed session cookie: "<businessId>.<expiry>.<hmac>"
+const sign = (v) => crypto.createHmac('sha256', SECRET).update(v).digest('base64url');
+function issueSession(res, bizId) {
+  const v = `${bizId}.${Date.now() + 7 * 864e5}`;
+  res.cookie('sid', `${v}.${sign(v)}`, { httpOnly: true, sameSite: 'lax', secure: mail.BASE_URL.startsWith('https'), maxAge: 7 * 864e5, path: '/' });
+}
+function readSession(req) {
+  const raw = (req.headers.cookie || '').split(';').map((c) => c.trim()).find((c) => c.startsWith('sid='));
+  if (!raw) return null;
+  const val = decodeURIComponent(raw.slice(4));
+  const i = val.lastIndexOf('.');
+  if (i <= 0) return null;
+  const body = val.slice(0, i);
+  const expected = Buffer.from(sign(body));
+  const given = Buffer.from(val.slice(i + 1));
+  if (expected.length !== given.length || !crypto.timingSafeEqual(expected, given)) return null;
+  const [id, exp] = body.split('.');
+  return Number(exp) > Date.now() ? Number(id) : null;
+}
+function requireAdmin(req, res, next) {
+  const id = readSession(req);
+  const biz = id && byId.get(id);
+  if (!biz) return bad(res, 'Oturum gerekli', 401);
+  req.biz = biz;
+  next();
+}
+
+function apptView(a) {
+  return { ...a, start: toHHMM(a.start_min), end: toHHMM(a.end_min), token: undefined };
+}
+
+// ---------- public API ----------
+app.get('/api/b/:slug', loadBiz, (req, res) => res.json({ ok: true, business: publicBiz(req.biz) }));
+
+app.get('/api/b/:slug/services', loadBiz, (req, res) => {
+  const services = db.prepare('SELECT id, name, description, price, original_price, duration FROM services WHERE business_id = ? AND active = 1 ORDER BY sort, id').all(req.biz.id);
+  res.json({ ok: true, services });
+});
+
+app.get('/api/b/:slug/reviews', loadBiz, (req, res) => {
+  const mask = (n) => n.split(/\s+/).map((w) => w[0] + '*'.repeat(Math.max(1, w.length - 1))).join(' ');
+  const rows = db.prepare('SELECT service_name, customer_name, rating, comment, created_at FROM reviews WHERE business_id = ? ORDER BY id DESC LIMIT 30').all(req.biz.id);
+  res.json({ ok: true, reviews: rows.map((r) => ({ ...r, customer_name: mask(r.customer_name) })) });
+});
+
+function serviceFor(biz, id) {
+  return db.prepare('SELECT * FROM services WHERE id = ? AND business_id = ? AND active = 1').get(Number(id), biz.id);
+}
+
+app.get('/api/b/:slug/slots', loadBiz, (req, res) => {
+  const { date, serviceId } = req.query;
+  const svc = serviceFor(req.biz, serviceId);
+  if (!svc) return bad(res, 'Hizmet bulunamadı', 404);
+  if (!isDate(date)) return bad(res, 'Geçersiz tarih');
+  const today = nowLocal().date;
+  if (date < today || date > addDays(today, req.biz.booking_days - 1)) return bad(res, 'Bu tarih için randevu alınamaz');
+  res.json({ ok: true, date, ...slotsFor(req.biz, date, svc.duration) });
+});
+
+app.get('/api/b/:slug/first-slot', loadBiz, (req, res) => {
+  const svc = serviceFor(req.biz, req.query.serviceId);
+  if (!svc) return bad(res, 'Hizmet bulunamadı', 404);
+  res.json({ ok: true, slot: firstAvailable(req.biz, svc.duration) });
+});
+
+app.post('/api/b/:slug/appointments', rateLimit(8, 10 * 60e3), loadBiz, async (req, res) => {
+  const b = req.body || {};
+  const svc = serviceFor(req.biz, b.serviceId);
+  const name = clean(b.name, 80);
+  const phone = normalizePhone(b.phone);
+  const email = clean(b.email, 120).toLowerCase();
+  const notes = clean(b.notes, 500);
+  if (!svc) return bad(res, 'Hizmet bulunamadı');
+  if (!isDate(b.date) || !/^\d{2}:\d{2}$/.test(b.time || '')) return bad(res, 'Tarih/saat geçersiz');
+  if (name.length < 3) return bad(res, 'Lütfen adınızı ve soyadınızı girin');
+  if (!phone) return bad(res, 'Geçerli bir cep telefonu girin (5XX XXX XX XX)');
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return bad(res, 'E-posta adresi geçersiz');
+  if (!b.terms) return bad(res, 'Randevu koşullarını kabul etmelisiniz');
+  if (b.website) return bad(res, 'Geçersiz istek'); // honeypot
+
+  const start = toMin(b.time);
+  let appt;
+  try {
+    appt = tx(() => {
+      if (!isBookable(req.biz, b.date, start, svc.duration)) throw Object.assign(new Error('Bu saat az önce doldu, lütfen başka bir saat seçin'), { userFacing: true });
+      // One active future booking per phone per day stops accidental double-submits.
+      const dup = db.prepare("SELECT 1 FROM appointments WHERE business_id = ? AND phone = ? AND date = ? AND status = 'confirmed'").get(req.biz.id, phone, b.date);
+      if (dup) throw Object.assign(new Error('Bu telefon numarasıyla o güne zaten bir randevunuz var'), { userFacing: true });
+      const token = crypto.randomBytes(18).toString('base64url');
+      const r = db.prepare(`INSERT INTO appointments (business_id, service_id, service_name, price, date, start_min, end_min, name, phone, email, notes, token)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).run(req.biz.id, svc.id, svc.name, svc.price, b.date, start, start + svc.duration, name, phone, email, notes, token);
+      return db.prepare('SELECT * FROM appointments WHERE id = ?').get(r.lastInsertRowid);
+    });
+  } catch (e) {
+    if (e.userFacing) return bad(res, e.message, 409);
+    throw e;
+  }
+  mail.bookingConfirmed(req.biz, appt);
+  res.status(201).json({ ok: true, appointment: { ...apptView(appt), token: appt.token } });
+});
+
+// Customer self-service via the private link in their e-mail.
+const byToken = db.prepare('SELECT * FROM appointments WHERE token = ?');
+app.get('/api/r/:token', (req, res) => {
+  const a = byToken.get(req.params.token);
+  if (!a) return bad(res, 'Randevu bulunamadı', 404);
+  const biz = byId.get(a.business_id);
+  const now = nowLocal();
+  const upcoming = a.date > now.date || (a.date === now.date && a.start_min > now.minutes);
+  const canReview = a.status !== 'cancelled' && !a.reviewed && !upcoming;
+  res.json({ ok: true, appointment: { ...apptView(a), canCancel: a.status === 'confirmed' && upcoming, canReview }, business: publicBiz(biz) });
+});
+
+app.post('/api/r/:token/cancel', rateLimit(10, 60e3), (req, res) => {
+  const a = byToken.get(req.params.token);
+  if (!a) return bad(res, 'Randevu bulunamadı', 404);
+  const now = nowLocal();
+  if (a.status !== 'confirmed' || !(a.date > now.date || (a.date === now.date && a.start_min > now.minutes))) return bad(res, 'Bu randevu iptal edilemez');
+  db.prepare("UPDATE appointments SET status = 'cancelled' WHERE id = ?").run(a.id);
+  mail.bookingCancelled(byId.get(a.business_id), a, 'customer');
+  res.json({ ok: true });
+});
+
+app.post('/api/r/:token/review', rateLimit(10, 60e3), (req, res) => {
+  const a = byToken.get(req.params.token);
+  if (!a) return bad(res, 'Randevu bulunamadı', 404);
+  const rating = Number(req.body?.rating);
+  if (!(rating >= 1 && rating <= 5 && Number.isInteger(rating))) return bad(res, 'Puan 1-5 arası olmalı');
+  if (a.reviewed || a.status === 'cancelled') return bad(res, 'Bu randevu için değerlendirme yapılamaz');
+  const now = nowLocal();
+  if (a.date > now.date || (a.date === now.date && a.start_min > now.minutes)) return bad(res, 'Randevu saatinden sonra değerlendirebilirsiniz');
+  tx(() => {
+    db.prepare('INSERT INTO reviews (business_id, appointment_id, service_name, customer_name, rating, comment) VALUES (?,?,?,?,?,?)')
+      .run(a.business_id, a.id, a.service_name, a.name, rating, clean(req.body?.comment, 500));
+    db.prepare('UPDATE appointments SET reviewed = 1 WHERE id = ?').run(a.id);
+  });
+  res.json({ ok: true });
+});
+
+// ---------- admin API ----------
+app.post('/api/admin/login', rateLimit(10, 15 * 60e3), (req, res) => {
+  const biz = bySlug.get(clean(req.body?.slug, 60).toLowerCase());
+  if (!biz || !verifyPassword(String(req.body?.password || ''), biz.admin_pass)) return bad(res, 'İşletme adresi veya şifre hatalı', 401);
+  issueSession(res, biz.id);
+  res.json({ ok: true });
+});
+app.post('/api/admin/logout', (req, res) => { res.clearCookie('sid', { path: '/' }); res.json({ ok: true }); });
+
+app.get('/api/admin/me', requireAdmin, (req, res) => {
+  const b = req.biz;
+  res.json({ ok: true, business: { ...publicBiz(b), ownerEmail: b.owner_email, capacity: b.capacity, minNotice: b.min_notice } });
+});
+
+app.get('/api/admin/appointments', requireAdmin, (req, res) => {
+  const from = isDate(req.query.from) ? req.query.from : nowLocal().date;
+  const to = isDate(req.query.to) ? req.query.to : addDays(from, 0);
+  const rows = db.prepare('SELECT * FROM appointments WHERE business_id = ? AND date BETWEEN ? AND ? ORDER BY date, start_min').all(req.biz.id, from, to);
+  const blocks = db.prepare('SELECT id, date, start_min, end_min, reason FROM blocks WHERE business_id = ? AND date BETWEEN ? AND ? ORDER BY date, start_min').all(req.biz.id, from, to);
+  res.json({ ok: true, appointments: rows.map(apptView), blocks: blocks.map((x) => ({ ...x, start: toHHMM(x.start_min), end: toHHMM(x.end_min) })) });
+});
+
+app.get('/api/admin/stats', requireAdmin, (req, res) => {
+  const today = nowLocal().date;
+  const q = (sql, ...a) => db.prepare(sql).get(req.biz.id, ...a);
+  res.json({
+    ok: true,
+    today: q("SELECT COUNT(*) n, COALESCE(SUM(price),0) revenue FROM appointments WHERE business_id = ? AND date = ? AND status != 'cancelled'", today),
+    week: q("SELECT COUNT(*) n, COALESCE(SUM(price),0) revenue FROM appointments WHERE business_id = ? AND date BETWEEN ? AND ? AND status != 'cancelled'", today, addDays(today, 6)),
+    month: q("SELECT COUNT(*) n, COALESCE(SUM(price),0) revenue FROM appointments WHERE business_id = ? AND substr(date,1,7) = ? AND status IN ('confirmed','completed')", today.slice(0, 7)),
+  });
+});
+
+app.patch('/api/admin/appointments/:id', requireAdmin, async (req, res) => {
+  const a = db.prepare('SELECT * FROM appointments WHERE id = ? AND business_id = ?').get(Number(req.params.id), req.biz.id);
+  if (!a) return bad(res, 'Randevu bulunamadı', 404);
+  const status = req.body?.status;
+  if (!['confirmed', 'cancelled', 'completed', 'no_show'].includes(status)) return bad(res, 'Geçersiz durum');
+  db.prepare('UPDATE appointments SET status = ? WHERE id = ?').run(status, a.id);
+  if (status === 'cancelled' && a.status !== 'cancelled') mail.bookingCancelled(req.biz, a, 'business');
+  if (status === 'completed' && a.status !== 'completed') mail.reviewRequest(req.biz, a);
+  res.json({ ok: true });
+});
+
+// Walk-in / phone bookings entered by the barber.
+app.post('/api/admin/appointments', requireAdmin, (req, res) => {
+  const b = req.body || {};
+  const svc = serviceFor(req.biz, b.serviceId);
+  if (!svc || !isDate(b.date) || !/^\d{2}:\d{2}$/.test(b.time || '')) return bad(res, 'Hizmet, tarih ve saat gerekli');
+  const name = clean(b.name, 80) || 'Kapıdan müşteri';
+  const phone = normalizePhone(b.phone) || clean(b.phone, 20) || '-';
+  const start = toMin(b.time);
+  db.prepare(`INSERT INTO appointments (business_id, service_id, service_name, price, date, start_min, end_min, name, phone, email, notes, token)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).run(req.biz.id, svc.id, svc.name, svc.price, b.date, start, start + svc.duration, name, phone, clean(b.email, 120), clean(b.notes, 500), crypto.randomBytes(18).toString('base64url'));
+  res.status(201).json({ ok: true });
+});
+
+app.post('/api/admin/blocks', requireAdmin, (req, res) => {
+  const b = req.body || {};
+  if (!isDate(b.date) || !/^\d{2}:\d{2}$/.test(b.start || '') || !/^\d{2}:\d{2}$/.test(b.end || '') || toMin(b.end) <= toMin(b.start)) return bad(res, 'Geçerli tarih ve saat aralığı girin');
+  db.prepare('INSERT INTO blocks (business_id, date, start_min, end_min, reason) VALUES (?,?,?,?,?)').run(req.biz.id, b.date, toMin(b.start), toMin(b.end), clean(b.reason, 100));
+  res.status(201).json({ ok: true });
+});
+app.delete('/api/admin/blocks/:id', requireAdmin, (req, res) => {
+  db.prepare('DELETE FROM blocks WHERE id = ? AND business_id = ?').run(Number(req.params.id), req.biz.id);
+  res.json({ ok: true });
+});
+
+app.get('/api/admin/services', requireAdmin, (req, res) => {
+  res.json({ ok: true, services: db.prepare('SELECT * FROM services WHERE business_id = ? ORDER BY sort, id').all(req.biz.id) });
+});
+function serviceFields(body) {
+  const num = (v) => (v === '' || v == null ? null : Math.max(0, Math.round(Number(v)) || 0));
+  return {
+    name: clean(body.name, 80), description: clean(body.description, 300), price: num(body.price),
+    original_price: num(body.original_price), duration: Math.min(480, Math.max(5, Number(body.duration) || 30)),
+    sort: Number(body.sort) || 0, active: body.active === false || body.active === 0 ? 0 : 1,
+  };
+}
+app.post('/api/admin/services', requireAdmin, (req, res) => {
+  const f = serviceFields(req.body || {});
+  if (!f.name) return bad(res, 'Hizmet adı gerekli');
+  db.prepare('INSERT INTO services (business_id, name, description, price, original_price, duration, sort, active) VALUES (?,?,?,?,?,?,?,?)')
+    .run(req.biz.id, f.name, f.description, f.price, f.original_price, f.duration, f.sort, f.active);
+  res.status(201).json({ ok: true });
+});
+app.put('/api/admin/services/:id', requireAdmin, (req, res) => {
+  const f = serviceFields(req.body || {});
+  if (!f.name) return bad(res, 'Hizmet adı gerekli');
+  db.prepare('UPDATE services SET name=?, description=?, price=?, original_price=?, duration=?, sort=?, active=? WHERE id=? AND business_id=?')
+    .run(f.name, f.description, f.price, f.original_price, f.duration, f.sort, f.active, Number(req.params.id), req.biz.id);
+  res.json({ ok: true });
+});
+app.delete('/api/admin/services/:id', requireAdmin, (req, res) => {
+  db.prepare('UPDATE services SET active = 0 WHERE id = ? AND business_id = ?').run(Number(req.params.id), req.biz.id);
+  res.json({ ok: true });
+});
+
+app.put('/api/admin/business', requireAdmin, (req, res) => {
+  const b = req.body || {};
+  const hours = {};
+  for (const k of DAY_KEYS) {
+    const h = b.hours?.[k] || {};
+    const valid = /^\d{2}:\d{2}$/.test(h.start || '') && /^\d{2}:\d{2}$/.test(h.end || '') && toMin(h.end) > toMin(h.start);
+    hours[k] = h.isOpen && valid ? { isOpen: true, start: h.start, end: h.end } : { isOpen: false, start: '', end: '' };
+  }
+  const num = (v, d, lo, hi) => Math.min(hi, Math.max(lo, Number(v) || d));
+  const float = (v) => (v === '' || v == null || Number.isNaN(Number(v)) ? null : Number(v));
+  const accent = /^#[0-9a-f]{6}$/i.test(b.accent || '') ? b.accent : req.biz.accent;
+  db.prepare(`UPDATE businesses SET name=?, tagline=?, about=?, phone=?, whatsapp=?, address=?, city=?, district=?, lat=?, lng=?, owner_email=?,
+    instagram=?, terms=?, accent=?, hours_json=?, slot_interval=?, booking_days=?, capacity=?, min_notice=? WHERE id=?`).run(
+    clean(b.name, 80) || req.biz.name, clean(b.tagline, 160), clean(b.about, 2000), clean(b.phone, 20), clean(b.whatsapp, 20), clean(b.address, 200),
+    clean(b.city, 60), clean(b.district, 60), float(b.lat), float(b.lng), clean(b.ownerEmail, 120), clean(b.instagram, 60), clean(b.terms, 1000), accent,
+    JSON.stringify(hours), num(b.slotInterval, 30, 5, 120), num(b.bookingDays, 14, 1, 60), num(b.capacity, 1, 1, 20), num(b.minNotice, 30, 0, 1440), req.biz.id);
+  res.json({ ok: true });
+});
+
+// ---------- pages ----------
+const page = (f) => (req, res) => res.sendFile(path.join(__dirname, '..', 'public', f));
+app.get('/', page('home.html'));
+app.get('/admin', page('admin.html'));
+app.get('/r/:token', page('appointment.html'));
+app.get('/:slug', (req, res, next) => {
+  if (RESERVED.has(req.params.slug) || !bySlug.get(req.params.slug.toLowerCase())) return next();
+  page('business.html')(req, res);
+});
+app.use('/api', (req, res) => bad(res, 'Bulunamadı', 404));
+app.use((req, res) => res.status(404).sendFile(path.join(__dirname, '..', 'public', 'home.html')));
+app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
+  console.error(err);
+  bad(res, 'Beklenmeyen bir hata oluştu', 500);
+});
+
+if (require.main === module) {
+  app.listen(PORT, () => console.log(`Berber randevu sistemi çalışıyor → ${mail.BASE_URL}`));
+}
+module.exports = { app, normalizePhone };
