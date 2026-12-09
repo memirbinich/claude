@@ -40,6 +40,9 @@ SPEECH_SPEEDUP = 1.12  # video "yavaş" geri bildirimi üzerine: tüm VO sesi bu
 DEFAULT_VOICE = "tr-TR-AhmetNeural"
 TTS_RATE = "+8%"
 
+PIPER_MODEL = ROOT / ".tts_models" / "tr_TR-dfki-medium.onnx"
+PIPER_CONFIG = ROOT / ".tts_models" / "tr_TR-dfki-medium.onnx.json"
+
 FONT_NAME = "Montserrat ExtraBold"
 SAFE_RIGHT_PX = 140          # altyazı bu şeride girmesin
 SAFE_BOTTOM_FRAC = 0.20      # altyazı ekranın alt %20'sine girmesin
@@ -276,6 +279,27 @@ def synthesize_with_openai(text: str, out_mp3: Path) -> bool:
         return False
 
 
+def synthesize_with_piper(text: str, out_mp3: Path) -> bool:
+    """Yerel Piper TTS (tr_TR-dfki-medium, erkek ses). Ağ gerektirmez, API
+    maliyeti yok. "Sesi erkek yap" geri bildirimi üzerine gTTS'in (kadın,
+    tek ses) önüne, birincil motor olarak eklendi."""
+    if not PIPER_MODEL.exists() or not PIPER_CONFIG.exists():
+        return False
+    out_wav = out_mp3.with_suffix(".piper.wav")
+    try:
+        run([
+            "piper", "-m", str(PIPER_MODEL), "-c", str(PIPER_CONFIG),
+            "-f", str(out_wav),
+        ], input=text.encode("utf-8"), timeout=60)
+        run(["ffmpeg", "-y", "-i", str(out_wav), str(out_mp3)])
+        return out_mp3.exists() and out_mp3.stat().st_size > 0
+    except Exception as e:  # noqa: BLE001 - TTS hatası, fallback'e düş
+        print(f"  [uyarı] Piper TTS başarısız oldu ({e})")
+        return False
+    finally:
+        out_wav.unlink(missing_ok=True)
+
+
 def synthesize_with_gtts(text: str, out_mp3: Path) -> bool:
     """Ücretsiz Google Translate TTS (gTTS kütüphanesi). API key gerektirmez,
     düz HTTPS kullanır (edge-tts'in websocket'inin aksine bu ortamda çalışır)."""
@@ -289,10 +313,13 @@ def synthesize_with_gtts(text: str, out_mp3: Path) -> bool:
 
 
 def synthesize_scene_vo(text: str, out_mp3: Path, out_srt: Path, voice: str):
-    """Seslendirme üretir. Sırayla: OpenAI TTS (OPENAI_API_KEY varsa, en
-    kaliteli) -> ücretsiz gTTS -> edge-tts (normal internetli ortamda).
+    """Seslendirme üretir. Sırayla: yerel Piper (erkek ses, ücretsiz, ağ
+    gerektirmez) -> OpenAI TTS (OPENAI_API_KEY varsa) -> ücretsiz gTTS (kadın
+    ses, yalnızca Piper de yoksa) -> edge-tts (normal internetli ortamda).
     (ok, has_word_timing) döner — has_word_timing yalnızca edge-tts'in
     kelime-kelime zamanlı SRT çıktısı olduğunda True'dur."""
+    if synthesize_with_piper(text, out_mp3):
+        return True, False
     if synthesize_with_openai(text, out_mp3):
         return True, False
     if synthesize_with_gtts(text, out_mp3):
