@@ -1,0 +1,32 @@
+{
+  "id": "ch3_mcdonalds_breakfast",
+  "channel": "Channel 3 — What Billionaires Refuse to Spend Money On",
+  "title": "Buffett let the stock market pick his breakfast",
+  "hook_text": "A MAN WORTH $150 BILLION LET THE STOCK MARKET DECIDE HIS MCDONALD'S ORDER EVERY MORNING",
+  "research_note": "Verified via 'Becoming Warren Buffett' (HBO documentary, 2017) as reported by Yahoo Finance, Business Insider Japan, and Unusual Whales: Buffett had his wife Astrid leave exact change in the car's cup holder for a daily McDonald's breakfast, choosing the amount based on how the market was doing that day — $2.61 for two sausage patties on down days, $3.17 for a bacon/egg/cheese biscuit on up days. Could NOT verify a $2.95 middle-tier option cited in the user's draft — only $2.61 and $3.17 are documented, so the $2.95 figure was DROPPED, not used. Several outlets frame this as a joke about market mood, not literal investing advice — kept that framing (never implied this is a real financial strategy to copy). Death (Dec 1, 2026, age 96) acknowledged, tense corrected.",
+  "scenes": [
+    {
+      "vo": "Warren Buffett was worth over one hundred fifty billion dollars and still let the stock market decide his breakfast.",
+      "on_screen": "NET WORTH: $150B+. BREAKFAST: MARKET-DEPENDENT.",
+      "visual": "Real Buffett portrait photo with a small stock-ticker overlay."
+    },
+    {
+      "vo": "Before he died this month, he'd have his wife leave him two sausage patties, two dollars sixty-one cents, on days the market was down.",
+      "on_screen": "MARKET DOWN → $2.61 (TWO SAUSAGE PATTIES)",
+      "visual": "Generic fast-food drive-thru / breakfast menu board (not the official logo)."
+    },
+    {
+      "vo": "On days it was up, he'd spend three seventeen on a bacon, egg and cheese biscuit.",
+      "on_screen": "MARKET UP → $3.17 (BACON, EGG & CHEESE)",
+      "visual": "Same drive-thru setting, car pulling up."
+    },
+    {
+      "vo": "He never once raised his own budget before checking the market first.",
+      "on_screen": "ONE OF THE RICHEST MEN ALIVE — STILL CHECKED FIRST",
+      "visual": "Simple text card, hard cut, no outro."
+    }
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "Warren Buffett's daily breakfast budget was decided by the stock market. Literally.",
+  "hashtags": ["#warrenbuffett", "#billionairehabits", "#frugal", "#personalfinance"]
+}

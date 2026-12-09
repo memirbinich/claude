@@ -1,0 +1,37 @@
+{
+  "id": "ch1_index_fund_bet",
+  "channel": "Channel 1 — Investing & Index Funds",
+  "title": "Buffett's $1M bet against Wall Street",
+  "hook_text": "WARREN BUFFETT BEAT WALL STREET'S HEDGE FUNDS FOR 10 YEARS — AND WON $1,000,000 USING A FUND YOU CAN BUY ON YOUR PHONE",
+  "research_note": "Verified via multiple independent sources (Fortune's year-by-year coverage 2012-2018, Long Now Foundation's own writeup, CNN Money/money.cnn.com 2018 recap). Facts used: in 2008 Buffett bet $1,000,000 that a plain Vanguard S&P 500 index fund would beat a hand-picked basket of five hedge 'funds of funds' over 10 years. Result (consistent across sources): the index fund returned ~7.1% annualized, the hedge funds averaged ~2.2% net of fees. Buffett won; winnings (grown via zero-coupon treasuries to ~$2.2M per Long Now) went to Girls Inc. of Omaha, a charity Buffett chose. NOT used: exact final dollar figure of the prize, since sources differ slightly on it — stuck to the clean 7% vs 2% comparison, which is consistent everywhere. IMPORTANT: Buffett died December 1, 2026 at 96 (Berkshire Hathaway official statement, confirmed by AP/ABC/Fortune and others) — all tenses corrected to past, death acknowledged briefly in the VO since it is very recent and directly relevant (this bet is literally part of his legacy/track record).",
+  "scenes": [
+    {
+      "vo": "If you've ever paid someone to pick stocks for you, here's what you missed.",
+      "on_screen": "IF YOU'VE EVER PAID A STOCK PICKER — WATCH THIS",
+      "visual": "Generic financial advisor meeting / brokerage fee statement graphic."
+    },
+    {
+      "vo": "Before he passed away this month, Warren Buffett bet Wall Street one million dollars that a plain S&P 500 index fund would beat a basket of hand-picked hedge funds over ten years.",
+      "on_screen": "2008: BUFFETT vs WALL STREET — $1,000,000 BET",
+      "visual": "Real Buffett portrait photo + Berkshire Hathaway wordmark."
+    },
+    {
+      "vo": "Those funds charged steep fees to prove they were smarter than the market.",
+      "on_screen": "HEDGE FUNDS: HIGH FEES, 'WE BEAT THE MARKET'",
+      "visual": "Stack-of-fees / percentage graphic over a blurred trading floor."
+    },
+    {
+      "vo": "Buffett's bet settled it: the index fund returned about seven percent a year.",
+      "on_screen": "S&P 500 INDEX FUND: ~7% A YEAR",
+      "visual": "Real S&P 500 chart (2008-2017 range) climbing, generated from actual index data."
+    },
+    {
+      "vo": "The hedge funds returned about two.",
+      "on_screen": "HAND-PICKED HEDGE FUNDS: ~2% A YEAR",
+      "visual": "Same chart style, flatter line, side-by-side comparison with the index line."
+    }
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "Warren Buffett's $1,000,000 bet against Wall Street's hedge funds — and who actually won.",
+  "hashtags": ["#warrenbuffett", "#indexfunds", "#investing", "#personalfinance"]
+}

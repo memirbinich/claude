@@ -1,0 +1,37 @@
+{
+  "id": "ch2_credit_card_18pct",
+  "channel": "Channel 2 — Debt, Credit Cards & Car Loans",
+  "title": "Buffett on 18% credit card debt",
+  "hook_text": "ONE OF THE RICHEST INVESTORS WHO EVER LIVED SAID YOUR CREDIT CARD IS A WORSE BET THAN A CASINO",
+  "research_note": "Quote verified across multiple outlets (Fortune, The Motley Fool, AOL, Money.com) in the form 'If I borrowed money at 18 or 20 percent, I'd be broke.' Exact wording varies slightly by outlet (some give 'if I owed any money at 18%, the first thing I'd do...' from a Berkshire annual meeting answer to a shareholder with credit card debt) — used the most consistently-cited short version. NOT used: a specific year/meeting date for the quote, since sources disagree on that detail. Net worth figure ($150B+ at death, Bloomberg Billionaires Index) confirmed via death-coverage articles (AP/Fortune). Death (Dec 1, 2026, age 96) acknowledged briefly, tense corrected throughout.",
+  "scenes": [
+    {
+      "vo": "Your credit card company is betting you won't read the fine print.",
+      "on_screen": "YOUR CREDIT CARD COMPANY IS BETTING ON THIS",
+      "visual": "Card swipe / checkout screen close-up, fine print scrolling."
+    },
+    {
+      "vo": "Warren Buffett, who died this month worth over one hundred fifty billion dollars, was asked what he'd do about high-interest debt.",
+      "on_screen": "WARREN BUFFETT — NET WORTH $150B+",
+      "visual": "Real Buffett portrait photo."
+    },
+    {
+      "vo": "His answer: if I borrowed money at 18 or 20 percent, I'd be broke.",
+      "on_screen": "\"IF I BORROWED AT 18-20%, I'D BE BROKE.\"",
+      "visual": "Credit card statement graphic with interest rate (18-20% APR) highlighted in red."
+    },
+    {
+      "vo": "He said paying off that card beats any investment he could make you.",
+      "on_screen": "PAYING IT OFF BEATS ANY INVESTMENT",
+      "visual": "Side-by-side graphic: stock chart vs. credit card debt shrinking to zero."
+    },
+    {
+      "vo": "No stock picks. Just pay it off first.",
+      "on_screen": "NO STOCK PICKS. PAY IT OFF FIRST.",
+      "visual": "Simple text card, hard cut, no outro."
+    }
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "Warren Buffett's blunt answer when someone asked him about credit card debt.",
+  "hashtags": ["#warrenbuffett", "#creditcarddebt", "#personalfinance", "#debtfree"]
+}
