@@ -13,6 +13,7 @@ const mail = require('./mail');
 const { nowLocal, toMin, toHHMM, isDate, addDays, DAY_KEYS } = require('./time');
 const { verifyPassword, hashPassword } = require('./auth');
 const privacy = require('./privacy');
+const photos = require('./photos');
 const { securityHeaders, sameOrigin, rateLimit, passwordProblem, HTTPS } = require('./security');
 
 const app = express();
@@ -34,10 +35,15 @@ app.use(securityHeaders);
 app.use('/api', sameOrigin);
 app.use(express.json({ limit: '50kb' }));
 app.use(express.static(path.join(__dirname, '..', 'public'), { index: false, maxAge: '1h' }));
+// Uploaded photos: random names, immutable content, never executable.
+app.use('/u', express.static(photos.UPLOAD_DIR, {
+  maxAge: '30d', immutable: true, index: false, dotfiles: 'deny',
+  setHeaders: (res) => res.set({ 'Content-Type': 'image/webp', 'Content-Security-Policy': "default-src 'none'" }),
+}));
 app.use('/vendor/leaflet', express.static(path.join(__dirname, '..', 'node_modules', 'leaflet', 'dist'), { maxAge: '7d' }));
 
 // ---------- helpers ----------
-const RESERVED = new Set(['api', 'admin', 'r', 'assets', 'vendor', 'favicon.ico', 'robots.txt', 'healthz']);
+const RESERVED = new Set(['api', 'admin', 'r', 'u', 'assets', 'vendor', 'favicon.ico', 'robots.txt', 'healthz']);
 const bySlug = db.prepare('SELECT * FROM businesses WHERE slug = ?');
 const byId = db.prepare('SELECT * FROM businesses WHERE id = ?');
 const clean = (v, max = 200) => String(v ?? '').trim().slice(0, max);
@@ -58,6 +64,7 @@ function publicBiz(b) {
     instagram: b.instagram, terms: b.terms, publicEmail: b.public_email, legalName: b.legal_name, retentionMonths: b.retention_months, hours: JSON.parse(b.hours_json), slotInterval: b.slot_interval,
     bookingDays: b.booking_days, today: nowLocal().date, now: nowLocal().minutes,
     rating: { count: stats.n, average: stats.avg || 0 },
+    photos: photos.photosFor(b.id),
   };
 }
 
@@ -375,6 +382,30 @@ app.put('/api/admin/business', requireAdmin, (req, res) => {
   res.json({ ok: true });
 });
 
+// Photos: raw image body (no multipart parser needed); kind = logo | cover | gallery.
+const rawImage = express.raw({ type: ['image/*', 'application/octet-stream'], limit: photos.MAX_BYTES + 1024 });
+app.post('/api/admin/photos', requireAdmin, rateLimit('upload', 60, 15 * 60e3), rawImage, async (req, res) => {
+  try {
+    const id = await photos.savePhoto(req.biz.id, String(req.query.kind || ''), Buffer.isBuffer(req.body) ? req.body : null, clean(req.query.caption, 120));
+    res.status(201).json({ ok: true, id, photos: photos.photosFor(req.biz.id) });
+  } catch (e) {
+    if (e.userFacing) return bad(res, e.message);
+    throw e;
+  }
+});
+app.patch('/api/admin/photos/:id', requireAdmin, (req, res) => {
+  photos.updatePhoto(req.biz.id, Number(req.params.id), req.body || {});
+  res.json({ ok: true, photos: photos.photosFor(req.biz.id) });
+});
+app.delete('/api/admin/photos/:id', requireAdmin, (req, res) => {
+  if (!photos.deletePhoto(req.biz.id, Number(req.params.id))) return bad(res, 'Fotoğraf bulunamadı', 404);
+  res.json({ ok: true, photos: photos.photosFor(req.biz.id) });
+});
+app.get('/api/admin/photos', requireAdmin, (req, res) => {
+  const rows = db.prepare('SELECT id, kind, file, thumb, caption, sort FROM photos WHERE business_id = ? ORDER BY kind, sort, id').all(req.biz.id);
+  res.json({ ok: true, photos: rows.map((r) => ({ ...r, url: `/u/${r.file}`, thumb: `/u/${r.thumb || r.file}` })) });
+});
+
 // KVKK m.11 requests: find and anonymise every record of one customer (by phone).
 app.get('/api/admin/privacy/lookup', requireAdmin, (req, res) => {
   const phone = normalizePhone(req.query.phone);
@@ -420,7 +451,8 @@ app.get('/:slug', (req, res, next) => {
 app.use('/api', (req, res) => bad(res, 'Bulunamadı', 404));
 app.use((req, res) => res.status(404).sendFile(path.join(__dirname, '..', 'public', 'home.html')));
 app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
-  if (err.type === 'entity.parse.failed' || err.type === 'entity.too.large') return bad(res, 'Geçersiz istek');
+  if (err.type === 'entity.too.large') return bad(res, 'Dosya çok büyük (en fazla 8 MB)', 413);
+  if (err.type === 'entity.parse.failed') return bad(res, 'Geçersiz istek');
   console.error(err);
   bad(res, 'Beklenmeyen bir hata oluştu', 500);
 });

@@ -15,6 +15,11 @@ async function init() {
   document.documentElement.style.setProperty('--accent', biz.accent || '#c8102e');
   document.title = `${biz.name} – Online Randevu`;
   document.querySelector('meta[name=description]').content = `${biz.name} için online randevu. ${biz.district || ''} ${biz.city || ''}`.trim();
+  if (biz.photos.cover) {
+    const hero = $('.hero');
+    hero.classList.add('has-cover');
+    hero.style.backgroundImage = `url("${biz.photos.cover}")`;
+  }
   renderPage(r.reviews);
   renderSeo();
   $('#cta').classList.remove('hidden');
@@ -38,7 +43,7 @@ function renderPage(reviews) {
 
   $('#main').innerHTML = `
     <section class="profile">
-      <div class="avatar">${esc((biz.name.trim()[0] || '✂').toLocaleUpperCase('tr'))}</div>
+      <div class="avatar">${biz.photos.logo ? `<img src="${esc(biz.photos.logo)}" alt="${esc(biz.name)} logosu">` : esc((biz.name.trim()[0] || '✂').toLocaleUpperCase('tr'))}</div>
       <h1>${esc(biz.name)}</h1>
       <div class="meta">
         ${biz.rating.count ? `<span><span class="stars">★</span> <b>${biz.rating.average.toFixed(1)}</b> <a href="#reviews" class="muted">(${biz.rating.count} değerlendirme)</a></span>` : ''}
@@ -59,6 +64,13 @@ function renderPage(reviews) {
       <p class="muted small" style="text-align:center;margin:0">${services.length} hizmet</p>
       <div id="serviceList">${services.map(serviceCard).join('')}</div>
     </section>
+
+    ${biz.photos.gallery.length ? `
+    <section class="card">
+      <div class="section-title">📸 Çalışmalarımız</div>
+      <div class="gallery">${biz.photos.gallery.map((g, i) => `<button class="g-item" data-g="${i}" aria-label="Fotoğrafı büyüt">
+        <img src="${esc(g.thumb)}" alt="${esc(g.caption || biz.name)}" loading="lazy"></button>`).join('')}</div>
+    </section>` : ''}
 
     ${reviews.length ? `
     <section class="card" id="reviews">
@@ -93,6 +105,7 @@ function renderPage(reviews) {
     <footer>© ${new Date().getFullYear()} ${esc(biz.name)} · <a href="/${esc(biz.slug)}/kvkk">KVKK Aydınlatma Metni</a></footer>`;
 
   document.querySelectorAll('[data-service]').forEach((el) => { el.onclick = () => openWizard(Number(el.dataset.service)); });
+  document.querySelectorAll('[data-g]').forEach((el) => { el.onclick = () => lightbox(Number(el.dataset.g)); });
   drawMap();
 }
 
@@ -117,6 +130,33 @@ function drawMap() {
   L.marker([biz.lat, biz.lng]).addTo(map).bindPopup(esc(biz.name));
 }
 
+function lightbox(start) {
+  const items = biz.photos.gallery;
+  let i = start;
+  const box = document.createElement('div');
+  box.className = 'lightbox';
+  box.innerHTML = `<button class="icon-btn lb-close" aria-label="Kapat">✕</button>
+    <button class="icon-btn lb-prev" aria-label="Önceki">‹</button><figure><img alt=""><figcaption></figcaption></figure>
+    <button class="icon-btn lb-next" aria-label="Sonraki">›</button>`;
+  const show = () => {
+    const g = items[(i + items.length) % items.length];
+    box.querySelector('img').src = g.url;
+    box.querySelector('img').alt = g.caption || biz.name;
+    box.querySelector('figcaption').textContent = g.caption || '';
+  };
+  const close = () => { box.remove(); removeEventListener('keydown', onKey); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') { i++; show(); } if (e.key === 'ArrowLeft') { i--; show(); } };
+  box.onclick = (e) => {
+    if (e.target.closest('.lb-prev')) { i--; show(); } else if (e.target.closest('.lb-next')) { i++; show(); } else if (e.target === box || e.target.closest('.lb-close')) close();
+  };
+  let x0 = null;
+  box.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener('touchend', (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) { i += dx < 0 ? 1 : -1; show(); } x0 = null; });
+  addEventListener('keydown', onKey);
+  document.body.append(box);
+  show();
+}
+
 function renderSeo() {
   const where = [biz.district, biz.city].filter(Boolean).join(', ');
   const list = services.map((s) => `${s.name.toLowerCase()}${s.price != null ? ` (${money(s.price)})` : ''}`).join(', ');
@@ -135,6 +175,8 @@ function renderSeo() {
   $('#seo').classList.remove('hidden');
   const ld = {
     '@context': 'https://schema.org', '@type': 'BarberShop', name: biz.name, telephone: biz.phone, url: location.href,
+    ...(biz.photos.logo ? { logo: location.origin + biz.photos.logo } : {}),
+    ...(biz.photos.cover || biz.photos.gallery[0] ? { image: location.origin + (biz.photos.cover || biz.photos.gallery[0].url) } : {}),
     address: { '@type': 'PostalAddress', streetAddress: biz.address, addressLocality: biz.district, addressRegion: biz.city, addressCountry: 'TR' },
     ...(biz.lat != null ? { geo: { '@type': 'GeoCoordinates', latitude: biz.lat, longitude: biz.lng } } : {}),
     ...(biz.rating.count ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: biz.rating.average, reviewCount: biz.rating.count } } : {}),

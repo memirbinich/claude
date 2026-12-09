@@ -10,6 +10,7 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'berber-test-'));
 process.env.DB_PATH = path.join(dir, 'test.db');
 process.env.SESSION_SECRET = 'test-secret';
 process.env.OUTBOX_DIR = path.join(dir, 'outbox');
+process.env.UPLOAD_DIR = path.join(dir, 'uploads');
 delete process.env.SMTP_HOST;
 
 const { createBusiness } = require('../scripts/lib');
@@ -239,4 +240,46 @@ test('no-show blocklist stops online booking after the limit', async () => {
   const r = await j(`/api/b/${slug}/appointments`, { method: 'POST', body: { serviceId: svc.services[0].id, date: openDay(), time: '17:00', name: 'Gelmez Bey', phone: '05557770000', terms: true } });
   assert.equal(r.status, 403);
   assert.match(r.body.error, /işletmeyi arayın/);
+});
+
+test('photos: upload strips GPS, rejects fakes, delete removes file', async () => {
+  resetLimits();
+  const sharp = require('sharp');
+  const login = await j('/api/admin/login', { method: 'POST', body: { slug, password: 'YeniSifre2027' } });
+  const cookie = login.headers.get('set-cookie').split(';')[0];
+  // A JPEG carrying EXIF with GPS coordinates, like a phone photo.
+  const jpeg = await sharp({ create: { width: 900, height: 700, channels: 3, background: '#884422' } })
+    .jpeg().withExif({ IFD0: { Make: 'TestPhone' }, IFD3: { GPSLatitudeRef: 'N', GPSLatitude: '38/1 27/1 0/1' } }).toBuffer();
+  assert.ok((await sharp(jpeg).metadata()).exif, 'fixture has EXIF');
+
+  const up = async (kind, body, type = 'image/jpeg') => {
+    const res = await fetch(`${base}/api/admin/photos?kind=${kind}`, { method: 'POST', headers: { cookie, 'Content-Type': type }, body });
+    return { status: res.status, body: await res.json() };
+  };
+  const g = await up('gallery', jpeg);
+  assert.equal(g.status, 201);
+  const item = g.body.photos.gallery[0];
+  const served = await fetch(base + item.url);
+  assert.equal(served.headers.get('content-type'), 'image/webp');
+  const meta = await sharp(Buffer.from(await served.arrayBuffer())).metadata();
+  assert.equal(meta.format, 'webp');
+  assert.equal(meta.exif, undefined, 'EXIF/GPS stripped');
+
+  const fake = await up('gallery', Buffer.from('<html><script>alert(1)</script></html>'), 'image/png');
+  assert.equal(fake.status, 400);
+  assert.equal((await up('banner', jpeg)).status, 400);
+  assert.equal((await fetch(`${base}/api/admin/photos?kind=logo`, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: jpeg })).status, 401);
+
+  const logo1 = await up('logo', jpeg);
+  const logo2 = await up('logo', jpeg);
+  assert.notEqual(logo1.body.photos.logo, logo2.body.photos.logo, 'logo replaced');
+  assert.equal((await fetch(base + logo1.body.photos.logo)).status, 404, 'old logo file removed');
+
+  const pub = (await j(`/api/b/${slug}`)).body.business.photos;
+  assert.equal(pub.gallery.length, 1);
+  assert.ok(pub.logo);
+
+  const del = await j(`/api/admin/photos/${item.id}`, { method: 'DELETE', headers: { cookie } });
+  assert.equal(del.status, 200);
+  assert.equal((await fetch(base + item.url)).status, 404);
 });

@@ -3,6 +3,7 @@ ENV NODE_ENV=production \
     DB_PATH=/data/berber.db \
     BACKUP_DIR=/data/backups \
     OUTBOX_DIR=/data/outbox \
+    UPLOAD_DIR=/data/uploads \
     PORT=3000
 WORKDIR /app
 COPY package.json package-lock.json ./

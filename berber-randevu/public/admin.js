@@ -25,6 +25,7 @@ async function boot() {
   renderServices();
   renderSettings();
   renderSecurity();
+  renderPhotos();
   $('#weakBanner').classList.toggle('hidden', !me.weakPassword);
 }
 
@@ -44,7 +45,7 @@ $('#weakLink').onclick = (e) => { e.preventDefault(); showTab('security'); };
 $('#logout').onclick = async () => { await api('/api/admin/logout', { method: 'POST' }); location.reload(); };
 function showTab(t) {
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
-  ['appts', 'services', 'settings', 'security'].forEach((x) => $(`#tab-${x}`).classList.toggle('hidden', x !== t));
+  ['appts', 'services', 'photos', 'settings', 'security'].forEach((x) => $(`#tab-${x}`).classList.toggle('hidden', x !== t));
 }
 $('#tabs').onclick = (e) => { if (e.target.dataset.tab) showTab(e.target.dataset.tab); };
 
@@ -325,4 +326,98 @@ function renderSecurity() {
     await api('/api/admin/logout-all', { method: 'POST' });
     location.reload();
   };
+}
+
+// ---------- Photos ----------
+async function uploadPhoto(kind, file) {
+  if (!file) return;
+  if (file.size > 8 * 1024 * 1024) { toast('Fotoğraf en fazla 8 MB olabilir'); return; }
+  const res = await fetch(`/api/admin/photos?kind=${kind}`, { method: 'POST', headers: { 'Content-Type': file.type || 'application/octet-stream' }, body: file });
+  const data = await res.json().catch(() => ({ ok: false, error: 'Yükleme başarısız' }));
+  if (!res.ok || !data.ok) throw new Error(data.error || 'Yükleme başarısız');
+}
+
+async function renderPhotos() {
+  const { photos } = await api('/api/admin/photos');
+  const logo = photos.find((p) => p.kind === 'logo');
+  const cover = photos.find((p) => p.kind === 'cover');
+  const gallery = photos.filter((p) => p.kind === 'gallery');
+  $('#tab-photos').innerHTML = `
+    <div class="grid2">
+      <div class="card">
+        <div class="section-title">Logo</div>
+        <div style="display:flex;gap:14px;align-items:center">
+          ${logo ? `<img class="preview-logo" src="${esc(logo.url)}" alt="Logo">` : '<div class="preview-logo"></div>'}
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <label class="btn sm" style="margin:0">Logo yükle<input type="file" accept="image/*" data-up="logo" hidden></label>
+            ${logo ? `<button class="btn sm ghost" data-del="${logo.id}">Kaldır</button>` : ''}
+          </div>
+        </div>
+        <p class="small muted">Kare görsel önerilir. Otomatik kırpılır.</p>
+      </div>
+      <div class="card">
+        <div class="section-title">Kapak fotoğrafı</div>
+        ${cover ? `<img class="preview-cover" src="${esc(cover.url)}" alt="Kapak">` : '<div class="preview-cover"></div>'}
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <label class="btn sm" style="margin:0">Kapak yükle<input type="file" accept="image/*" data-up="cover" hidden></label>
+          ${cover ? `<button class="btn sm ghost" data-del="${cover.id}">Kaldır</button>` : ''}
+        </div>
+        <p class="small muted">Yatay fotoğraf (dükkanın içi veya dışı). Yoksa berber direği deseni görünür.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">Galeri – Çalışmalarımız <span class="muted small">${gallery.length}/24</span></div>
+      <label class="drop" id="drop">📷 Fotoğrafları buraya sürükleyin ya da <b>seçmek için tıklayın</b> (birden fazla seçebilirsiniz)
+        <input type="file" accept="image/*" multiple data-up="gallery" hidden></label>
+      <div id="upProgress" class="small muted" style="margin:8px 0"></div>
+      <div class="ph-grid">${gallery.map((g, i) => `
+        <div class="ph">
+          <img src="${esc(g.thumb)}" alt="">
+          <div class="ph-bar">
+            <input class="input" data-cap="${g.id}" value="${esc(g.caption)}" placeholder="Açıklama" maxlength="120">
+            ${i > 0 ? `<button class="btn sm ghost" data-move="${g.id}:${gallery[i - 1].id}" title="Sola taşı">‹</button>` : ''}
+            <button class="btn sm ghost" data-del="${g.id}" title="Sil">🗑</button>
+          </div>
+        </div>`).join('')}</div>
+      <p class="small muted">Fotoğraflar yüklenirken küçültülür ve içindeki konum (GPS) bilgisi silinir.</p>
+    </div>`;
+
+  const upload = async (kind, files) => {
+    const list = [...files];
+    let done = 0;
+    for (const f of list) {
+      $('#upProgress').textContent = `Yükleniyor… ${done + 1}/${list.length}`;
+      try { await uploadPhoto(kind, f); } catch (e) { toast(`${f.name}: ${e.message}`); }
+      done++;
+    }
+    toast('Fotoğraflar güncellendi');
+    renderPhotos();
+  };
+  document.querySelectorAll('[data-up]').forEach((inp) => { inp.onchange = () => upload(inp.dataset.up, inp.files); });
+  const drop = $('#drop');
+  ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', (e) => upload('gallery', e.dataTransfer.files));
+  document.querySelectorAll('[data-del]').forEach((b) => {
+    b.onclick = async () => {
+      if (!confirm('Fotoğraf silinsin mi?')) return;
+      await api(`/api/admin/photos/${b.dataset.del}`, { method: 'DELETE' });
+      renderPhotos();
+    };
+  });
+  document.querySelectorAll('[data-cap]').forEach((inp) => {
+    inp.onchange = async () => { await api(`/api/admin/photos/${inp.dataset.cap}`, { method: 'PATCH', body: { caption: inp.value } }); toast('Açıklama kaydedildi'); };
+  });
+  document.querySelectorAll('[data-move]').forEach((b) => {
+    b.onclick = async () => {
+      // Swap sort order with the previous photo.
+      const [id, prev] = b.dataset.move.split(':').map(Number);
+      const a = gallery.find((g) => g.id === id);
+      const p = gallery.find((g) => g.id === prev);
+      const [sa, sp] = a.sort === p.sort ? [p.sort, p.sort + 1] : [p.sort, a.sort];
+      await api(`/api/admin/photos/${id}`, { method: 'PATCH', body: { sort: sa } });
+      await api(`/api/admin/photos/${prev}`, { method: 'PATCH', body: { sort: sp } });
+      renderPhotos();
+    };
+  });
 }

@@ -84,6 +84,14 @@ Adım adım rehber: **[YAYINLAMA.md](YAYINLAMA.md)** (Render ile tek tık ya da 
 - Veritabanı, yedekler ve e-posta kutusu `/data` (Docker) veya `data/` klasöründedir; kalıcı diskte olmalı.
 - Sağlık kontrolü: `/healthz`. Sunucu kapanırken açık istekleri bitirir ve veritabanını düzgün kapatır.
 
+## Fotoğraflar
+
+Panel → **Fotoğraflar**: logo, kapak fotoğrafı ve en fazla 24 fotoğraflık "Çalışmalarımız" galerisi (sürükle-bırak, çoklu seçim,
+açıklama, sıralama). Müşteri sayfasında galeri büyütülerek kaydırılabilir.
+- Her fotoğraf sunucuda yeniden işlenir: küçültülür, WebP'ye çevrilir, **konum (GPS) ve diğer EXIF bilgileri silinir**
+- Sadece gerçek JPG/PNG/WebP/HEIC kabul edilir (uzantıya değil dosyanın içeriğine bakılır), en fazla 8 MB
+- Dosyalar `data/uploads/` klasöründe; günlük yedeğe dahildir
+
 ## Hatırlatmalar ve gelmeyen müşteriler
 
 - Müşteriye randevudan **1 gün** ve **2 saat önce** hatırlatma e-postası (yol tarifi + iptal bağlantısıyla). Her biri bir kez gider;

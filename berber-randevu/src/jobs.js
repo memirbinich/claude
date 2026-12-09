@@ -13,6 +13,14 @@ function backupNow() {
   const stamp = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);
   const file = path.join(BACKUP_DIR, `berber-${stamp}.db`);
   db.exec(`VACUUM INTO '${file.replace(/'/g, "''")}'`);
+  // Photos have unique, never-reused names, so an incremental copy is enough.
+  const { UPLOAD_DIR } = require('./photos');
+  const upBackup = path.join(BACKUP_DIR, 'uploads');
+  fs.mkdirSync(upBackup, { recursive: true });
+  for (const f of fs.readdirSync(UPLOAD_DIR)) {
+    const dest = path.join(upBackup, f);
+    if (!fs.existsSync(dest)) fs.copyFileSync(path.join(UPLOAD_DIR, f), dest);
+  }
   const old = fs.readdirSync(BACKUP_DIR).filter((f) => /^berber-.*\.db$/.test(f)).sort().slice(0, -KEEP);
   for (const f of old) fs.unlinkSync(path.join(BACKUP_DIR, f));
   return file;

@@ -103,6 +103,16 @@ addColumn('appointments', 'reminded_soon', 'INTEGER NOT NULL DEFAULT 0');
 addColumn('businesses', 'reminders', 'INTEGER NOT NULL DEFAULT 1');
 addColumn('businesses', 'no_show_limit', 'INTEGER NOT NULL DEFAULT 3');
 db.exec('CREATE INDEX IF NOT EXISTS idx_appt_phone ON appointments(business_id, phone)');
+db.exec(`CREATE TABLE IF NOT EXISTS photos (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+  kind        TEXT NOT NULL CHECK (kind IN ('logo', 'cover', 'gallery')),
+  file        TEXT NOT NULL,
+  thumb       TEXT,
+  caption     TEXT DEFAULT '',
+  sort        INTEGER NOT NULL DEFAULT 0,
+  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+)`);
 
 /** Run fn inside a write transaction (serialises concurrent bookings). */
 function tx(fn) {

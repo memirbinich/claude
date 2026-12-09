@@ -10,6 +10,7 @@ services:
       DB_PATH: /data/berber.db
       BACKUP_DIR: /data/backups
       OUTBOX_DIR: /data/outbox
+      UPLOAD_DIR: /data/uploads
       TRUST_PROXY: "1"
     volumes:
       - app-data:/data
