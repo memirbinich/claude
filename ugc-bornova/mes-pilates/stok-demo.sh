@@ -16,9 +16,9 @@ SAHNELER=(
 "YouTube'dan egzersiz denedim, iki gün sürdü.|9117|6.0|0.75|"
 "Kampüsün dibinde bir stüdyo buldum.|48556|1.0|0.25|$SEMT · küçük grup"
 "Grup küçük, eğitmen tek tek düzeltiyor.|48548|3.0|0.76|"
-"Sadece esneme sanıyordum, bacaklarım titredi.|48549|0.5|0.45|sadece esneme sanıyordum"
+"Sadece esneme sanıyordum, bacaklarım titredi.|48552|1.0|0.30|sadece esneme sanıyordum"
 "Ama ertesi sabah boynum ilk defa hafifti.|48555|4.0|0.40|"
-"Yorumlara baktım, herkes aynı şeyi söylüyor.|48562|4.0|0.62|★ $PUAN · 4. hafta"
+"Yorumlara baktım, herkes aynı şeyi söylüyor.|48562|4.0|0.72|★ $PUAN · 4. hafta"
 "Duşu da var, dersten çıkıp direkt işe.|48561|3.0|0.45|$SEMT · $IG"
 "Bornova'daysan bir deneme dersine git.|48567|1.0|0.30|"
 )
@@ -45,7 +45,7 @@ for s in "${SAHNELER[@]}"; do
   [[ $n -eq ${#SAHNELER[@]} ]] && d=$(python3 -c "print($d+$SON_EK)")
   klip "$id"
   # el kamerası hissi: hafif titreme + yavaş zoom
-  ffmpeg -v error -y -ss "$ss" -i "$W/v$id.mp4" -t "$d" -an -vf "scale=-2:2040,crop=1080:1920:x='min(max(iw*$cx-540+9*sin(2*PI*t*0.8)+5*sin(2*PI*t*2.1),0),iw-1080)':y='60+8*sin(2*PI*t*0.6)+4*sin(2*PI*t*1.7)',fps=30,setsar=1,eq=saturation=0.95:contrast=1.03,noise=alls=6:allf=t" \
+  ffmpeg -v error -y -ss "$ss" -i "$W/v$id.mp4" -t "$d" -an -vf "scale=-2:2040,crop=1080:1920:x='min(max(iw*$cx-540+9*sin(2*PI*t*0.8)+5*sin(2*PI*t*2.1),0),iw-1080)':y='60+8*sin(2*PI*t*0.6)+4*sin(2*PI*t*1.7)',fps=30,setsar=1,eq=saturation=0.95:contrast=1.03,noise=alls=3:allf=t" \
     -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p "$W/s$n.mp4"
   echo "file '$W/s$n.mp4'" >> "$W/liste.txt"; echo "file '$W/a$n.wav'" >> "$W/aliste.txt"
   bas=$(ats "$t"); t=$(python3 -c "print($t+$d)"); bit=$(ats "$t")
@@ -56,7 +56,7 @@ done
 # ekran yazıları bir sonraki ekran yazısına kadar kalsın
 python3 - "$W/yazilar.ass" "$t" <<PY
 import sys
-ev="""$ASS_EV""".strip().splitlines()
+ev=r"""$ASS_EV""".strip().splitlines()
 out,total=sys.argv[1],float(sys.argv[2])
 def sec(s):h,m,x=s.split(':');return int(h)*3600+int(m)*60+float(x)
 def ts(s):return f"{int(s//3600)}:{int(s%3600//60):02d}:{s%60:05.2f}"
@@ -89,8 +89,8 @@ MUZIK="$W/muzik.mp3"; curl -sf -m 60 -o "$MUZIK" "https://assets.mixkit.co/music
 if [[ -n $MUZIK ]]; then
   ffmpeg -v error -y -i "$W/video.mp4" -i "$W/ses.wav" -ss 8 -i "$MUZIK" -filter_complex \
    "[0:v]ass=$W/yazilar.ass[v];[2:a]volume=0.12,afade=t=out:st=$(python3 -c "print($t-1.5)"):d=1.5[m];[1:a]volume=1.6[s];[s][m]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]" \
-   -map "[v]" -map "[a]" -t "$t" -c:v libx264 -preset medium -crf 20 -c:a aac -b:a 160k -movflags +faststart "$CIKTI"
+   -map "[v]" -map "[a]" -t "$t" -c:v libx264 -preset medium -crf 23 -maxrate 6M -bufsize 12M -c:a aac -b:a 160k -movflags +faststart "$CIKTI"
 else
-  ffmpeg -v error -y -i "$W/video.mp4" -i "$W/ses.wav" -vf "ass=$W/yazilar.ass" -map 0:v -map 1:a -c:v libx264 -crf 20 -c:a aac -b:a 160k -movflags +faststart "$CIKTI"
+  ffmpeg -v error -y -i "$W/video.mp4" -i "$W/ses.wav" -vf "ass=$W/yazilar.ass" -map 0:v -map 1:a -c:v libx264 -crf 23 -maxrate 6M -bufsize 12M -c:a aac -b:a 160k -movflags +faststart "$CIKTI"
 fi
 echo "Hazır: $(pwd)/$CIKTI ($t sn)"
