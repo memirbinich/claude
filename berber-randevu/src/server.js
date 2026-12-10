@@ -61,7 +61,7 @@ function publicBiz(b) {
   return {
     slug: b.slug, name: b.name, tagline: b.tagline, about: b.about, phone: b.phone, whatsapp: b.whatsapp,
     address: b.address, city: b.city, district: b.district, lat: b.lat, lng: b.lng, accent: b.accent,
-    instagram: b.instagram, terms: b.terms, publicEmail: b.public_email, legalName: b.legal_name, retentionMonths: b.retention_months, hours: JSON.parse(b.hours_json), slotInterval: b.slot_interval,
+    instagram: b.instagram, terms: b.terms, publicEmail: b.public_email, legalName: b.legal_name, taxInfo: b.tax_info, noShowLimit: b.no_show_limit, isDemo: Boolean(b.is_demo), retentionMonths: b.retention_months, hours: JSON.parse(b.hours_json), slotInterval: b.slot_interval,
     bookingDays: b.booking_days, today: nowLocal().date, now: nowLocal().minutes,
     rating: { count: stats.n, average: stats.avg || 0 },
     photos: photos.photosFor(b.id),
@@ -120,7 +120,7 @@ app.get('/api/b/:slug/services', loadBiz, (req, res) => {
 
 app.get('/api/b/:slug/reviews', loadBiz, (req, res) => {
   const mask = (n) => n.split(/\s+/).map((w) => w[0] + '*'.repeat(Math.max(1, w.length - 1))).join(' ');
-  const rows = db.prepare('SELECT service_name, customer_name, rating, comment, created_at FROM reviews WHERE business_id = ? ORDER BY id DESC LIMIT 30').all(req.biz.id);
+  const rows = db.prepare('SELECT service_name, customer_name, rating, comment, created_at, appointment_id IS NOT NULL AS verified FROM reviews WHERE business_id = ? ORDER BY id DESC LIMIT 30').all(req.biz.id);
   res.json({ ok: true, reviews: rows.map((r) => ({ ...r, customer_name: mask(r.customer_name) })) });
 });
 
@@ -374,11 +374,11 @@ app.put('/api/admin/business', requireAdmin, (req, res) => {
   const accent = /^#[0-9a-f]{6}$/i.test(b.accent || '') ? b.accent : req.biz.accent;
   db.prepare(`UPDATE businesses SET name=?, tagline=?, about=?, phone=?, whatsapp=?, address=?, city=?, district=?, lat=?, lng=?, owner_email=?,
     instagram=?, terms=?, accent=?, hours_json=?, slot_interval=?, booking_days=?, capacity=?, min_notice=?,
-    public_email=?, legal_name=?, retention_months=?, reminders=?, no_show_limit=? WHERE id=?`).run(
+    public_email=?, legal_name=?, tax_info=?, retention_months=?, reminders=?, no_show_limit=? WHERE id=?`).run(
     clean(b.name, 80) || req.biz.name, clean(b.tagline, 160), clean(b.about, 2000), clean(b.phone, 20), clean(b.whatsapp, 20), clean(b.address, 200),
     clean(b.city, 60), clean(b.district, 60), float(b.lat), float(b.lng), clean(b.ownerEmail, 120), clean(b.instagram, 60), clean(b.terms, 1000), accent,
     JSON.stringify(hours), num(b.slotInterval, 30, 5, 120), num(b.bookingDays, 14, 1, 60), num(b.capacity, 1, 1, 20), num(b.minNotice, 30, 0, 1440),
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean(b.publicEmail, 120)) ? clean(b.publicEmail, 120) : '', clean(b.legalName, 160), num(b.retentionMonths, 12, 1, 120), b.reminders === false ? 0 : 1, num(b.noShowLimit, 3, 0, 20), req.biz.id);
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean(b.publicEmail, 120)) ? clean(b.publicEmail, 120) : '', clean(b.legalName, 160), clean(b.taxInfo, 160), num(b.retentionMonths, 12, 1, 120), b.reminders === false ? 0 : 1, num(b.noShowLimit, 3, 0, 20), req.biz.id);
   res.json({ ok: true });
 });
 
@@ -440,6 +440,10 @@ const page = (f) => (req, res) => res.sendFile(path.join(__dirname, '..', 'publi
 app.get('/', page('home.html'));
 app.get('/admin', page('admin.html'));
 app.get('/r/:token', page('appointment.html'));
+app.get('/:slug/kosullar', (req, res, next) => {
+  if (!bySlug.get(req.params.slug.toLowerCase())) return next();
+  page('kosullar.html')(req, res);
+});
 app.get('/:slug/kvkk', (req, res, next) => {
   if (!bySlug.get(req.params.slug.toLowerCase())) return next();
   page('kvkk.html')(req, res);

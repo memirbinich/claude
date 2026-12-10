@@ -20,7 +20,7 @@
     <div class="spinner"></div>
   </main>
 
-  <section class="seo hidden" id="seo"><div class="wrap" id="seoInner"></div></section>
+  <section class="seo hidden" id="seo" aria-label="İşletme hakkında ve sık sorulan sorular"><div class="wrap" id="seoInner"></div></section>
 
   <div class="cta hidden" id="cta"><div class="wrap" style="padding:0"><button class="btn accent block" id="ctaBtn">📅 Randevu Al</button></div></div>
 
@@ -30,10 +30,10 @@
       <div class="wrap">
         <div class="sheet-top">
           <button class="icon-btn" id="backBtn" aria-label="Geri">←</button>
-          <h2 id="sheetTitle" style="font-size:17px;flex:1"></h2>
+          <h2 id="sheetTitle" tabindex="-1" style="font-size:17px;flex:1;outline:none"></h2>
           <button class="icon-btn" id="closeBtn" aria-label="Kapat">✕</button>
         </div>
-        <div class="steps" id="steps">
+        <div class="steps" id="steps" aria-label="Randevu adımları">
           <div>Hizmet</div><div>Tarih</div><div>Bilgi</div><div>Onay</div><div>Tamam</div>
         </div>
       </div>

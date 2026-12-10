@@ -41,7 +41,7 @@ function renderPage(reviews) {
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${biz.name} ${biz.address} ${biz.district} ${biz.city}`)}`;
   const loc = [biz.address, biz.district, biz.city].filter(Boolean).join(', ');
 
-  $('#main').innerHTML = `
+  $('#main').innerHTML = `${biz.isDemo ? '<div class="err" role="note" style="margin-top:14px">Bu bir <b>demo</b> sayfadır; işletme, fiyatlar ve yorumlar örnektir.</div>' : ''}
     <section class="profile">
       <div class="avatar">${biz.photos.logo ? `<img src="${esc(biz.photos.logo)}" alt="${esc(biz.name)} logosu">` : esc((biz.name.trim()[0] || '✂').toLocaleUpperCase('tr'))}</div>
       <h1>${esc(biz.name)}</h1>
@@ -77,7 +77,8 @@ function renderPage(reviews) {
       <div class="section-title">⭐ Değerlendirmeler <span class="muted small">${biz.rating.average.toFixed(1)} (${biz.rating.count})</span></div>
       ${reviews.slice(0, 6).map((r) => `
         <div class="review">
-          <div style="display:flex;justify-content:space-between"><b>${esc(r.customer_name)}</b><span class="stars">${stars(r.rating)}</span></div>
+          <div style="display:flex;justify-content:space-between"><b>${esc(r.customer_name)}${r.verified ? ' <span class="badge confirmed" title="Bu kişi randevusuna gelmiş gerçek bir müşteridir">✓ Randevulu müşteri</span>' : ''}</b>
+            <span class="stars" role="img" aria-label="5 üzerinden ${r.rating} yıldız">${stars(r.rating)}</span></div>
           <div class="small muted">${esc(r.service_name)} · ${new Date(r.created_at + 'Z').toLocaleDateString('tr-TR')}</div>
           ${r.comment ? `<div style="margin-top:4px">${esc(r.comment)}</div>` : ''}
         </div>`).join('')}
@@ -102,7 +103,16 @@ function renderPage(reviews) {
         }).join('')}
       </table>
     </section>
-    <footer>© ${new Date().getFullYear()} ${esc(biz.name)} · <a href="/${esc(biz.slug)}/kvkk">KVKK Aydınlatma Metni</a></footer>`;
+    <footer>
+      <div><b>${esc(biz.legalName || biz.name)}</b></div>
+      ${loc ? `<div>${esc(loc)}</div>` : ''}
+      <div>${[biz.phone && esc(biz.phone), biz.publicEmail && esc(biz.publicEmail), biz.taxInfo && esc(biz.taxInfo)].filter(Boolean).join(' · ')}</div>
+      <nav aria-label="Yasal" style="margin-top:8px">
+        <a href="/${esc(biz.slug)}/kvkk">Gizlilik ve Çerezler (KVKK)</a> ·
+        <a href="/${esc(biz.slug)}/kosullar">Kullanım ve Randevu Koşulları</a>
+      </nav>
+      <div style="margin-top:6px">© ${new Date().getFullYear()} ${esc(biz.name)}</div>
+    </footer>`;
 
   document.querySelectorAll('[data-service]').forEach((el) => { el.onclick = () => openWizard(Number(el.dataset.service)); });
   document.querySelectorAll('[data-g]').forEach((el) => { el.onclick = () => lightbox(Number(el.dataset.g)); });
@@ -122,9 +132,23 @@ function serviceCard(s) {
   </button>`;
 }
 
+// The map is click-to-load: OpenStreetMap tiles are a third-party request that would
+// share the visitor's IP address, so nothing is fetched until the visitor asks for it.
 function drawMap() {
   if (biz.lat == null) return;
+  if (localStorage.getItem('map_ok') === '1') return loadMap();
+  $('#map').innerHTML = `<div style="text-align:center;padding:16px">
+    <button class="btn sm" id="mapBtn">🗺️ Haritayı göster</button>
+    <p class="small muted" style="margin:8px 0 0">Harita OpenStreetMap'ten yüklenir; bu sırada IP adresiniz OpenStreetMap'e iletilir.</p>
+    <label class="check small" style="justify-content:center;margin:6px 0 0"><input type="checkbox" id="mapRemember"><span>Bu tercihi hatırla</span></label></div>`;
+  $('#mapBtn').onclick = () => {
+    if ($('#mapRemember').checked) localStorage.setItem('map_ok', '1');
+    loadMap();
+  };
+}
+function loadMap() {
   if (typeof L === 'undefined') { $('#map').innerHTML = '<span class="muted small">Harita yüklenemedi</span>'; return; }
+  $('#map').innerHTML = '';
   const map = L.map('map', { scrollWheelZoom: false }).setView([biz.lat, biz.lng], 15);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
   L.marker([biz.lat, biz.lng]).addTo(map).bindPopup(esc(biz.name));
@@ -200,27 +224,39 @@ function openWizard(serviceId) {
   state.service = services.find((s) => s.id === serviceId) || null;
   state.date = null;
   state.time = null;
+  lastFocus = document.activeElement;
   $('#sheet').classList.remove('hidden');
   document.body.style.overflow = 'hidden';
+  ['#main', '#seo', '#cta', '.hero'].forEach((q) => { $(q).inert = true; }); // keep focus inside the dialog
   history.pushState({ wizard: true }, '');
   go(state.service ? 1 : 0);
 }
+let lastFocus = null;
 function closeWizard(fromPop) {
   $('#sheet').classList.add('hidden');
   document.body.style.overflow = '';
+  ['#main', '#seo', '#cta', '.hero'].forEach((q) => { $(q).inert = false; });
   if (!fromPop && history.state?.wizard) history.back();
+  lastFocus?.focus?.();
 }
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('#sheet').classList.contains('hidden') && !document.querySelector('.modal, .lightbox')) closeWizard();
+});
 function back() {
   if (state.step === 0 || state.step === 4) return closeWizard();
   go(state.step - 1);
 }
 function go(step) {
   state.step = step;
-  [...$('#steps').children].forEach((el, i) => el.classList.toggle('on', i <= step));
+  [...$('#steps').children].forEach((el, i) => {
+    el.classList.toggle('on', i <= step);
+    if (i === step) el.setAttribute('aria-current', 'step'); else el.removeAttribute('aria-current');
+  });
   $('#sheetTitle').textContent = ['Hizmet Seçin', 'Tarih ve Saat', 'Bilgileriniz', 'Onaylayın', 'Randevunuz Hazır'][step];
   $('#backBtn').style.visibility = step === 4 ? 'hidden' : 'visible';
   $('#sheet').scrollTop = 0;
   [stepService, stepDate, stepInfo, stepConfirm][step]?.();
+  $('#sheetTitle').focus({ preventScroll: true }); // announce the new step to screen readers
 }
 
 function summary() {
@@ -245,7 +281,7 @@ function stepDate() {
     <div class="dates" id="dates">${days.map((d) => {
       const dt = new Date(d + 'T12:00:00Z');
       const open = biz.hours[dayKeyOf(d)]?.isOpen;
-      return `<button class="date ${d === state.date ? 'sel' : ''} ${open ? '' : 'off'}" data-date="${d}">
+      return `<button class="date ${d === state.date ? 'sel' : ''} ${open ? '' : 'off'}" data-date="${d}" aria-pressed="${d === state.date}" aria-label="${esc(trLong(d))}${open ? '' : ', kapalı'}">
         <span>${d === biz.today ? 'Bugün' : DAY_SHORT[dt.getUTCDay()]}</span><b>${dt.getUTCDate()}</b><span>${MONTH_SHORT[dt.getUTCMonth()]}</span></button>`;
     }).join('')}</div>
     <div id="slotArea"><div class="spinner"></div></div>
@@ -254,7 +290,7 @@ function stepDate() {
     el.onclick = () => {
       state.date = el.dataset.date;
       state.time = null;
-      $('#dates').querySelectorAll('.date').forEach((x) => x.classList.toggle('sel', x === el));
+      $('#dates').querySelectorAll('.date').forEach((x) => { x.classList.toggle('sel', x === el); x.setAttribute('aria-pressed', String(x === el)); });
       $('#summary').outerHTML = summary();
       loadSlots();
     };
@@ -287,7 +323,7 @@ async function loadSlots() {
   area.innerHTML = `${head}<div class="small muted" style="margin:-6px 0 10px">Çalışma saatleri: ${data.start} - ${data.end}</div>
     ${free.length ? '' : `<p class="muted">${date === biz.today ? 'Bugün için müsait saat kalmadı.' : 'Bu gün için müsait saat yok.'}</p>`}
     <div class="slots">${data.slots.filter((s) => s.status !== 'past').map((s) =>
-      `<button class="slot ${s.status}" ${s.status === 'available' ? '' : 'disabled'} data-time="${s.time}">${s.time}${label[s.status] ? `<small>${label[s.status]}</small>` : ''}</button>`).join('')}</div>
+      `<button class="slot ${s.status}" ${s.status === 'available' ? '' : 'disabled'} data-time="${s.time}" aria-label="${s.time} ${({ available: 'müsait', busy: 'dolu', closed: 'kapalı' })[s.status] || ''}">${s.time}${label[s.status] ? `<small>${label[s.status]}</small>` : ''}</button>`).join('')}</div>
     <div class="legend"><span><i style="background:var(--ok-bg);border:1px solid var(--ok)"></i>Müsait</span>
       <span><i style="background:var(--busy-bg)"></i>Dolu</span><span><i style="background:var(--soft)"></i>Kapalı</span></div>`;
   area.querySelectorAll('.slot.available').forEach((el) => {
@@ -355,6 +391,8 @@ function showTerms() {
   const m = document.createElement('div');
   m.className = 'modal';
   m.innerHTML = `<div class="card"><h2>Randevu Koşulları</h2><p style="white-space:pre-line">${esc(biz.terms || 'Lütfen randevu saatinizden birkaç dakika önce gelin.')}</p>
+    <p class="small"><a href="/${esc(biz.slug)}/kosullar" target="_blank" rel="noopener">Tüm Kullanım ve Randevu Koşulları</a> ·
+      <a href="/${esc(biz.slug)}/kvkk" target="_blank" rel="noopener">KVKK Aydınlatma Metni</a></p>
     <button class="btn block">Anladım</button></div>`;
   m.onclick = (e) => { if (e.target === m || e.target.tagName === 'BUTTON') m.remove(); };
   document.body.append(m);

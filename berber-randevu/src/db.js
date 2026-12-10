@@ -97,6 +97,8 @@ addColumn('businesses', 'weak_password', 'INTEGER NOT NULL DEFAULT 0');
 addColumn('businesses', 'retention_months', 'INTEGER NOT NULL DEFAULT 12');
 addColumn('businesses', 'public_email', "TEXT DEFAULT ''");
 addColumn('businesses', 'legal_name', "TEXT DEFAULT ''");
+addColumn('businesses', 'tax_info', "TEXT DEFAULT ''");
+addColumn('businesses', 'is_demo', 'INTEGER NOT NULL DEFAULT 0');
 addColumn('appointments', 'anonymized', 'INTEGER NOT NULL DEFAULT 0');
 addColumn('appointments', 'reminded_day', 'INTEGER NOT NULL DEFAULT 0');
 addColumn('appointments', 'reminded_soon', 'INTEGER NOT NULL DEFAULT 0');

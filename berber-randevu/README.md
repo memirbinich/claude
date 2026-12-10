@@ -122,6 +122,27 @@ açıklama, sıralama). Müşteri sayfasında galeri büyütülerek kaydırılab
 
 > Metin genel bir şablondur. Yayına almadan önce bir hukukçuya göz attırmanız önerilir.
 
+## Yasal ve erişilebilirlik kontrol listesi
+
+| Konu | Durum |
+|---|---|
+| Gizlilik politikası | KVKK Aydınlatma Metni (`/<adres>/kvkk`), otomatik oluşturulur |
+| Kullanım koşulları / iade | `/<adres>/kosullar`: ödeme işletmede, online ödeme ve iade yok, iptal, gelmeme kuralı, yorum kuralları |
+| Çerez politikası ve onayı | Takip/analiz çerezi yok → onay penceresi gerekmez; kullanılan her şey KVKK sayfasında listelenir |
+| Form onayı | Randevu koşulları onay kutusu + aydınlatma bağlantısı; "bilgilerimi hatırla" isteğe bağlı |
+| Sadece gerekli veri | Ad + telefon zorunlu, e-posta ve not isteğe bağlı; eski kayıtlar otomatik anonimleşir |
+| Analitik | Yok |
+| Üçüncü taraf içerik | Harita tıklayınca yüklenir (önce IP paylaşılmaz); yazı tipi/script CDN'i yok |
+| Erişilebilirlik | axe-core (WCAG 2 A/AA) taramasında açık ve koyu temada **0 hata**; klavye ile kullanım, Esc, odak yönetimi, ekran okuyucu etiketleri |
+| Sahte yorum | Yorum sadece gerçekleşmiş randevunun kişisel bağlantısıyla yapılır; işletme yorum yazamaz; "✓ Randevulu müşteri" rozeti |
+| İşletme bilgileri (6563) | Unvan, adres, telefon, e-posta, vergi/MERSİS no sayfa altında |
+| Fotoğraf telif / müşteri izni | Panelde yükleme öncesi uyarı; GPS/EXIF silinir |
+| Otomatik karar (KVKK m.11) | Gelmeme engeli metinlerde açıklanır, itiraz yolu belirtilir |
+
+Demo işletme (`npm run seed`) örnek yorumlar içerir ve sayfada **DEMO** uyarısı gösterir; gerçek işletmede asla örnek yorum eklemeyin.
+
+> Bu metinler genel şablonlardır ve hukuki danışmanlık yerine geçmez; yayından önce bir avukata göstermeniz önerilir.
+
 ## Testler
 
 ```bash

@@ -11,7 +11,7 @@ const password = process.env.DEMO_ADMIN_PASSWORD || 'demo1234';
 const { id } = createBusiness({
   slug,
   name: 'Örnek Berber',
-  tagline: 'Klasik kesim, modern dokunuş',
+  tagline: 'DEMO SAYFA – gerçek bir işletme değildir',
   about: 'Örnek Berber, mahallenizin samimi berberi. Saç kesimi, sakal tıraşı, çocuk tıraşı ve bakım paketleriyle hizmetinizdeyiz. Online randevu ile sıra beklemeden, size uyan saatte gelin.',
   phone: '+905000000000',
   address: 'Örnek Mah. Berber Sok. No:1',
@@ -29,6 +29,8 @@ const { id } = createBusiness({
     { name: 'Çocuk Saç Kesimi', price: 450, duration: 30 },
   ],
 });
+db.prepare('UPDATE businesses SET is_demo = 1 WHERE id = ?').run(id);
+// Sample reviews exist only so the demo page is not empty. Never add reviews like this for a real business.
 const rev = db.prepare('INSERT INTO reviews (business_id, service_name, customer_name, rating, comment) VALUES (?,?,?,?,?)');
 [
   ['Saç & Sakal Kesimi', 'Mert Yılmaz', 5, 'Çok ilgili, kesim tam istediğim gibi oldu.'],

@@ -283,3 +283,17 @@ test('photos: upload strips GPS, rejects fakes, delete removes file', async () =
   assert.equal(del.status, 200);
   assert.equal((await fetch(base + item.url)).status, 404);
 });
+
+test('legal pages, business details and verified review flag', async () => {
+  const terms = await fetch(`${base}/${slug}/kosullar`);
+  assert.equal(terms.status, 200);
+  assert.match(await terms.text(), /kosullar\.js/);
+  assert.equal((await fetch(`${base}/olmayan-berber/kosullar`)).status, 404);
+  const biz = (await j(`/api/b/${slug}`)).body.business;
+  for (const k of ['legalName', 'taxInfo', 'publicEmail', 'noShowLimit', 'isDemo']) assert.ok(k in biz, k);
+  const { db } = require('../src/db');
+  const bizId = db.prepare('SELECT id FROM businesses WHERE slug = ?').get(slug).id;
+  db.prepare("INSERT INTO reviews (business_id, service_name, customer_name, rating) VALUES (?, 'Saç', 'Elle Yazılmış', 5)").run(bizId);
+  const reviews = (await j(`/api/b/${slug}/reviews`)).body.reviews;
+  assert.equal(reviews[0].verified, 0, 'reviews without a real appointment are not marked verified');
+});

@@ -64,7 +64,7 @@ async function renderAppts() {
     <div class="card">
       <div style="display:flex;align-items:center;gap:8px">
         <button class="btn sm ghost" id="prevDay">←</button>
-        <input type="date" class="input" id="dayPick" value="${viewDate}" style="flex:1">
+        <input type="date" class="input" id="dayPick" aria-label="Gün seç" value="${viewDate}" style="flex:1">
         <button class="btn sm ghost" id="nextDay">→</button>
         <button class="btn sm ghost" id="todayBtn">Bugün</button>
       </div>
@@ -78,17 +78,17 @@ async function renderAppts() {
       <div class="card">
         <div class="section-title">➕ Elden randevu ekle</div>
         <form id="walkin">
-          <select id="wService">${services.filter((s) => s.active).map((s) => `<option value="${s.id}">${esc(s.name)} (${s.duration} dk)</option>`).join('')}</select>
-          <div class="grid2"><input class="input" type="time" id="wTime" required step="300" style="margin-top:8px"><input class="input" id="wName" placeholder="Ad Soyad" style="margin-top:8px"></div>
-          <input class="input" id="wPhone" placeholder="Telefon (isteğe bağlı)" style="margin-top:8px">
+          <select id="wService" aria-label="Hizmet">${services.filter((s) => s.active).map((s) => `<option value="${s.id}">${esc(s.name)} (${s.duration} dk)</option>`).join('')}</select>
+          <div class="grid2"><input class="input" type="time" id="wTime" aria-label="Saat" required step="300" style="margin-top:8px"><input class="input" id="wName" aria-label="Müşteri adı soyadı" placeholder="Ad Soyad" style="margin-top:8px"></div>
+          <input class="input" id="wPhone" aria-label="Telefon" placeholder="Telefon (isteğe bağlı)" style="margin-top:8px">
           <button class="btn block sm" style="margin-top:8px">Ekle</button>
         </form>
       </div>
       <div class="card">
         <div class="section-title">⛔ Saat kapat (mola, izin)</div>
         <form id="blockForm">
-          <div class="grid2"><input class="input" type="time" id="bStart" required><input class="input" type="time" id="bEnd" required></div>
-          <input class="input" id="bReason" placeholder="Sebep (isteğe bağlı)" style="margin-top:8px">
+          <div class="grid2"><input class="input" type="time" id="bStart" aria-label="Başlangıç saati" required><input class="input" type="time" id="bEnd" aria-label="Bitiş saati" required></div>
+          <input class="input" id="bReason" aria-label="Sebep" placeholder="Sebep (isteğe bağlı)" style="margin-top:8px">
           <button class="btn block sm" style="margin-top:8px">Kapat</button>
         </form>
       </div>
@@ -156,7 +156,7 @@ function renderServices() {
     <div class="section-title">Hizmetler</div>
     <p class="small muted">"Eski fiyat" doldurulursa hizmet indirimli paket olarak öne çıkar.</p>
     <div style="overflow-x:auto"><table class="list">
-      <tr><th>Sıra</th><th>Ad</th><th>Açıklama</th><th>Süre (dk)</th><th>Fiyat ₺</th><th>Eski fiyat ₺</th><th>Aktif</th><th></th></tr>
+      <tr><th>Sıra</th><th>Ad</th><th>Açıklama</th><th>Süre (dk)</th><th>Fiyat ₺</th><th>Eski fiyat ₺</th><th>Aktif</th><th><span class="sr-only">İşlem</span></th></tr>
       ${services.map((s) => svcRow(s)).join('')}
       ${svcRow({ id: 'new', name: '', description: '', duration: 30, price: '', original_price: '', sort: services.length, active: 1 })}
     </table></div></div>`;
@@ -180,11 +180,13 @@ function renderServices() {
   });
 }
 function svcRow(s) {
-  const inp = (n, val, type = 'text', w = 80) => `<input class="input" style="padding:8px;min-width:${w}px" name="${n}" type="${type}" value="${esc(val ?? '')}">`;
+  const LBL = { sort: 'Sıra', name: 'Hizmet adı', description: 'Açıklama', duration: 'Süre (dk)', price: 'Fiyat', original_price: 'Eski fiyat' };
+  const who = s.id === 'new' ? 'yeni hizmet' : s.name;
+  const inp = (n, val, type = 'text', w = 80) => `<input class="input" style="padding:8px;min-width:${w}px" name="${n}" type="${type}" aria-label="${esc(`${LBL[n]} – ${who}`)}" value="${esc(val ?? '')}">`;
   return `<tr>
     <td>${inp('sort', s.sort, 'number', 50)}</td><td>${inp('name', s.name, 'text', 140)}</td><td>${inp('description', s.description, 'text', 160)}</td>
     <td>${inp('duration', s.duration, 'number', 60)}</td><td>${inp('price', s.price, 'number', 70)}</td><td>${inp('original_price', s.original_price, 'number', 70)}</td>
-    <td><input type="checkbox" name="active" ${s.active ? 'checked' : ''}></td>
+    <td><input type="checkbox" name="active" aria-label="${esc(`Aktif – ${who}`)}" ${s.active ? 'checked' : ''}></td>
     <td><button class="btn sm" data-save="${s.id}">${s.id === 'new' ? 'Ekle' : 'Kaydet'}</button></td></tr>`;
 }
 
@@ -204,6 +206,7 @@ function renderSettings() {
         <div class="grid2">${f('sLat', 'Enlem', me.lat, 'number', 'step="any"')}${f('sLng', 'Boylam', me.lng, 'number', 'step="any"')}</div>
         <p class="small muted">Konum: Google Haritalar'da işletmenize sağ tıklayıp çıkan koordinatları yapıştırın.</p>
         ${f('sInstagram', 'Instagram kullanıcı adı', me.instagram)}
+        ${f('sTax', 'Vergi dairesi / no veya MERSİS no (isteğe bağlı, sayfanın altında görünür)', me.taxInfo)}
         ${f('sLegal', 'Resmi unvan (KVKK metninde veri sorumlusu, ör. şahıs adı / şirket unvanı)', me.legalName)}
         ${f('sPublicEmail', 'Müşterilerin göreceği e-posta (KVKK başvuruları, isteğe bağlı)', me.publicEmail, 'email')}
         ${f('sEmail', 'Bildirim e-postası (yeni randevular buraya gelir)', me.ownerEmail, 'email')}
@@ -214,8 +217,8 @@ function renderSettings() {
         <div class="section-title">Çalışma saatleri</div>
         ${WEEK.map((k) => {
           const h = me.hours[k];
-          return `<div class="day-row"><span>${DAY_TR[k]}</span><input type="checkbox" data-open="${k}" ${h.isOpen ? 'checked' : ''}>
-            <input class="input" type="time" data-start="${k}" value="${h.start || '10:00'}" style="padding:8px"><input class="input" type="time" data-end="${k}" value="${h.end || '21:00'}" style="padding:8px"></div>`;
+          return `<div class="day-row"><span>${DAY_TR[k]}</span><input type="checkbox" data-open="${k}" aria-label="${DAY_TR[k]} açık" ${h.isOpen ? 'checked' : ''}>
+            <input class="input" type="time" data-start="${k}" aria-label="${DAY_TR[k]} açılış" value="${h.start || '10:00'}" style="padding:8px"><input class="input" type="time" data-end="${k}" aria-label="${DAY_TR[k]} kapanış" value="${h.end || '21:00'}" style="padding:8px"></div>`;
         }).join('')}
         <div class="section-title" style="margin-top:18px">Randevu kuralları</div>
         <div class="grid2">
@@ -245,7 +248,7 @@ function renderSettings() {
         body: {
           name: v('sName'), tagline: v('sTagline'), about: v('sAbout'), phone: v('sPhone'), whatsapp: v('sWhatsapp'), address: v('sAddress'),
           district: v('sDistrict'), city: v('sCity'), lat: v('sLat'), lng: v('sLng'), instagram: v('sInstagram'), ownerEmail: v('sEmail'),
-          accent: v('sAccent'), terms: v('sTerms'), hours, legalName: v('sLegal'), publicEmail: v('sPublicEmail'), retentionMonths: v('sRetention'), reminders: $('#sReminders').checked, noShowLimit: v('sNoShow'), slotInterval: v('sInterval'), bookingDays: v('sDays'), capacity: v('sCapacity'), minNotice: v('sNotice'),
+          accent: v('sAccent'), terms: v('sTerms'), hours, legalName: v('sLegal'), taxInfo: v('sTax'), publicEmail: v('sPublicEmail'), retentionMonths: v('sRetention'), reminders: $('#sReminders').checked, noShowLimit: v('sNoShow'), slotInterval: v('sInterval'), bookingDays: v('sDays'), capacity: v('sCapacity'), minNotice: v('sNotice'),
         },
       });
       toast('Kaydedildi');
@@ -287,7 +290,7 @@ function renderSecurity() {
       kalıcı olarak anonimleştirir (ciro istatistikleri korunur). Kayıtlar ayrıca ${esc(me.retentionMonths)} ay sonra otomatik anonimleşir
       — süreyi "İşletme & Saatler"den değiştirebilirsiniz. <a href="/${esc(me.slug)}/kvkk" target="_blank">Aydınlatma metnini gör</a></p>
     <form id="kvkkForm" style="display:flex;gap:8px;flex-wrap:wrap">
-      <input class="input" id="kPhone" type="tel" placeholder="05XX XXX XX XX" style="flex:1;min-width:180px" required>
+      <input class="input" id="kPhone" type="tel" aria-label="Müşteri telefon numarası" placeholder="05XX XXX XX XX" style="flex:1;min-width:180px" required>
       <button class="btn">Ara</button>
     </form>
     <div id="kResult" style="margin-top:12px"></div>
@@ -374,12 +377,15 @@ async function renderPhotos() {
         <div class="ph">
           <img src="${esc(g.thumb)}" alt="">
           <div class="ph-bar">
-            <input class="input" data-cap="${g.id}" value="${esc(g.caption)}" placeholder="Açıklama" maxlength="120">
-            ${i > 0 ? `<button class="btn sm ghost" data-move="${g.id}:${gallery[i - 1].id}" title="Sola taşı">‹</button>` : ''}
-            <button class="btn sm ghost" data-del="${g.id}" title="Sil">🗑</button>
+            <input class="input" data-cap="${g.id}" aria-label="Fotoğraf açıklaması" value="${esc(g.caption)}" placeholder="Açıklama" maxlength="120">
+            ${i > 0 ? `<button class="btn sm ghost" data-move="${g.id}:${gallery[i - 1].id}" title="Sola taşı" aria-label="Sola taşı">‹</button>` : ''}
+            <button class="btn sm ghost" data-del="${g.id}" title="Sil" aria-label="Fotoğrafı sil">🗑</button>
           </div>
         </div>`).join('')}</div>
       <p class="small muted">Fotoğraflar yüklenirken küçültülür ve içindeki konum (GPS) bilgisi silinir.</p>
+      <div class="err" style="background:var(--soft);color:var(--ink)">⚖️ <b>Yüklemeden önce:</b> Sadece <b>kendi çektiğiniz</b> veya kullanım hakkına sahip olduğunuz
+        fotoğrafları yükleyin; internetten bulunan fotoğraflar telif hakkı ihlalidir. Fotoğrafta <b>müşterinizin yüzü</b> tanınabiliyorsa bu kişisel veridir:
+        paylaşmadan önce müşterinin <b>açık iznini</b> alın (tercihen yazılı / mesajla). İzni olmayan fotoğrafları yüz görünmeyecek şekilde çekin.</div>
     </div>`;
 
   const upload = async (kind, files) => {
