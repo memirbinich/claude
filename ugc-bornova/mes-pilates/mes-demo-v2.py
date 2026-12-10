@@ -2,14 +2,13 @@
 """MES Pilates demo v2: stüdyonun kendi Instagram görüntüleri + stok hook + Türkçe AI seslendirme.
 
 Gereken dosyalar: klipler/mes1.mp4 … mes5.mp4 (@mes.pilatess'ten indirilen videolar; repoya girmez).
-Stok klipler Mixkit'ten otomatik iner. Çıktı: mes-pilates-demo-v2.mp4
-Kullanım: python3 mes-demo-v2.py
+Stok klipler Mixkit'ten otomatik iner. Çıktı: mes-pilates-hook-A/B/C.mp4
+Kullanım: python3 mes-demo-v2.py [A B C]   (varsayılan: hepsi)
 """
 import asyncio, os, subprocess, sys, tempfile, pathlib
 
 BURASI = pathlib.Path(__file__).resolve().parent
 KLIP = BURASI / "klipler"
-CIKTI = BURASI / "mes-pilates-demo-v2.mp4"
 PUAN, IG, SEMT = "4.9", "@mes.pilatess", "Erzene"   # görüşmeden önce doğrulayın
 SES, HIZ, GAP, SON_EK = "tr-TR-EmelNeural", "+12%", 0.22, 1.3
 
@@ -17,22 +16,49 @@ SES, HIZ, GAP, SON_EK = "tr-TR-EmelNeural", "+12%", 0.22, 1.3
 # "kutu" = düşük çözünürlüklü yatay (bulanık arka plan + büyük orta kadraj)
 KAYNAK = {
     "s49482": ("mixkit:49482", "yatay"), "s9117": ("mixkit:9117", "yatay"),
+    "s4745": ("mixkit:4745", "yatay"), "s45746": ("mixkit:45746", "yatay"),
     "m1": (KLIP / "mes1.mp4", "dikey"), "m3": (KLIP / "mes3.mp4", "dikey"),
     "m4": (KLIP / "mes4.mp4", "kutu"), "m5": (KLIP / "mes5.mp4", "kutu"),
 }
 # (konuşma, ekran yazısı, [(kaynak, başlangıç sn, kırpma merkezi 0-1), ...])
-SAHNELER = [
+KONUM = ("Erzene'de, meydana yürüme mesafesinde bir stüdyo buldum.", f"{SEMT} · meydana yürüme mesafesi", [("m3", 26.0, .5), ("m1", 6.0, .5)])
+ESNEME = ("Sadece esneme sanıyordum, bacaklarım titredi.", "sadece esneme sanıyordum", [("m1", 21.0, .5), ("m1", 29.0, .5)])
+KANIT = ("Yorumlara baktım, herkes aynı şeyi söylüyor.", f"★ {PUAN}", [("m5", 21.0, .55), ("m4", 9.0, .45)])
+SAMIMI = ("Hoca da ekip de çok samimi, kimse kendini yabancı hissetmiyor.", "", [("m5", 30.0, .45), ("m5", 33.0, .5)])
+VARYANTLAR = {
+  "A": [  # masa başı / tez yazanlar
     ("Tez yazan, masa başında çalışan herkes bunu kaydetsin.", r"masa başı çalışanlar\Nkaydet ↓", [("s49482", 3.5, .58)]),
     ("Altı ayda boynum beton oldu.", "boyun: beton", [("s9117", 3.0, .75)]),
     ("YouTube'dan egzersiz denedim, iki gün sürdü.", "", [("s9117", 6.0, .75)]),
-    ("Erzene'de, meydana yürüme mesafesinde bir stüdyo buldum.", f"{SEMT} · meydana yürüme mesafesi", [("m3", 26.0, .5), ("m1", 6.0, .5)]),
+    KONUM,
     ("Grup küçük, hoca tek tek düzeltiyor.", "", [("m1", 11.0, .5), ("m1", 30.0, .5)]),
-    ("Sadece esneme sanıyordum, bacaklarım titredi.", "sadece esneme sanıyordum", [("m1", 21.0, .5), ("m1", 29.0, .5)]),
+    ESNEME,
     ("Ama ertesi sabah boynum ilk defa hafifti.", "", [("m1", 27.0, .5)]),
-    ("Yorumlara baktım, herkes aynı şeyi söylüyor.", f"★ {PUAN}", [("m5", 21.0, .55)]),
-    ("Hoca da ekip de çok samimi, kimse kendini yabancı hissetmiyor.", "", [("m5", 30.0, .45), ("m4", 9.0, .45)]),
+    KANIT, SAMIMI,
     ("Bornova'daysan bir deneme dersine git.", f"{SEMT} · {IG}", [("m1", 32.0, .5)]),
-]
+  ],
+  "B": [  # reformer'a ilk biniş
+    ("Reformer'a ilk bindiğim an:", "reformer'a ilk bindiğim an:", [("m1", 19.0, .5)]),
+    ("Araba bir kaydı, kalbim durdu.", "", [("m1", 2.0, .5)]),
+    ("Ama hoca bir saniye bile yanımdan ayrılmadı.", "hoca: hep yanında", [("m1", 11.0, .5), ("m1", 30.0, .5)]),
+    KONUM,
+    ESNEME,
+    ("Bir ay sonra duruşum bile değişti.", "1 ay sonra", [("m1", 27.0, .5)]),
+    KANIT, SAMIMI,
+    ("Hiç denemediysen, ilk dersin burada olsun.", f"{SEMT} · {IG}", [("m1", 32.0, .5)]),
+  ],
+  "C": [  # nöbetçi sağlık çalışanları
+    ("Nöbetten çıktım. Eve değil, buraya geliyorum.", r"nöbet çıkışı →", [("s4745", 1.0, .5), ("m4", 13.0, .5)]),
+    ("On iki saat ayaktayım, belim bitmiş.", "12 saat ayakta", [("s45746", 2.0, .5)]),
+    ("Spor salonuna gidecek enerjim yok, ama burası başka.", "ama burası başka", [("m1", 4.0, .5)]),
+    KONUM,
+    ("Grup küçük, hoca tek tek düzeltiyor.", "", [("m1", 11.0, .5), ("m1", 30.0, .5)]),
+    ESNEME,
+    ("Ama ertesi gün belim ilk defa rahattı.", "", [("m1", 27.0, .5)]),
+    KANIT, SAMIMI,
+    ("Nöbetçiler, bir deneme dersine gelin.", f"{SEMT} · {IG}", [("m1", 32.0, .5)]),
+  ],
+}
 
 def sh(*a): subprocess.run(a, check=True)
 def sure(f): return float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",str(f)]))
@@ -67,8 +93,8 @@ def filtre(tur, cx):
             f"[b]scale=-2:1180,crop=1080:1180:x='min(max(iw*{cx}-540+{SALLA},0),iw-1080)':y=0[fg];"
             f"[bg][fg]overlay=0:'(H-h)/2+{SALLAY}',{son}")
 
-def main():
-    W = pathlib.Path(tempfile.mkdtemp())
+def main(v, W):
+    SAHNELER = VARYANTLAR[v]; CIKTI = BURASI / f"mes-pilates-hook-{v}.mp4"
     t = 0.0; parcalar, sesler, konusma, yazilar = [], [], [], []
     for n, (metin, yazi, gorseller) in enumerate(SAHNELER, 1):
         tts(metin, W / f"l{n}.mp3")
@@ -119,4 +145,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     print(f"Hazır: {CIKTI} ({t:.1f} sn)")
 
 if __name__ == "__main__":
-    main()
+    W = pathlib.Path(tempfile.mkdtemp())
+    for v in (sys.argv[1:] or list(VARYANTLAR)):
+        main(v.upper(), W)
