@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Berber Randevu – tek komutla sunucu kurulumu (Ubuntu 22.04 / 24.04, Oracle Cloud dahil)
+# Berber Randevu – tek komutla sunucu kurulumu (Ubuntu 22.04 / 24.04: Google Cloud, Hetzner, Oracle vb.)
 #
 # Kullanım (sunucuya SSH ile bağlandıktan sonra):
 #   curl -fsSL https://raw.githubusercontent.com/memirbinich/claude/claude/hopeful-pascal-u669u6/berber-randevu/scripts/kurulum.sh | bash
@@ -67,7 +67,7 @@ fi
 if command -v ufw >/dev/null && $SUDO ufw status 2>/dev/null | grep -q "Status: active"; then
   $SUDO ufw allow 80/tcp >/dev/null; $SUDO ufw allow 443/tcp >/dev/null
 fi
-ok "Portlar açık (Oracle kullanıyorsanız panelde Security List kuralını da eklemiş olmalısınız)."
+ok "Portlar açık (bulut panelinde de HTTP/HTTPS izni açık olmalı)."
 
 # ---------- 3. Paketler ----------
 say "Gerekli programlar kuruluyor (birkaç dakika sürebilir)"
@@ -129,6 +129,11 @@ if [ "$EXISTING" -eq 0 ] && [ -n "${DUCKTOKEN:-}" ] && [[ "$DOMAIN" == *.duckdns
   else
     warn "DuckDNS güncellenemedi; duckdns.org sayfasında IP'yi ($PUBLIC_IP) elle yazın."
   fi
+  # Keep the address pointing here even if the cloud provider changes the public IP after a restart.
+  echo "url=https://www.duckdns.org/update?domains=$SUB&token=$DUCKTOKEN&ip=" | $SUDO tee /etc/duckdns.conf >/dev/null
+  $SUDO chmod 600 /etc/duckdns.conf
+  echo '*/5 * * * * root curl -fsS --max-time 15 -K /etc/duckdns.conf -o /dev/null' | $SUDO tee /etc/cron.d/duckdns >/dev/null
+  ok "DuckDNS her 5 dakikada otomatik güncellenecek."
 fi
 DNS_IP="$(getent ahostsv4 "$DOMAIN" | awk 'NR==1{print $1}' || true)"
 if [ -n "$PUBLIC_IP" ] && [ "$DNS_IP" != "$PUBLIC_IP" ]; then
