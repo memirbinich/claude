@@ -122,6 +122,12 @@ Kullanıcı iste­di: her yeni bölüm (EN+TR) render edildikten sonra, SORULMAD
    videonun içeriğiyle birebir örtüşen (yanıltıcı başlık YASAK — izlenme
    süresini düşürüp algoritmayı cezalandırır). EN+TR ayrı yazılır, birebir
    çeviri değil, her dilde kendi başına çalışan bir hook olmalı.
+   **KURAL (netleştirildi — c5'ten itibaren, bu oturumda pekiştirildi):**
+   başlıklar sadece script JSON'un `title` alanında sessizce durmaz —
+   kullanıcıya episode'u teslim ederken sohbette HER ZAMAN hem İngilizce
+   hem Türkçe başlık açıkça yazılı olarak gösterilir (dil fark etmeksizin,
+   video EN veya TR olsun, ikisi de verilir). Bu adım unutulduğunda
+   kullanıcı tekrar istemek zorunda kalıyor — atlanmaz.
 2. **Hashtag seti** — geniş/trend (ör. #moneytok #financetok #personalfinance)
    + konuya özel (ör. #robertkiyosaki #richdadpoordad) karışımı, 4-6 etiket.
    Trend etiketler zamanla değişir — her seferinde körü körüne aynı listeyi
