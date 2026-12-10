@@ -12,12 +12,12 @@ UGC reklamın en iyi çalıştığı yerel işletmelerde şu özellikler bir ara
 
 | # | İşletme (aday) | Sektör | Konum | Neden mantıklı | Dosya |
 |---|---|---|---|---|---|
-| 1 | **Aqua Reformer Pilates Studio** | Reformer / hamile pilatesi | Kazımdirik, 207 Sk. No:5 | Reformer TikTok'ta en hızlı büyüyen fitness trendi. Üyelik modeli olduğu için müşteri değeri yüksek. Kendi sitesi var, yani dijitale yatırım yapıyor. | [01-pilates-aqua.md](01-pilates-aqua.md) |
+| 1 | **M.E.S Pilates & Training Studio** (@mes.pilatess) | Reformer, mat pilates, fonksiyonel antrenman | Erzene, 71. Sk. No:21/A | Reformer TikTok'ta en hızlı büyüyen fitness trendi. Üyelik modeli olduğu için müşteri değeri yüksek. Ege kampüsü ve hastanesine yakın, bu da hook'lar için çok net bir kitle veriyor. 4.9 ⭐ / 56 yorum. | [01-pilates-mes.md](01-pilates-mes.md) · kurgu: [mes-pilates/](mes-pilates/) |
 | 2 | **Gürkan Turan Hair Art** | Erkek kuaförü | Kazımdirik, Avcılar Next | Öncesi-sonrası dönüşüm, UGC'nin en güçlü formatı. Öğrenci ve genç kitle 2-3 haftada bir geliyor. Kendi sitesi var. | [02-berber-gurkan-turan.md](02-berber-gurkan-turan.md) |
 | 3 | **Küçükpark Tatlıcı** | Tatlıcı / kafe | Süvari Cad. No:11, Küçükpark | Yemek ASMR'ı ve "vize haftası" gibi öğrenci anlarıyla organik yayılma potansiyeli yüksek. Kalabalık mekanlar arasında öne çıkması gerekiyor. | [03-tatlici-kucukpark.md](03-tatlici-kucukpark.md) |
 
 **Yedek adaylar** (ilk üçü olmazsa):
-- Pilates: Nova Pilates Studio (Fatih Sultan Mehmet Cad. No:31), Gold Pilates Stüdyo (Gediz Cad. 35A)
+- Pilates: Aqua Reformer Pilates Studio (Kazımdirik, 207 Sk.), Nova Pilates Studio (Fatih Sultan Mehmet Cad. No:31), Gold Pilates Stüdyo (Gediz Cad. 35A)
 - Berber: By E & N Erkek Kuaförü (Evka 3)
 - Kafe: Berry Coffee Company, S.O.S Cafe (162 Sk.), Vibe Coffee Co
 
