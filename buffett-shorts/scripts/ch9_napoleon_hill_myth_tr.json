@@ -7,7 +7,7 @@
   "scenes": [
     {
       "id": "hook",
-      "bg": "icon_book_gold",
+      "bg": "scene_think_and_grow_rich_cover",
       "vo": "En çok satan kişisel gelişim kitaplarından biri, belki de hiç yaşanmamış bir hikaye üzerine kurulu.",
       "on_screen": "KURULUŞ HİKAYESİ BELKİ DE HİÇ YAŞANMADI"
     },
@@ -31,7 +31,7 @@
     },
     {
       "id": "the_timing",
-      "bg": "icon_book_gold",
+      "bg": "scene_think_and_grow_rich_cover",
       "vo": "Hikayeyi ancak Carnegie öldükten ve artık yalanlayamayacağı onlarca yıl sonra yayınladı.",
       "on_screen": "CARNEGIE ÖLDÜKTEN SONRA YAYINLANDI — YALANLAYAMADI"
     },
@@ -44,5 +44,10 @@
   ],
   "music": "audio/music/calm_01.mp3",
   "caption": "Think and Grow Rich'in ünlü kuruluş hikayesi belki de hiç yaşanmadı. Tarihçiler gerçekte ne buldu.",
-  "hashtags": ["#napoleonhill", "#thinkandgrowrich", "#kisiselgelisim", "#kisiselfinans"]
+  "hashtags": [
+    "#napoleonhill",
+    "#thinkandgrowrich",
+    "#kisiselgelisim",
+    "#kisiselfinans"
+  ]
 }

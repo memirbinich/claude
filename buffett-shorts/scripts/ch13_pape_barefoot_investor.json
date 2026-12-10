@@ -5,13 +5,43 @@
   "hook_text": "ONE PERSONAL FINANCE BOOK OUTSOLD EVERY OTHER BOOK EVER PUBLISHED IN AUSTRALIA",
   "research_note": "Verified across Books+Publishing trade press, Booktopia, Wiley's own publisher page, and multiple Australian news outlets reporting consistently on the sales story. FACTS USED: Scott Pape's 'The Barefoot Investor' is consistently and repeatedly reported across independent trade-press sources as Australia's best-selling nonfiction book, and widely described as the best-selling book by an Australian author of any kind. EXACT COPY COUNTS VARY BY SOURCE AND DATE (a moving, re-reported figure, not one fixed number): Nielsen BookScan-based reporting put it at 884,400+ copies as of roughly 2018-2020; later trade reporting cited figures over a million; Pape's own retailer-facing marketing material claims 2 million+ copies, which is NOT an independently audited figure and is flagged here as a marketing claim rather than stated as bare fact. Wikipedia itself tags the specific 'best-selling finance book in Australia' superlative as needing a citation, so this script avoids leaning on any single large number as definitive and instead uses the safest, most consistently corroborated framing: 'Australia's best-selling nonfiction book.' The system taught in the book (labeled bank accounts: 'blow,' 'smile,' 'fire,' 'grow' or similar jam-jar budgeting) is accurately described per the book's own publicly described structure. The sequel, 'The Barefoot Investor for Families,' is reported (Books+Publishing) to have broken the first-week sales record for Australian nonfiction and sold 228,500 copies by 2020 — used here as a corroborating detail, not the headline claim.",
   "scenes": [
-    {"id": "hook", "bg": "icon_book_gold", "vo": "One personal finance book outsold every other book ever published in Australia.", "on_screen": "AUSTRALIA'S BEST-SELLING BOOK — AND IT'S ABOUT MONEY"},
-    {"id": "pape_reveal", "bg": "icon_book_gold", "vo": "Scott Pape's 'The Barefoot Investor' became Australia's best-selling nonfiction book, with sales reported in the millions of copies.", "on_screen": "'THE BAREFOOT INVESTOR' — MILLIONS OF COPIES SOLD"},
-    {"id": "the_system", "bg": "icon_check_teal", "vo": "The whole method is just a handful of labeled bank accounts that force your money into spending, saving, and investing automatically.", "on_screen": "THE METHOD: A FEW LABELED BANK ACCOUNTS, NOTHING FANCY"},
-    {"id": "the_proof", "bg": "icon_dollar_teal", "vo": "His follow-up book broke the first-week sales record for Australian nonfiction and sold over two hundred thousand more copies.", "on_screen": "THE SEQUEL BROKE AUSTRALIA'S FIRST-WEEK SALES RECORD"},
-    {"id": "final_pape", "bg": "blank_final", "vo": "No hype, no trading tips — just a plain system, and an entire country bought it.", "on_screen": "NO HYPE. JUST A SYSTEM. A WHOLE COUNTRY BOUGHT IT."}
+    {
+      "id": "hook",
+      "bg": "scene_barefoot_investor_cover",
+      "vo": "One personal finance book outsold every other book ever published in Australia.",
+      "on_screen": "AUSTRALIA'S BEST-SELLING BOOK — AND IT'S ABOUT MONEY"
+    },
+    {
+      "id": "pape_reveal",
+      "bg": "scene_barefoot_investor_cover",
+      "vo": "Scott Pape's 'The Barefoot Investor' became Australia's best-selling nonfiction book, with sales reported in the millions of copies.",
+      "on_screen": "'THE BAREFOOT INVESTOR' — MILLIONS OF COPIES SOLD"
+    },
+    {
+      "id": "the_system",
+      "bg": "icon_check_teal",
+      "vo": "The whole method is just a handful of labeled bank accounts that force your money into spending, saving, and investing automatically.",
+      "on_screen": "THE METHOD: A FEW LABELED BANK ACCOUNTS, NOTHING FANCY"
+    },
+    {
+      "id": "the_proof",
+      "bg": "icon_dollar_teal",
+      "vo": "His follow-up book broke the first-week sales record for Australian nonfiction and sold over two hundred thousand more copies.",
+      "on_screen": "THE SEQUEL BROKE AUSTRALIA'S FIRST-WEEK SALES RECORD"
+    },
+    {
+      "id": "final_pape",
+      "bg": "blank_final",
+      "vo": "No hype, no trading tips — just a plain system, and an entire country bought it.",
+      "on_screen": "NO HYPE. JUST A SYSTEM. A WHOLE COUNTRY BOUGHT IT."
+    }
   ],
   "music": "audio/music/calm_01.mp3",
   "caption": "This is the best-selling book in Australian history — and it's just a money system. Here's why it worked.",
-  "hashtags": ["#barefootinvestor", "#personalfinance", "#moneytok", "#budgeting"]
+  "hashtags": [
+    "#barefootinvestor",
+    "#personalfinance",
+    "#moneytok",
+    "#budgeting"
+  ]
 }

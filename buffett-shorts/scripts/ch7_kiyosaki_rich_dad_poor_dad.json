@@ -7,13 +7,13 @@
   "scenes": [
     {
       "id": "hook",
-      "bg": "icon_book_gold",
+      "bg": "scene_rich_dad_cover",
       "vo": "One finance book sold over forty million copies by saying the rich don't work for money.",
       "on_screen": "40M+ COPIES SOLD. ONE SIMPLE IDEA."
     },
     {
       "id": "kiyosaki_lesson",
-      "bg": "icon_book_gold",
+      "bg": "scene_rich_dad_cover",
       "vo": "In Rich Dad Poor Dad, Robert Kiyosaki defined an asset as anything that puts money in your pocket, and a liability as anything that takes it out.",
       "on_screen": "ASSET: PUTS MONEY IN. LIABILITY: TAKES IT OUT."
     },
@@ -32,5 +32,10 @@
   ],
   "music": "audio/music/calm_01.mp3",
   "caption": "The asset vs. liability definition that made Rich Dad Poor Dad a bestseller.",
-  "hashtags": ["#richdadpoordad", "#personalfinance", "#investing", "#moneytips"]
+  "hashtags": [
+    "#richdadpoordad",
+    "#personalfinance",
+    "#investing",
+    "#moneytips"
+  ]
 }

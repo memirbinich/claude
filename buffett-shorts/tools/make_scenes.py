@@ -100,6 +100,39 @@ def photo_bg(path):
     return photo_bg_finish(img)
 
 
+def book_cover_scene(path, accent=None, box_frac=0.60, cy_frac=0.40):
+    """Shows the real book cover art (whole cover, not cropped) on a card
+    background, so a scene that talks about a specific book shows that
+    book's actual cover instead of a generic icon."""
+    img = base_card(accent=accent)
+    cover = Image.open(path).convert("RGB")
+    cw, ch = cover.size
+    box_w, box_h = int(W * box_frac), int(H * box_frac)
+    scale = min(box_w / cw, box_h / ch)
+    new_w, new_h = max(1, round(cw * scale)), max(1, round(ch * scale))
+    cover = cover.resize((new_w, new_h), Image.LANCZOS)
+    cx, cy = W // 2, int(H * cy_frac)
+    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(shadow)
+    pad = 26
+    sd.rectangle(
+        [cx - new_w / 2 - pad, cy - new_h / 2 - pad,
+         cx + new_w / 2 + pad, cy + new_h / 2 + pad],
+        fill=(0, 0, 0, 160),
+    )
+    shadow = shadow.filter(ImageFilter.GaussianBlur(40))
+    base = img.convert("RGBA")
+    base.alpha_composite(shadow)
+    base.paste(cover, (int(cx - new_w / 2), int(cy - new_h / 2)))
+    img = base.convert("RGB")
+    d = ImageDraw.Draw(img)
+    d.rectangle(
+        [cx - new_w / 2, cy - new_h / 2, cx + new_w / 2, cy + new_h / 2],
+        outline=(255, 255, 255), width=4,
+    )
+    return img
+
+
 def base_card(accent=None):
     img = vgrad(NAVY_MID, NAVY_DARK, (2, 3, 6), mid_t=0.4)
     if accent:
@@ -289,6 +322,24 @@ def scene_cramer_portrait():
     save(img, BG_DIR / "scene_cramer_portrait.png")
 
 
+def scene_rich_dad_cover():
+    img = book_cover_scene(SOURCE_DIR / "rich_dad_poor_dad_cover.jpg", accent=GOLD)
+    save(img, BG_DIR / "scene_rich_dad_cover.png")
+
+
+def scene_think_and_grow_rich_cover():
+    img = book_cover_scene(SOURCE_DIR / "think_and_grow_rich_cover.jpg", accent=GOLD)
+    save(img, BG_DIR / "scene_think_and_grow_rich_cover.png")
+
+
+def scene_barefoot_investor_cover():
+    img = book_cover_scene(SOURCE_DIR / "barefoot_investor_cover.jpg", accent=TEAL)
+    save(img, BG_DIR / "scene_barefoot_investor_cover.png")
+
+
+def scene_simple_path_cover():
+    img = book_cover_scene(SOURCE_DIR / "simple_path_cover.jpg", accent=GOLD)
+    save(img, BG_DIR / "scene_simple_path_cover.png")
 
 
 def _render_bar_chart(bars, out_png, title="Annualized return, 2008–2017"):
@@ -372,6 +423,10 @@ def main():
     scene_orman_portrait()
     scene_sethi_portrait()
     scene_cramer_portrait()
+    scene_rich_dad_cover()
+    scene_think_and_grow_rich_cover()
+    scene_barefoot_investor_cover()
+    scene_simple_path_cover()
 
 
 if __name__ == "__main__":

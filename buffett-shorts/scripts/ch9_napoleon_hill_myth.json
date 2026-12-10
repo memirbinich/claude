@@ -7,7 +7,7 @@
   "scenes": [
     {
       "id": "hook",
-      "bg": "icon_book_gold",
+      "bg": "scene_think_and_grow_rich_cover",
       "vo": "One of the best-selling self-help books ever told is built on a story that may have never happened.",
       "on_screen": "ITS FOUNDING STORY MAY HAVE NEVER HAPPENED"
     },
@@ -31,7 +31,7 @@
     },
     {
       "id": "the_timing",
-      "bg": "icon_book_gold",
+      "bg": "scene_think_and_grow_rich_cover",
       "vo": "He only published the story decades later, after Carnegie had already died and couldn't deny it.",
       "on_screen": "PUBLISHED AFTER CARNEGIE DIED — COULDN'T DENY IT"
     },
@@ -44,5 +44,10 @@
   ],
   "music": "audio/music/calm_01.mp3",
   "caption": "Think and Grow Rich's famous origin story may never have happened. Here's what historians actually found.",
-  "hashtags": ["#napoleonhill", "#thinkandgrowrich", "#selfhelp", "#personalfinance"]
+  "hashtags": [
+    "#napoleonhill",
+    "#thinkandgrowrich",
+    "#selfhelp",
+    "#personalfinance"
+  ]
 }

@@ -7,7 +7,7 @@
   "scenes": [
     {
       "id": "hook",
-      "bg": "icon_book_gold",
+      "bg": "scene_rich_dad_cover",
       "vo": "En çok satan para kitaplarından birinin arkasındaki şirket iflas etti.",
       "on_screen": "ZENGİN BABA YOKSUL BABA'NIN KENDİ ŞİRKETİ — İFLAS"
     },
@@ -44,5 +44,10 @@
   ],
   "music": "audio/music/calm_01.mp3",
   "caption": "Zengin Baba Yoksul Baba'nın kendi şirketi 24 milyon dolar borçla iflas etti. İşte gerçekte ne oldu.",
-  "hashtags": ["#zenginbabayoksulbaba", "#robertkiyosaki", "#kisiselfinans", "#iflas"]
+  "hashtags": [
+    "#zenginbabayoksulbaba",
+    "#robertkiyosaki",
+    "#kisiselfinans",
+    "#iflas"
+  ]
 }

@@ -7,7 +7,7 @@
   "scenes": [
     {
       "id": "hook",
-      "bg": "icon_book_gold",
+      "bg": "scene_rich_dad_cover",
       "vo": "The company behind one of the best-selling money books ever filed for bankruptcy.",
       "on_screen": "RICH DAD POOR DAD'S OWN COMPANY — BANKRUPT"
     },
@@ -44,5 +44,10 @@
   ],
   "music": "audio/music/calm_01.mp3",
   "caption": "Rich Dad Poor Dad's own company went bankrupt owing $24M. Here's what actually happened.",
-  "hashtags": ["#richdadpoordad", "#robertkiyosaki", "#personalfinance", "#bankruptcy"]
+  "hashtags": [
+    "#richdadpoordad",
+    "#robertkiyosaki",
+    "#personalfinance",
+    "#bankruptcy"
+  ]
 }

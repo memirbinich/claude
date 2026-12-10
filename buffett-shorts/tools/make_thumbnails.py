@@ -216,6 +216,16 @@ def main():
         "$150B+", stamp_color=TEAL, look="cool_teal_closeup",
     )
     make(
+        "ch7_kiyosaki_rich_dad_poor_dad", "rich_dad_poor_dad_cover.jpg",
+        "The Asset Definition That Sold 40 Million Books",
+        "40M+ SOLD", stamp_color=GOLD,
+    )
+    make(
+        "ch7_kiyosaki_rich_dad_poor_dad_tr", "rich_dad_poor_dad_cover.jpg",
+        "Kırk Milyon Kopya Sattıran Tek Kelime",
+        "40M+ SATIŞ", stamp_color=GOLD,
+    )
+    make(
         "ch8_kiyosaki_bankruptcy", "kiyosaki_portrait.jpg",
         "His Company Went Bankrupt — Owing $24M",
         "BANKRUPT", stamp_color=MUTED_RED,
@@ -265,15 +275,59 @@ def main():
         "Ünlü Olmadan Önce 50.000 Dolar Kaybetti",
         "HER ŞEYİNİ KAYBETTİ", stamp_color=MUTED_RED,
     )
-    make_icon(
-        "ch13_pape_barefoot_investor", "icon_book_gold",
+    make(
+        "ch13_pape_barefoot_investor", "barefoot_investor_cover.jpg",
         "Australia's Best-Selling Book Is About Money",
         "#1 BESTSELLER", stamp_color=GOLD,
     )
-    make_icon(
-        "ch13_pape_barefoot_investor_tr", "icon_book_gold",
+    make(
+        "ch13_pape_barefoot_investor_tr", "barefoot_investor_cover.jpg",
         "Avustralya'nın En Çok Satan Kitabı Para Üzerine",
         "ÇOK SATAN #1", stamp_color=GOLD,
+    )
+    make(
+        "ch14_sethi_rich_life", "sethi_portrait.jpg",
+        "Stop Cutting Out Your Lattes, Says This Guru",
+        "RICH LIFE", stamp_color=TEAL, look="sepia_vintage",
+    )
+    make(
+        "ch14_sethi_rich_life_tr", "sethi_portrait.jpg",
+        "Lattenizi Kesmeyi Bırakın, Diyor Bu Guru",
+        "ZENGİN HAYAT", stamp_color=TEAL, look="sepia_vintage",
+    )
+    make_icon(
+        "ch15_clark_howard_travel_agent", "icon_dollar_teal",
+        "He Retired at 31 — Then Accidentally Built a Finance Empire",
+        "BY ACCIDENT", stamp_color=TEAL,
+        headline_anchor="top", headline_margin=130,
+        stamp_cx=0.5, stamp_cy=0.85, stamp_angle=0,
+    )
+    make_icon(
+        "ch15_clark_howard_travel_agent_tr", "icon_dollar_teal",
+        "31 Yaşında Emekli Oldu — Sonra Kazara Bir Finans İmparatorluğu Kurdu",
+        "KAZARA", stamp_color=TEAL,
+        headline_anchor="top", headline_margin=130,
+        stamp_cx=0.5, stamp_cy=0.85, stamp_angle=0,
+    )
+    make(
+        "ch16_jlcollins_daughter_letters", "simple_path_cover.jpg",
+        "He Wrote Letters His Daughter Didn't Want to Read",
+        "1M+ COPIES", stamp_color=GOLD,
+    )
+    make(
+        "ch16_jlcollins_daughter_letters_tr", "simple_path_cover.jpg",
+        "Kızının Okumak İstemediği Mektupları Yazdı",
+        "1M+ KOPYA", stamp_color=GOLD,
+    )
+    make(
+        "ch17_cramer_bear_stearns", "cramer_portrait.jpg",
+        "A Famous Stock Picker Said Your Money Was Safe",
+        "HE WAS WRONG", stamp_color=MUTED_RED, look="duotone_navy_ice",
+    )
+    make(
+        "ch17_cramer_bear_stearns_tr", "cramer_portrait.jpg",
+        "Ünlü Bir Hisse Uzmanı Paranız Güvende Dedi",
+        "YANILDI", stamp_color=MUTED_RED, look="duotone_navy_ice",
     )
 
 

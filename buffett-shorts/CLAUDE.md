@@ -181,3 +181,46 @@ farklılaştırılır (ör. başlık üstte vs altta, damga döndürülmüş vs 
 
 Bu kural her yeni bölüm grubunda otomatik uygulanır — kullanıcı ayrıca
 "farklı yap" demeden, SORULMADAN.
+
+## Kitap kapakları — standart kural (bu oturumda eklendi, kullanıcı TEKRARLADI)
+
+Kullanıcı KESİN KURAL: bir sahne (video içinde) veya bir thumbnail belirli bir
+KİTAPTAN bahsediyorsa / o kitabı konu alıyorsa, jenerik `icon_book_gold`
+ikonu/animasyonu YERİNE o kitabın GERÇEK kapak görseli kullanılır. Telif
+kaygısı bu kuralı geçersiz kılmaz — kullanıcı açıkça "telif önemli değil" dedi.
+Bu, kişi portreleri için zaten var olan "gerçek fotoğraf varsa kullan" kuralının
+kitaplara uzantısıdır.
+
+Uygulama: `tools/make_scenes.py`'de `book_cover_scene(path, accent, box_frac,
+cy_frac)` yardımcı fonksiyonu kitabın TAM kapağını (kırpmadan, `box_frac`
+oranında küçültülmüş, gölgeli, beyaz çerçeveli) bir kart arka planının
+üzerine yerleştirir — `photo_bg()`'nin aksine (ki o, portreler için tam ekran
+kırpar), kapaktaki başlık/metin kırpılıp kaybolmasın diye TAM kapak gösterilir.
+Her kitap için `assets/source/<kitap>_cover.jpg` + `scene_<kitap>_cover()`
+fonksiyonu eklenir (ör. `scene_rich_dad_cover`, `scene_think_and_grow_rich_cover`,
+`scene_barefoot_investor_cover`, `scene_simple_path_cover`). Script JSON'da o
+kitabın ismen geçtiği sahnelerin `bg` alanı bu yeni sahneye çevrilir.
+
+Thumbnail'lerde de aynı kural: `tools/make_thumbnails.py`'de kitap içerikli
+bölümler için `make_icon(..., "icon_book_gold", ...)` YERİNE `make(video_id,
+"<kitap>_cover.jpg", ...)` kullanılır (kapak `assets/source/`'a konur, portre
+fotoğrafı gibi `cover_fit_zoom` ile işlenir).
+
+Kapak görseli bulma sırası: önce Wikipedia/Commons (`en.wikipedia.org`,
+`upload.wikimedia.org` — ama sadece kitabın KENDİ Wikipedia sayfası varsa ve
+oraya adil kullanım kapak resmi yüklenmişse; `prop=pageimages` çoğu zaman boş
+döner çünkü kapak resimleri genelde telifli/adil-kullanım sayılır ve
+`pageimages` bunları hariç tutar — bunun yerine `prop=images` ile sayfadaki
+dosyaları listele, `File:...jpg` bulursan `prop=imageinfo&iiprop=url` ile
+doğrudan URL'sini al). Kitabın kendi Wikipedia sayfası yoksa (çoğu modern
+kişisel finans kitabı gibi): Open Library kapak API'si
+(`https://covers.openlibrary.org/b/isbn/<ISBN>-M.jpg`, ISBN'i WebSearch ile
+bul) — ama bu her seferinde FARKLI, RASTGELE bir `ia######.us.archive.org`
+ayna sunucusuna 302 yönlendirme yapıyor (proxy izin listesinde yok), bu yüzden
+her denemede yeni bir host eklemek gerekebilir (`update_environment` ile,
+kullanıcıya tek seferlik onaylattırarak) — birkaç denemeden sonra genelde
+zaten izinli bir ayna host'una denk gelip çalışıyor.
+
+Hiçbir kaynaktan gerçek kapak bulunamazsa (nadiren): mevcut no-fabrication
+kuralına göre `icon_book_gold`'a geri dönülür, ama bu SADECE gerçekten hiçbir
+kaynak yoksa — ilk tercih her zaman gerçek kapak.

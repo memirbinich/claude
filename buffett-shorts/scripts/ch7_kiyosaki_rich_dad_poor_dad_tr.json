@@ -7,13 +7,13 @@
   "scenes": [
     {
       "id": "hook",
-      "bg": "icon_book_gold",
+      "bg": "scene_rich_dad_cover",
       "vo": "Bir finans kitabı, zenginlerin para için çalışmadığını söyleyerek kırk milyondan fazla sattı.",
       "on_screen": "40M+ SATIŞ. TEK BİR BASİT FİKİR."
     },
     {
       "id": "kiyosaki_lesson",
-      "bg": "icon_book_gold",
+      "bg": "scene_rich_dad_cover",
       "vo": "Zengin Baba Yoksul Baba'da Robert Kiyosaki, varlığı cebine para koyan her şey, yükümlülüğü ise cebinden para çıkaran her şey olarak tanımladı.",
       "on_screen": "VARLIK: PARA KOYAR. YÜKÜMLÜLÜK: PARA ÇIKARIR."
     },
@@ -32,5 +32,10 @@
   ],
   "music": "audio/music/calm_01.mp3",
   "caption": "Zengin Baba Yoksul Baba'yı çok satan yapan varlık/yükümlülük tanımı.",
-  "hashtags": ["#zenginbabayoksulbaba", "#kisiselfinans", "#yatirim", "#paratavsiyesi"]
+  "hashtags": [
+    "#zenginbabayoksulbaba",
+    "#kisiselfinans",
+    "#yatirim",
+    "#paratavsiyesi"
+  ]
 }
