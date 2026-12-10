@@ -112,6 +112,18 @@ edilmez). Kullanım: `python3 tools/synthesize_vo.py <video_id>` (id `_tr` ile
 bitiyorsa otomatik TR modeli seçer) — audio/vo/<id>.mp3 üretir, render.py'nin
 sessizlik-tabanlı senkronuyla uyumlu ~0.9sn sahne arası sessizlik bırakır.
 
+**Kadın ses şikayeti ve ch1-ch7 durumu (bu oturumda bulundu):** ch1-ch6
+(Buffett ×4, Bogle, Dalio) hâlâ eski gTTS sesiyle üretilmiş (24000 Hz,
+~50kbps — ffprobe imzası); gTTS'in İngilizce varsayılan sesi ve bu projenin
+daha önce belgelediği Türkçe sesi kadın. ch7 (Kiyosaki — Rich Dad Poor Dad)
+de aynı eski gTTS sesindeydi, kullanıcı "6'dan sonrakiler" dediği için bu
+oturumda Piper'a geçirildi (yeniden synthesize + render edildi). ch8'den
+itibaren (Kiyosaki bankruptcy ve sonrası) zaten Piper kullanıyordu. Yani
+kullanıcı onay verirse ch1-ch6'nın da aynı şekilde Piper'a geçirilmesi
+gerekiyor — audio/vo ve output/ gitignore'da olduğu için bu sadece
+`tools/synthesize_vo.py <id>` + `python3 render.py <id>` çalıştırmak, kod
+değişikliği gerektirmiyor.
+
 ## Yayın paketi — HER yeni bölüm için otomatik (bu oturumda eklendi)
 
 Kullanıcı iste­di: her yeni bölüm (EN+TR) render edildikten sonra, SORULMADAN,
