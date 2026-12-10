@@ -1,0 +1,17 @@
+{
+  "id": "ch14_sethi_rich_life_tr",
+  "channel": "Channel 1 — Investing & Index Funds (Finance World Lessons)",
+  "title": "Lattenizi kesmeyi bırakın diyen finans gurusu",
+  "hook_text": "KİŞİSEL FİNANSIN EN ÜNLÜ İSİMLERİNDEN BİRİ, KAHVENİZİ KESMEYİ BIRAKIN DİYOR — VE HAKLI",
+  "research_note": "Wikipedia, Fortune'un 2017'deki Ramit Sethi profili, Entrepreneur'ın Netflix dizisi haberi ve 'I Will Teach You To Be Rich' kitabının kendi yayıncı materyalleri üzerinden doğrulandı. KULLANILAN OLGULAR: Sethi, 'I Will Teach You To Be Rich' blogunu 2004'te, Stanford'da teknoloji ve psikoloji okurken bir öğrenciyken başlattı. Blog, 2009'da aynı isimli bir kitaba dönüştü ve New York Times çok satanlar listesine girdi (2019'da gözden geçirilmiş bir baskı çıktı). Daha sonra kendi Netflix dizisine kavuştu: 'How to Get Rich'. Kendi kitabında ve röportajlarında tekrar tekrar belirttiği temel felsefesi: sevdiğiniz birkaç şeye cömertçe harcayın, sevmediğiniz her şeyde acımasızca kısın — bu, 'her küçük harcamayı kes' tarzı tutumluluk tavsiyesinin tam tersine konumlandırılmış açık bir felsefe. KULLANILMAYAN: belirli bir net servet rakamı — üçüncü taraf tahminleri 5 milyon ile 25+ milyon dolar arasında değişiyor ve tutarsız/doğrulanmamış (Sethi'nin kendisi sadece bir CNBC röportajında kendini 'kendi kendini yapmış milyoner' olarak tanımladı, bu da burada genel ifadeyle kullanıldı, belirli bir dolar rakamı olarak değil). Yaklaşımının tutumluluk tabanlı tavsiyeden 'daha iyi' olduğu iddia edilmiyor — script bunu doğrulanmış üstün bir strateji olarak değil, karşıt bir felsefe olarak sunuyor.",
+  "scenes": [
+    {"id": "hook", "bg": "icon_dollar_teal", "vo": "Kişisel finansın en ünlü isimlerinden biri, insanlara kahvelerini kesmeyi bırakmalarını söylüyor.", "on_screen": "TAVSİYESİ: KAHVENİZİ KESMEYİ BIRAKIN"},
+    {"id": "sethi_reveal", "bg": "scene_sethi_portrait", "vo": "Ramit Sethi blogunu 2004'te Stanford'da öğrenciyken başlattı, ve bu blog en çok satan para kitaplarından birine dönüştü.", "on_screen": "2004'TE BİR ÖĞRENCİ BLOGU OLARAK BAŞLADI"},
+    {"id": "the_philosophy", "bg": "icon_check_teal", "vo": "Kuralı basit: sevdiğiniz şeye cömertçe harcayın, sevmediğiniz her şeyde acımasızca kısın.", "on_screen": "SEVDİĞİNE BOL HARCA. GERİSİNİ KES."},
+    {"id": "the_contrast", "bg": "icon_x_red", "vo": "Bu, çoğu finans gurusunun verdiği 'kahveni kes' tavsiyesinin tam tersi, ve milyonlarca insan bunu tercih ediyor.", "on_screen": "'KAHVENİ KES' TAVSİYESİNİN TAM TERSİ"},
+    {"id": "final_sethi", "bg": "blank_final", "vo": "Buna Zengin Hayat diyor, ve şimdi milyonlarca kişinin izlediği bir Netflix dizisi.", "on_screen": "ŞİMDİ BİR NETFLIX DİZİSİ: 'HOW TO GET RICH'"}
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "Bu finans gurusu kahvenizi kesmeyi bırakın diyor. İşte gerçek felsefesi.",
+  "hashtags": ["#ramitsethi", "#kisiselfinans", "#zenginhayat", "#finans"]
+}

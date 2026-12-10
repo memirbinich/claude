@@ -1,0 +1,17 @@
+{
+  "id": "ch17_cramer_bear_stearns_tr",
+  "channel": "Channel 1 — Investing & Index Funds (Finance World Lessons — Mistakes & Comebacks)",
+  "title": "Paranız güvende diyen TV hisse uzmanı, birkaç gün sonra o şirket çöktü",
+  "hook_text": "ÜNLÜ BİR TV HİSSE UZMANI, İZLEYİCİLERE PARANIZ GÜVENDE DEDİ — ŞİRKET BİRKAÇ GÜN SONRA ÇÖKTÜ",
+  "research_note": "Columbia Journalism Review'ın dönemin olaylarına dair kaydı, CBS News, Mediaite'in geriye dönük haberi ve finans basınının hisse fiyatı kayıtları üzerinden doğrulandı (Bear Stearns 10 Mart 2008'de 62,30 dolardan kapandı; JPMorgan'ın acil satın alımından sonra 17 Mart 2008'de yaklaşık 3 dolardan açıldı). KULLANILAN OLGULAR: 11 Mart 2008'de, Jim Cramer, Mad Money programında, parasının Bear Stearns'de güvende olup olmadığını doğrudan soran bir izleyiciye, canlı yayında emin bir şekilde güvende olduğunu söyledi — bu an finansal TV tarihinin en çok tekrar oynatılan kliplerinden biri oldu. Birkaç gün sonra, Bear Stearns çöktü ve JPMorgan Chase'e acil bir anlaşmayla satıldı, hisse fiyatı altmış doların üzerinden bir hafta içinde yaklaşık iki-üç dolara düştü. ÖNEMLİ NÜANS, script'te göz ardı edilmeden açıkça belirtiliyor: Cramer sonradan, Bear Stearns'deki mevduatların/hesapların güvenliğinden bahsettiğini, hisseyi al tavsiyesi vermediğini söyledi — bu savunma eleştirmenler tarafından tartışmalı bulunuyor (soru özellikle parayı çekip çekmeme hakkındaydı), ama burada yanlış diye reddedilmeden, kendi beyan ettiği açıklama olarak doğru şekilde aktarılıyor. Ayrı olarak, 11 Mart anıyla karıştırılmadan: Cramer 24 Ocak 2008'de Bear Stearns hissesini almayı tavsiye etmişti, sonra 5 Şubat 2008'de notunu Sat'a düşürmüştü — her ikisi de 11 Mart güvencesinden önceki, belgelenmiş, tarihli çağrılar. Script, Cramer'in insanları yanıltmayı amaçladığını iddia etmiyor, sadece kamuya açık ifadelerin sırasının ve çöküşün tarif edildiği gibi gerçekleştiğini belirtiyor.",
+  "scenes": [
+    {"id": "hook", "bg": "icon_x_red", "vo": "Ünlü bir TV hisse uzmanı, izleyicilere paranız güvende dedi, şirket sadece birkaç gün sonra çöktü.", "on_screen": "\"PARANIZ GÜVENDE\" — ÇÖKÜŞTEN BİRKAÇ GÜN ÖNCE"},
+    {"id": "cramer_reveal", "bg": "scene_cramer_portrait", "vo": "11 Mart 2008'de, Jim Cramer canlı yayında endişeli bir izleyiciye Bear Stearns'in güvende olduğunu söyledi.", "on_screen": "11 MART 2008: \"BEAR STEARNS GÜVENDE\""},
+    {"id": "the_collapse", "bg": "icon_card_red", "vo": "Birkaç gün içinde Bear Stearns çöktü ve acil bir anlaşmayla satıldı, hissesi altmış dolardan yaklaşık üç dolara düştü.", "on_screen": "GÜNLER SONRA: HİSSE 62$'DAN ~3$'A DÜŞTÜ"},
+    {"id": "the_defense", "bg": "icon_check_teal", "vo": "Cramer sonradan mevduatların güvende olduğunu kastettiğini söyledi, hisseyi değil — eleştirmenler katılmadı, ve klip hiç unutulmadı.", "on_screen": "SAVUNMASI: MEVDUATI KASTETTİ, HİSSEYİ DEĞİL"},
+    {"id": "final_cramer", "bg": "blank_final", "vo": "Programını bundan sonra on yıldan fazla sürdürdü — TV güveniyle piyasa gerçekliğinin aynı şey olmadığının bir hatırlatıcısı.", "on_screen": "TV GÜVENİ İLE PİYASA GERÇEKLİĞİ AYNI ŞEY DEĞİL"}
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "İzleyicilere paranız güvende dedi, şirket birkaç gün sonra çöktü. İşte tam olarak ne oldu.",
+  "hashtags": ["#jimcramer", "#borsa", "#kisiselfinans", "#finans"]
+}

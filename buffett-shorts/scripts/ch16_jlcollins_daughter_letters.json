@@ -1,0 +1,17 @@
+{
+  "id": "ch16_jlcollins_daughter_letters",
+  "channel": "Channel 1 — Investing & Index Funds (Finance World Lessons)",
+  "title": "He wrote letters his daughter didn't want to read — they sold a million copies",
+  "hook_text": "HE WROTE MONEY ADVICE HIS OWN DAUGHTER DIDN'T WANT TO HEAR — IT BECAME A MILLION-COPY BESTSELLER",
+  "research_note": "Verified across the publisher pages for 'The Simple Path to Wealth' (Simon & Schuster), a ChooseFI podcast episode featuring both JL Collins and his daughter Jessica, and a Morningstar 'The Long View' podcast episode with both of them. FACTS USED: JL Collins wrote a series of letters to his daughter Jessica about money and investing, covering topics she wasn't particularly interested in hearing about at the time. A colleague suggested he post the letters publicly so they could help others too; that became the blog JLCollinsNH.com. The letters and blog were later developed into the book 'The Simple Path to Wealth,' which has sold close to a million copies and been translated into roughly twenty languages, and is one of the most frequently recommended books in the FIRE (Financial Independence, Retire Early) community. Jessica Collins later wrote 'The Simple Path to Wealth Workbook,' an official companion book, with a foreword by her father — used here as the 'full circle' detail. No specific sales-growth timeline or revenue figures are claimed beyond the 'close to a million copies' figure, which is consistently reported across publisher-facing sources.",
+  "scenes": [
+    {"id": "hook", "bg": "icon_book_gold", "vo": "A father wrote money advice his own daughter didn't want to hear, and it became a million-copy bestseller.", "on_screen": "SHE DIDN'T WANT TO HEAR IT — A MILLION PEOPLE DID"},
+    {"id": "collins_reveal", "bg": "icon_book_gold", "vo": "JL Collins wrote a series of letters to his daughter Jessica about money and investing, things she wasn't ready to hear.", "on_screen": "WROTE LETTERS TO HIS DAUGHTER ABOUT MONEY"},
+    {"id": "the_blog", "bg": "icon_check_teal", "vo": "A colleague suggested he post the letters publicly, and that became one of the most respected personal finance blogs.", "on_screen": "POSTED PUBLICLY — BECAME A MAJOR FINANCE BLOG"},
+    {"id": "the_book", "bg": "icon_dollar_teal", "vo": "The letters turned into 'The Simple Path to Wealth,' now close to a million copies sold in about twenty languages.", "on_screen": "~1,000,000 COPIES SOLD — ~20 LANGUAGES"},
+    {"id": "final_collins", "bg": "blank_final", "vo": "His daughter, the original reluctant reader, later wrote the book's own companion workbook.", "on_screen": "HIS DAUGHTER LATER WROTE THE OFFICIAL WORKBOOK"}
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "He wrote money letters his daughter didn't want to read. They became one of the most recommended finance books ever.",
+  "hashtags": ["#jlcollins", "#simplepathtowealth", "#fire", "#personalfinance"]
+}

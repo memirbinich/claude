@@ -1,0 +1,17 @@
+{
+  "id": "ch16_jlcollins_daughter_letters_tr",
+  "channel": "Channel 1 — Investing & Index Funds (Finance World Lessons)",
+  "title": "Kızının okumak istemediği mektuplar bir milyon kopya sattı",
+  "hook_text": "KENDİ KIZININ DUYMAK İSTEMEDİĞİ PARA TAVSİYELERİNİ YAZDI — BİR MİLYON KOPYALIK ÇOK SATAN OLDU",
+  "research_note": "'The Simple Path to Wealth' kitabının yayıncı sayfaları (Simon & Schuster), JL Collins ve kızı Jessica'nın birlikte yer aldığı bir ChooseFI podcast bölümü, ve yine ikisinin birlikte katıldığı bir Morningstar 'The Long View' podcast bölümü üzerinden doğrulandı. KULLANILAN OLGULAR: JL Collins, kızı Jessica'ya para ve yatırım hakkında bir dizi mektup yazdı, o dönem pek de duymak istemediği konuları kapsıyordu. Bir meslektaşı, başkalarına da faydalı olması için mektupları herkese açık paylaşmasını önerdi; bu, JLCollinsNH.com blogu oldu. Mektuplar ve blog daha sonra 'The Simple Path to Wealth' kitabına dönüştü, bu kitap neredeyse bir milyon kopya sattı ve yaklaşık yirmi dile çevrildi, ve FIRE (Finansal Bağımsızlık, Erken Emeklilik) topluluğunda en sık tavsiye edilen kitaplardan biri oldu. Jessica Collins daha sonra kitabın resmi yardımcı kitabı olan 'The Simple Path to Wealth Workbook'u yazdı, babasının önsözüyle — burada 'tam daire' detayı olarak kullanıldı. 'Neredeyse bir milyon kopya' rakamı dışında herhangi bir satış büyüme zaman çizelgesi veya gelir rakamı iddia edilmiyor; bu rakam yayıncıya yönelik kaynaklarda tutarlı şekilde raporlanıyor.",
+  "scenes": [
+    {"id": "hook", "bg": "icon_book_gold", "vo": "Bir baba, kendi kızının duymak istemediği para tavsiyelerini yazdı, ve bu bir milyon kopyalık çok satan oldu.", "on_screen": "O DUYMAK İSTEMEDİ — MİLYONLARCA KİŞİ İSTEDİ"},
+    {"id": "collins_reveal", "bg": "icon_book_gold", "vo": "JL Collins, kızı Jessica'ya para ve yatırım hakkında bir dizi mektup yazdı, henüz duymaya hazır olmadığı şeyler.", "on_screen": "KIZINA PARA HAKKINDA MEKTUPLAR YAZDI"},
+    {"id": "the_blog", "bg": "icon_check_teal", "vo": "Bir meslektaşı mektupları herkese açık paylaşmasını önerdi ve bu en saygın kişisel finans bloglarından biri oldu.", "on_screen": "HERKESE AÇIK PAYLAŞTI — BÜYÜK BİR BLOG OLDU"},
+    {"id": "the_book", "bg": "icon_dollar_teal", "vo": "Mektuplar The Simple Path to Wealth kitabına dönüştü, şimdi yaklaşık yirmi dilde bir milyona yakın kopya sattı.", "on_screen": "~1.000.000 KOPYA SATTI — ~20 DİL"},
+    {"id": "final_collins", "bg": "blank_final", "vo": "Kitabın asıl isteksiz okuyucusu olan kızı, sonradan kitabın resmi çalışma kitabını yazdı.", "on_screen": "KIZI SONRA KİTABIN RESMİ ÇALIŞMA KİTABINI YAZDI"}
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "Kızının okumak istemediği para mektuplarını yazdı. En çok tavsiye edilen finans kitaplarından biri oldu.",
+  "hashtags": ["#jlcollins", "#simplepathtowealth", "#fire", "#kisiselfinans"]
+}

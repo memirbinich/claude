@@ -15,7 +15,7 @@ from make_scenes import (  # noqa: E402
 )
 
 GOLD_LIGHT = (240, 214, 150)
-from PIL import Image, ImageDraw, ImageFilter, ImageFont  # noqa: E402
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 THUMB_DIR = ROOT / "assets" / "thumbnails"
@@ -23,11 +23,79 @@ BG_DIR = ROOT / "assets" / "bg"
 FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
 
-def thumb_bg(photo_path: Path):
-    img = cover_fit(Image.open(photo_path), W, H)
+# Named visual "looks" so that different videos of the SAME person (or
+# different people) don't all get the same cover with just different text.
+# Each look controls: photo framing (zoom/vertical focus), a duotone color
+# tint (or None for full color), where the headline sits, and where/how the
+# stamp badge is angled. "classic" is the original ch1 look — kept as-is.
+LOOKS = {
+    "classic": dict(
+        zoom=1.0, focus_y=0.5, tint=None,
+        headline_anchor="top", headline_margin=140, headline_color=GOLD_LIGHT,
+        stamp_cx=0.76, stamp_cy=0.86, stamp_angle=-14,
+    ),
+    "duotone_red": dict(
+        zoom=1.18, focus_y=0.32, tint=((22, 6, 8), (255, 214, 196)),
+        headline_anchor="bottom", headline_margin=430, headline_color=(255, 238, 230),
+        stamp_cx=0.26, stamp_cy=0.14, stamp_angle=10,
+    ),
+    "duotone_gold_warm": dict(
+        zoom=1.0, focus_y=0.55, tint=((24, 16, 4), (255, 226, 160)),
+        headline_anchor="top", headline_margin=140, headline_color=(255, 255, 255),
+        stamp_cx=0.24, stamp_cy=0.86, stamp_angle=-8,
+    ),
+    "cool_teal_closeup": dict(
+        zoom=1.28, focus_y=0.30, tint=((4, 16, 16), (196, 238, 228)),
+        headline_anchor="bottom", headline_margin=360, headline_color=(222, 255, 248),
+        stamp_cx=0.78, stamp_cy=0.15, stamp_angle=12,
+    ),
+    "mono_noir": dict(
+        zoom=1.0, focus_y=0.5, tint=((6, 6, 8), (228, 228, 232)),
+        headline_anchor="bottom", headline_margin=420, headline_color=GOLD_LIGHT,
+        stamp_cx=0.25, stamp_cy=0.15, stamp_angle=-10,
+    ),
+    "sepia_vintage": dict(
+        zoom=0.94, focus_y=0.45, tint=((22, 16, 8), (236, 210, 164)),
+        headline_anchor="top", headline_margin=160, headline_color=(255, 255, 255),
+        stamp_cx=0.78, stamp_cy=0.86, stamp_angle=9,
+    ),
+    "duotone_navy_ice": dict(
+        zoom=1.1, focus_y=0.38, tint=((8, 12, 22), (206, 222, 240)),
+        headline_anchor="top", headline_margin=150, headline_color=(224, 236, 250),
+        stamp_cx=0.25, stamp_cy=0.86, stamp_angle=-11,
+    ),
+    "full_color_bold_closeup": dict(
+        zoom=1.32, focus_y=0.28, tint=None,
+        headline_anchor="bottom", headline_margin=380, headline_color=(255, 255, 255),
+        stamp_cx=0.5, stamp_cy=0.15, stamp_angle=-6,
+    ),
+}
+
+
+def cover_fit_zoom(img, w, h, zoom=1.0, focus_y=0.5):
+    img = img.convert("RGB")
+    src_w, src_h = img.size
+    scale = max(w / src_w, h / src_h) * zoom
+    new_w, new_h = max(1, round(src_w * scale)), max(1, round(src_h * scale))
+    img = img.resize((new_w, new_h), Image.LANCZOS)
+    left = (new_w - w) // 2
+    top = int((new_h - h) * focus_y)
+    top = max(0, min(top, new_h - h))
+    return img.crop((left, top, left + w, top + h))
+
+
+def duotone(img, shadow, highlight):
+    gray = ImageOps.grayscale(img)
+    gray = ImageOps.autocontrast(gray, cutoff=1)
+    return ImageOps.colorize(gray, black=shadow, white=highlight).convert("RGB")
+
+
+def thumb_bg(photo_path: Path, look):
+    img = cover_fit_zoom(Image.open(photo_path), W, H, zoom=look["zoom"], focus_y=look["focus_y"])
+    if look["tint"]:
+        img = duotone(img, *look["tint"])
     overlay = Image.new("L", (W, H), 0)
     od = ImageDraw.Draw(overlay)
-    top_y = int(H * 0.0)
     for y in range(H):
         t = y / H
         # darker at top (for headline) and bottom (for safe margin), lighter mid
@@ -56,15 +124,17 @@ def wrap_text(draw, text, font, max_width):
     return lines
 
 
-def draw_headline(img, text, color=GOLD_LIGHT, fontsize=92, top_y=140, max_width_frac=0.86):
+def draw_headline(img, text, color=GOLD_LIGHT, fontsize=92, anchor="top", margin=140, max_width_frac=0.86):
     d = ImageDraw.Draw(img, "RGBA")
     font = ImageFont.truetype(FONT_BOLD, fontsize)
     max_w = int(W * max_width_frac)
     lines = wrap_text(d, text.upper(), font, max_w)
-    y = top_y
-    for line in lines:
-        bbox = d.textbbox((0, 0), line, font=font)
-        tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    line_boxes = [d.textbbox((0, 0), line, font=font) for line in lines]
+    line_heights = [b[3] - b[1] for b in line_boxes]
+    total_h = sum(line_heights) + 20 * (len(lines) - 1)
+    y = margin if anchor == "top" else (H - margin - total_h)
+    for line, bbox, th in zip(lines, line_boxes, line_heights):
+        tw = bbox[2] - bbox[0]
         x = (W - tw) // 2
         # thick dark outline for readability over any photo
         for ox, oy in [(-5, -5), (5, -5), (-5, 5), (5, 5), (-5, 0), (5, 0), (0, -5), (0, 5)]:
@@ -99,19 +169,28 @@ def save(img, path):
     print(f"-> {path}")
 
 
-def make(video_id, photo_file, headline, stamp_text, stamp_color=MUTED_RED):
-    img = thumb_bg(SOURCE_DIR / photo_file)
-    img, _ = draw_headline(img, headline)
-    img = draw_stamp(img, stamp_text, color=stamp_color)
+def make(video_id, photo_file, headline, stamp_text, stamp_color=MUTED_RED, look="classic"):
+    cfg = LOOKS[look]
+    img = thumb_bg(SOURCE_DIR / photo_file, cfg)
+    img, _ = draw_headline(
+        img, headline, color=cfg["headline_color"],
+        anchor=cfg["headline_anchor"], margin=cfg["headline_margin"],
+    )
+    img = draw_stamp(
+        img, stamp_text, color=stamp_color,
+        cx=int(W * cfg["stamp_cx"]), cy=int(H * cfg["stamp_cy"]), angle=cfg["stamp_angle"],
+    )
     save(img, THUMB_DIR / f"{video_id}.png")
 
 
-def make_icon(video_id, bg_name, headline, stamp_text, stamp_color=MUTED_RED):
+def make_icon(video_id, bg_name, headline, stamp_text, stamp_color=MUTED_RED,
+              headline_anchor="top", headline_margin=780, stamp_cx=0.76, stamp_cy=0.86, stamp_angle=-14):
     # For subjects with no available real photo (no-fabrication rule): reuse
     # the scene's own icon-card background instead of faking a portrait.
     img = Image.open(BG_DIR / f"{bg_name}.png").convert("RGB")
-    img, _ = draw_headline(img, headline, top_y=780)
-    img = draw_stamp(img, stamp_text, color=stamp_color)
+    img, _ = draw_headline(img, headline, anchor=headline_anchor, margin=headline_margin)
+    img = draw_stamp(img, stamp_text, color=stamp_color,
+                      cx=int(W * stamp_cx), cy=int(H * stamp_cy), angle=stamp_angle)
     save(img, THUMB_DIR / f"{video_id}.png")
 
 
@@ -124,17 +203,17 @@ def main():
     make(
         "ch2_credit_card_18pct", "buffett_portrait.jpg",
         "His Credit Card Warning Will Shock You",
-        "18%", stamp_color=MUTED_RED,
+        "18%", stamp_color=MUTED_RED, look="duotone_red",
     )
     make(
         "ch3_mcdonalds_breakfast", "buffett_portrait.jpg",
         "The Market Decided His Breakfast",
-        "$150B+", stamp_color=GOLD,
+        "$150B+", stamp_color=GOLD, look="duotone_gold_warm",
     )
     make(
         "ch4_1958_house", "buffett_portrait.jpg",
         "He Never Left This $31,500 House",
-        "$150B+", stamp_color=GOLD,
+        "$150B+", stamp_color=TEAL, look="cool_teal_closeup",
     )
     make(
         "ch8_kiyosaki_bankruptcy", "kiyosaki_portrait.jpg",

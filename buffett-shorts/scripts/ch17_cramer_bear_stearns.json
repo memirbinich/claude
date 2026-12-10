@@ -1,0 +1,17 @@
+{
+  "id": "ch17_cramer_bear_stearns",
+  "channel": "Channel 1 — Investing & Index Funds (Finance World Lessons — Mistakes & Comebacks)",
+  "title": "The TV stock picker who told people their money was safe, days before it wasn't",
+  "hook_text": "A FAMOUS TV STOCK PICKER TOLD VIEWERS THEIR MONEY WAS SAFE — DAYS BEFORE THE COMPANY COLLAPSED",
+  "research_note": "Verified across the Columbia Journalism Review's contemporaneous account, CBS News, Mediaite's retrospective, and financial-press stock-price records (Bear Stearns closed at $62.30 on March 10, 2008; opened near $3 on March 17, 2008, after JPMorgan's emergency purchase). FACTS USED: On March 11, 2008, Jim Cramer, on his show Mad Money, responded to a viewer who directly asked whether their money was safe at Bear Stearns — he reassured them emphatically on-air that it was fine, in a moment that became one of the most widely replayed clips in financial TV history. Days later, Bear Stearns collapsed and was sold to JPMorgan Chase in an emergency deal, with the stock falling from over sixty dollars to around two to three dollars a share within about a week. IMPORTANT NUANCE, stated explicitly in the script rather than glossed over: Cramer later said he had been talking about the safety of deposits/accounts at Bear Stearns as a depository institution, not making a buy recommendation on the stock — this defense is disputed by critics (who note the question was specifically about whether to move money out) but is accurately represented here as his own stated explanation, not dismissed as false. Separately, and not conflated with the March 11 moment: Cramer had recommended buying Bear Stearns stock on January 24, 2008, then downgraded it to Sell on February 5, 2008 — both documented, dated calls prior to the March 11 reassurance. The script does not claim Cramer intended to mislead people, only that the sequence of public statements and the collapse happened as described.",
+  "scenes": [
+    {"id": "hook", "bg": "icon_x_red", "vo": "A famous TV stock picker told viewers their money was safe, just days before the company collapsed.", "on_screen": "\"YOUR MONEY IS SAFE\" — DAYS BEFORE IT COLLAPSED"},
+    {"id": "cramer_reveal", "bg": "scene_cramer_portrait", "vo": "On March eleventh, 2008, Jim Cramer told a worried viewer on live television that Bear Stearns was fine.", "on_screen": "MARCH 11, 2008: \"BEAR STEARNS IS FINE\""},
+    {"id": "the_collapse", "bg": "icon_card_red", "vo": "Within days, Bear Stearns collapsed and was sold in an emergency deal, its stock falling from sixty dollars to about three.", "on_screen": "DAYS LATER: STOCK FELL FROM $62 TO ~$3"},
+    {"id": "the_defense", "bg": "icon_check_teal", "vo": "Cramer later said he meant deposits were safe, not that the stock was a buy — critics disagreed, and the clip never went away.", "on_screen": "HIS DEFENSE: HE MEANT DEPOSITS, NOT THE STOCK"},
+    {"id": "final_cramer", "bg": "blank_final", "vo": "He kept his show for over a decade after, a reminder that TV confidence and market reality are not the same thing.", "on_screen": "A LESSON IN TV CONFIDENCE VS. MARKET REALITY"}
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "He told viewers their money was safe days before the company collapsed. Here's exactly what happened.",
+  "hashtags": ["#jimcramer", "#stockmarket", "#personalfinance", "#financetok"]
+}

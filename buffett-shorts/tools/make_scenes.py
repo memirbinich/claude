@@ -279,6 +279,16 @@ def scene_orman_portrait():
     save(img, BG_DIR / "scene_orman_portrait.png")
 
 
+def scene_sethi_portrait():
+    img = photo_bg(SOURCE_DIR / "sethi_portrait.jpg")
+    save(img, BG_DIR / "scene_sethi_portrait.png")
+
+
+def scene_cramer_portrait():
+    img = photo_bg(SOURCE_DIR / "cramer_portrait.jpg")
+    save(img, BG_DIR / "scene_cramer_portrait.png")
+
+
 
 
 def _render_bar_chart(bars, out_png, title="Annualized return, 2008–2017"):
@@ -360,6 +370,8 @@ def main():
     scene_hill_portrait()
     scene_ramsey_portrait()
     scene_orman_portrait()
+    scene_sethi_portrait()
+    scene_cramer_portrait()
 
 
 if __name__ == "__main__":

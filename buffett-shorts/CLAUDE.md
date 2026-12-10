@@ -135,3 +135,31 @@ Kullanıcı iste­di: her yeni bölüm (EN+TR) render edildikten sonra, SORULMAD
 
 Bu üçü de episode'un render'ı tamamlandıktan HEMEN SONRA, kullanıcı ayrıca
 istemeden yapılır ve kullanıcıya iletilir.
+
+## Thumbnail çeşitliliği — standart kural (bu oturumda eklendi)
+
+Kullanıcı istedi: AYNI kişinin birden fazla videosu varsa (ör. Buffett'ın
+ch1-ch4'ü), her birinin kapağı sadece farklı başlık metniyle değil,
+GÖRSEL olarak da birbirinden farklı olmalı — aynı tam-renkli fotoğraf +
+aynı düzen + sadece metin değişikliği YETERSİZ.
+
+`tools/make_thumbnails.py`'de bunun için bir `LOOKS` ön-ayar sözlüğü var
+(duoton renk tonu, fotoğraf zoom/kadraj odağı, başlık üstte/altta, damga
+rozetinin konumu/açısı). `make(video_id, photo_file, headline, stamp_text,
+stamp_color, look="...")` çağrısına `look=` parametresiyle bir ön-ayar adı
+verilir — her ön-ayar adı sadece BİR videoda kullanılır, aynı kişinin
+başka bir videosunda farklı bir ön-ayar seçilir. Mevcut ön-ayarlar:
+`classic` (ch1, değiştirilmedi — referans/orijinal görünüm), `duotone_red`,
+`duotone_gold_warm`, `cool_teal_closeup`, `mono_noir`, `sepia_vintage`,
+`duotone_navy_ice`, `full_color_bold_closeup`. Gerekirse `LOOKS` sözlüğüne
+yeni bir ön-ayar eklenebilir (aynı mantıkla: zoom, focus_y, tint, headline
+anchor/margin/color, stamp cx/cy/angle).
+
+Gerçek fotoğrafı olmayan konular için `make_icon(...)` kullanılır (o kişinin
+sahne ikon arka planı — ör. `icon_dollar_teal`, `icon_book_gold` — üzerine
+başlık+damga); bunlar da `headline_anchor`, `headline_margin`, `stamp_cx`,
+`stamp_cy`, `stamp_angle` parametreleriyle birbirinden görsel olarak
+farklılaştırılır (ör. başlık üstte vs altta, damga döndürülmüş vs düz).
+
+Bu kural her yeni bölüm grubunda otomatik uygulanır — kullanıcı ayrıca
+"farklı yap" demeden, SORULMADAN.

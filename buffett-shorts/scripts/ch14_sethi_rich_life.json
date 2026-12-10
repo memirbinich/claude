@@ -1,0 +1,17 @@
+{
+  "id": "ch14_sethi_rich_life",
+  "channel": "Channel 1 — Investing & Index Funds (Finance World Lessons)",
+  "title": "The finance guru who tells people to stop cutting lattes",
+  "hook_text": "ONE FINANCE EXPERT TELLS PEOPLE TO STOP CUTTING OUT LATTES — AND HE'S RIGHT",
+  "research_note": "Verified across Wikipedia, Fortune's 2017 profile of Ramit Sethi, Entrepreneur's coverage of his Netflix show, and his own publisher/book materials for 'I Will Teach You To Be Rich'. FACTS USED: Sethi started the blog 'I Will Teach You To Be Rich' in 2004 while a student at Stanford studying technology and psychology. The blog became a book of the same name in 2009, which became a New York Times bestseller (a revised edition followed in 2019). He later got his own Netflix series, 'How to Get Rich'. His core, widely-quoted philosophy (stated repeatedly in his own book and interviews) is to spend extravagantly on the few things you love and cut costs mercilessly on things you don't — explicitly positioned AGAINST the 'cut every small expense' style of frugality advice. NOT USED: any specific net worth figure — third-party estimates range from $5 million to $25+ million and are inconsistent/unverified (Sethi himself has only publicly called himself a 'self-made millionaire' in one CNBC interview, which is the only self-reported figure and is used in that general form rather than citing a specific dollar amount). No claim is made that his approach is factually 'better' than frugality-based advice — the script presents it as a contrasting philosophy, not a verified superior strategy.",
+  "scenes": [
+    {"id": "hook", "bg": "icon_dollar_teal", "vo": "One of the most famous names in personal finance tells people to stop cutting out their lattes.", "on_screen": "HIS ADVICE: STOP CUTTING OUT THE LATTES"},
+    {"id": "sethi_reveal", "bg": "scene_sethi_portrait", "vo": "Ramit Sethi started his blog in 2004 as a Stanford student, and it grew into one of the best-selling money books ever written.", "on_screen": "STARTED AS A STUDENT BLOG IN 2004"},
+    {"id": "the_philosophy", "bg": "icon_check_teal", "vo": "His rule is simple: spend extravagantly on what you love, and cut costs mercilessly on everything you don't.", "on_screen": "SPEND BIG ON WHAT YOU LOVE. CUT THE REST."},
+    {"id": "the_contrast", "bg": "icon_x_red", "vo": "It's the opposite of the 'skip your coffee' advice most finance gurus give, and millions of people prefer it.", "on_screen": "THE OPPOSITE OF 'SKIP YOUR COFFEE'"},
+    {"id": "final_sethi", "bg": "blank_final", "vo": "He calls it a Rich Life, and it's now a Netflix show watched by millions.", "on_screen": "NOW A NETFLIX SHOW: 'HOW TO GET RICH'"}
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "This finance guru says stop cutting your lattes. Here's his actual philosophy.",
+  "hashtags": ["#ramitsethi", "#personalfinance", "#richlife", "#moneytok"]
+}

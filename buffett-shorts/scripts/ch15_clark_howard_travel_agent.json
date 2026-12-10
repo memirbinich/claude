@@ -1,0 +1,17 @@
+{
+  "id": "ch15_clark_howard_travel_agent",
+  "channel": "Channel 1 — Investing & Index Funds (Finance World Lessons)",
+  "title": "He retired at 31, then accidentally became a finance legend",
+  "hook_text": "HE RETIRED AT 31 WITH MILLIONS — THEN ACCIDENTALLY BUILT A SECOND CAREER WARNING PEOPLE ABOUT MONEY",
+  "research_note": "Verified across Wikipedia, AARP's profile of Clark Howard, the Atlanta Journal-Constitution's reporting on his career, and iHeartRadio's own show history page. FACTS USED: Clark Howard started a travel agency in 1981 that grew into a small chain of offices around metro Atlanta. In 1987, at age 31, he sold the business and retired. Soon after, almost by accident, he made a guest radio appearance on an Atlanta station (WGST) to talk about travel deals; that appearance led to a regular radio segment. In 1991 he moved to WSB in Atlanta, where 'The Clark Howard Show' became a long-running, highly-rated consumer-finance program, eventually syndicated nationally (from 1998) with the tagline 'save more, spend less, and avoid getting ripped off.' He stepped back from the daily show in 2020 but continued with a shorter podcast. NOTE: sources give slightly different numbers for the exact count of travel agency offices and his precise age at the radio debut; this script uses the consistently-reported core facts (founded 1981, sold 1987 at 31, radio career began from a travel-advice guest spot) and avoids any single disputed detail.",
+  "scenes": [
+    {"id": "hook", "bg": "icon_dollar_teal", "vo": "He retired with real money at just thirty-one years old, then ended up building a second career by accident.", "on_screen": "RETIRED AT 31 — THEN BUILT A SECOND CAREER BY ACCIDENT"},
+    {"id": "howard_reveal", "bg": "icon_dollar_teal", "vo": "Clark Howard started a travel agency in 1981, grew it into a small chain, and sold it in 1987 at age thirty-one.", "on_screen": "1981-1987: BUILT A TRAVEL AGENCY CHAIN, THEN SOLD IT"},
+    {"id": "the_accident", "bg": "icon_check_teal", "vo": "Soon after, he went on the radio just to talk about travel deals, and that one appearance turned into a regular segment.", "on_screen": "ONE RADIO GUEST SPOT — THEN A REGULAR SEGMENT"},
+    {"id": "the_show", "bg": "icon_dollar_teal", "vo": "That segment grew into one of the longest-running consumer finance radio shows in the country.", "on_screen": "BECAME A NATIONALLY SYNDICATED FINANCE SHOW"},
+    {"id": "final_howard", "bg": "blank_final", "vo": "His whole philosophy fits in one line: save more, spend less, and avoid getting ripped off.", "on_screen": "\"SAVE MORE, SPEND LESS, AVOID GETTING RIPPED OFF\""}
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "He retired at 31, then accidentally built one of the biggest consumer-finance shows in America.",
+  "hashtags": ["#clarkhoward", "#personalfinance", "#consumerfinance", "#moneytok"]
+}

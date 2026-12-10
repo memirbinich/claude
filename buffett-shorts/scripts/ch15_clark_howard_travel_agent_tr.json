@@ -1,0 +1,17 @@
+{
+  "id": "ch15_clark_howard_travel_agent_tr",
+  "channel": "Channel 1 — Investing & Index Funds (Finance World Lessons)",
+  "title": "31 yaşında emekli oldu, sonra kazara bir finans efsanesi oldu",
+  "hook_text": "31 YAŞINDA MİLYONLARLA EMEKLİ OLDU — SONRA KAZARA İNSANLARI PARA KONUSUNDA UYARAN İKİNCİ BİR KARİYER KURDU",
+  "research_note": "Wikipedia, AARP'ın Clark Howard profili, Atlanta Journal-Constitution'ın kariyer haberleri ve iHeartRadio'nun kendi program geçmişi sayfası üzerinden doğrulandı. KULLANILAN OLGULAR: Clark Howard 1981'de bir seyahat acentesi kurdu, bu Atlanta çevresinde küçük bir zincire dönüştü. 1987'de, 31 yaşındayken, işi sattı ve emekli oldu. Kısa süre sonra, neredeyse kazara, Atlanta'daki bir radyo istasyonuna (WGST) sadece seyahat fırsatları hakkında konuşmak için konuk olarak çıktı; bu görünüm düzenli bir radyo segmentine dönüştü. 1991'de Atlanta'daki WSB'ye geçti, burada 'The Clark Howard Show' uzun soluklu, yüksek reytingli bir tüketici-finansı programı haline geldi, sonunda (1998'den itibaren) 'daha fazla tasarruf et, daha az harca, ve kazıklanmaktan kaçın' sloganıyla ulusal çapta yayına girdi. 2020'de günlük programı bıraktı ama daha kısa bir podcast ile devam etti. NOT: kaynaklar seyahat acentesi ofis sayısı ve radyo debütündeki tam yaşı konusunda hafif farklı rakamlar veriyor; bu script tutarlı şekilde raporlanan temel olguları kullanıyor (1981'de kuruldu, 1987'de 31 yaşında satıldı, radyo kariyeri bir seyahat tavsiyesi konuk spotundan başladı) ve tartışmalı tek bir detaya dayanmıyor.",
+  "scenes": [
+    {"id": "hook", "bg": "icon_dollar_teal", "vo": "Sadece otuz bir yaşında gerçek parayla emekli oldu, sonra kazara ikinci bir kariyer kurdu.", "on_screen": "31 YAŞINDA EMEKLİ — SONRA KAZARA İKİNCİ KARİYER"},
+    {"id": "howard_reveal", "bg": "icon_dollar_teal", "vo": "Clark Howard 1981'de bir seyahat acentesi kurdu, küçük bir zincire dönüştürdü, ve 1987'de otuz bir yaşında sattı.", "on_screen": "1981-1987: SEYAHAT ACENTESİ ZİNCİRİ KURDU, SONRA SATTI"},
+    {"id": "the_accident", "bg": "icon_check_teal", "vo": "Kısa süre sonra, sadece seyahat fırsatları hakkında konuşmak için radyoya çıktı, ve bu tek görünüm düzenli bir segmente dönüştü.", "on_screen": "TEK BİR RADYO KONUKLUĞU — SONRA DÜZENLİ SEGMENT"},
+    {"id": "the_show", "bg": "icon_dollar_teal", "vo": "O segment, ülkenin en uzun soluklu tüketici finansı radyo programlarından birine dönüştü.", "on_screen": "ULUSAL ÇAPTA YAYINLANAN BİR FİNANS PROGRAMI OLDU"},
+    {"id": "final_howard", "bg": "blank_final", "vo": "Tüm felsefesi tek cümlede: daha fazla tasarruf et, daha az harca, ve kazıklanmaktan kaçın.", "on_screen": "\"DAHA FAZLA TASARRUF ET, DAHA AZ HARCA, KAZIKLANMA\""}
+  ],
+  "music": "audio/music/calm_01.mp3",
+  "caption": "31 yaşında emekli oldu, sonra kazara Amerika'nın en büyük tüketici finansı programlarından birini kurdu.",
+  "hashtags": ["#clarkhoward", "#kisiselfinans", "#tuketicifinansmani", "#finans"]
+}
