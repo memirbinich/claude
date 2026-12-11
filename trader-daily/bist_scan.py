@@ -78,6 +78,13 @@ def analyse(sym):
     meta, d = fetch(sym, "1y", "1d")
     _, m = fetch(sym, "60d", "5m")
     now = dt.datetime.fromtimestamp(meta["regularMarketTime"], IST)
+    # Yahoo sometimes leaves a recent daily close empty (fetch() drops it): rebuild
+    # missing sessions from the 5-minute bars so returns are not measured off a stale close.
+    have = {r[0].date() for r in d}
+    for day in sorted({r[0].date() for r in m} - have):
+        b = [r for r in m if r[0].date() == day]
+        d.append((b[0][0], b[0][1], max(r[2] for r in b), min(r[3] for r in b), b[-1][4], sum(r[5] or 0 for r in b)))
+    d.sort(key=lambda r: r[0])
     done = [r for r in d if r[0].date() < now.date() or now.time() >= CLOSE]
     c = [r[4] for r in done]; h = [r[2] for r in done]; l = [r[3] for r in done]
     if len(c) < 200:
