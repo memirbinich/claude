@@ -145,6 +145,43 @@ await p.screenshot({path:path.join(d,f.replace('.html','.png'))});}await b.close
 open(os.path.join(FR, "shot.js"), "w").write(shot)
 subprocess.run(["node", os.path.join(FR, "shot.js"), FR], check=True)
 
+
+# ---- Türkçe seslendirme (slayt sırasıyla) ----
+NARR = [
+ "On parfüm, üç mevsim! Hangisi neyin muadili, ne kadar kalıcı? Başlıyoruz.",
+ "Önce yaz kokuları.",
+ "Afnan Turathi Blue: Bulgari Tygar muadili. Greyfurt ve amber. Altı sekiz saat kalıcı, yayılımı orta. Ofis için birebir.",
+ "Rasasi Hawas Ice: orijinal Hawas'ın buzlu versiyonu. Altı sekiz saat kalıcı, ilk saatlerde güzel yayılıyor.",
+ "French Avenue Vulcan Feu: God of Fire muadili. Mango ve tatlı amber. On saate yakın kalıcı, güçlü yayılım.",
+ "Şimdi gece kokuları.",
+ "Afnan Nine PM: Ultra Male muadili. Elma, tarçın, vanilya. Yedi dokuz saat, güçlü yayılım.",
+ "Supremacy Not Only Intense: Nishane Hacivat'a benziyor. Extrait, on saatin üstünde kalıcı. Az sık!",
+ "French Avenue Spectre Ghost: Nishane Ani muadili. Zencefil ve vanilya. Sekiz on saat kalıcı.",
+ "Supremacy Collector's Edition: Creed Absolu Aventus tarzı. Dumanlı ananas, güçlü yayılım.",
+ "Ve kış kokuları.",
+ "Lattafa Khamrah Qahwa: Kilian Angels' Share'in kahveli hali. On iki saate kadar kalıcı, yayılımı çok güçlü.",
+ "French Avenue Liquid Brun: Parfums de Marly Althaïr muadili. Kakule ve vanilya. Sekiz on saat, güçlü.",
+ "Lattafa Musamam Black Intense: net bir klonu yok, Ultra Male havası taşıyor. Yoğun ve uzun ömürlü.",
+ "En güçlüleri: Khamrah Qahwa, Not Only Intense ve Musamam Black.",
+ "Muadiller kullanıcı yorumlarına dayanır. Almadan önce mutlaka tester dene!",
+]
+assert len(NARR) == len(slides), (len(NARR), len(slides))
+import certifi, asyncio
+if os.path.exists("/root/.ccr/ca-bundle.crt"):  # bulut ortamı proxy sertifikası
+    certifi.where = lambda: "/root/.ccr/ca-bundle.crt"
+import edge_tts
+VO = os.path.join(FR, "vo")
+os.makedirs(VO, exist_ok=True)
+async def _tts():
+    for i, t in enumerate(NARR):
+        await edge_tts.Communicate(t, "tr-TR-AhmetNeural", rate="+12%").save(os.path.join(VO, f"v{i:02d}.mp3"))
+asyncio.run(_tts())
+def dur(p):
+    return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p]))
+LEAD = 0.45  # ses, slayt başladıktan sonra
+vdur = [dur(os.path.join(VO, f"v{i:02d}.mp3")) for i in range(len(NARR))]
+slides = [(h, max(d, v + LEAD + 0.9)) for (h, d), v in zip(slides, vdur)]
+
 # ffmpeg: her slayt hafif zoom + xfade geçişler
 T = 0.5
 inputs, filt = [], []
@@ -158,10 +195,20 @@ for i in range(1, len(slides)):
     filt.append(f"[{last}][v{i}]xfade=transition={'slideleft' if i % 2 else 'fade'}:duration={T}:offset={off:.2f}[x{i}]")
     last = f"x{i}"
 total = sum(d for _, d in slides) - T * (len(slides) - 1)
-# yumuşak ambiyans müzik (sentez akor)
-audio = (f"sine=f=220:d={total},volume=0.05[a1];sine=f=277.18:d={total},volume=0.035[a2];"
-         f"sine=f=329.63:d={total},volume=0.03[a3];[a1][a2][a3]amix=inputs=3,"
-         f"tremolo=f=0.25:d=0.6,afade=t=in:d=2,afade=t=out:st={total-2}:d=2[aout]")
+# arka plan ambiyans + seslendirme
+n = len(slides)
+starts, acc = [], 0.0
+for i, (_, d) in enumerate(slides):
+    starts.append(acc); acc += d - T
+for i in range(n):
+    inputs += ["-i", os.path.join(VO, f"v{i:02d}.mp3")]
+vparts = [f"[{n+i}:a]aresample=44100,adelay={int((starts[i]+LEAD)*1000)}:all=1[vo{i}]" for i in range(n)]
+audio = ";".join(vparts) + ";" + (
+    f"sine=f=220:d={total},volume=0.025[a1];sine=f=277.18:d={total},volume=0.018[a2];"
+    f"sine=f=329.63:d={total},volume=0.015[a3];[a1][a2][a3]amix=inputs=3,aresample=44100,"
+    f"tremolo=f=0.25:d=0.6,afade=t=in:d=2,afade=t=out:st={total-2}:d=2[bg];"
+    + "".join(f"[vo{i}]" for i in range(n)) + f"[bg]amix=inputs={n+1}:normalize=0:duration=longest,"
+    f"alimiter=limit=0.95[aout]")
 cmd = ["ffmpeg", "-y", *inputs, "-filter_complex", ";".join(filt) + ";" + audio,
        "-map", f"[{last}]", "-map", "[aout]", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
        "-c:a", "aac", "-b:a", "128k", "-t", f"{total:.2f}", "-movflags", "+faststart",
