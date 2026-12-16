@@ -179,6 +179,22 @@ S.append((page("""
  "Bu video kitabın kısa bir özetidir; tamamını okumak çok daha etkilidir. "
  "Destek için Alo yüz yetmiş bir Sigara Bırakma Danışma Hattını arayabilir, doktoruna danışabilirsin. Özgürlüğe hoş geldin!"))
 
+# ---- Kısa sürüm (YouTube Shorts, <60 sn): SHORT=1 python3 make_video.py ----
+SHORT = os.environ.get("SHORT") == "1"
+if SHORT:
+    KISA = {
+        0: "Sigarayı iradeyle değil, istemeyerek bırakmak mümkün mü? Allen Carr'ın kitabı bir dakikada.",
+        3: "Her sigara, bir öncekinin yarattığı boşluğu doldurur. Hissettiğin rahatlama sadece yoksunluğun bitmesi.",
+        4: "Fiziksel yoksunluk hafiftir. Acı vermez ve kısa sürede geçer.",
+        5: "Asıl bağımlılık zihindedir: sigaranın keyif verdiği inancı.",
+        6: "Rahatlatır, odaklar, keyif verir... Hepsi aynı yoksunluğun farklı adları.",
+        8: "Ve unutma: sadece bir tane diye bir şey yoktur.",
+        10: "Son sigaranı söndürdüğün an özgürsün. Bunu kayıp değil, kurtuluş olarak yaşa.",
+        13: "Destek için Alo yüz yetmiş biri arayabilirsin. Kitabın tamamını mutlaka oku!",
+    }
+    S = [(S[i][0], t) for i, t in KISA.items()]
+    import shutil; shutil.rmtree(FR, ignore_errors=True); os.makedirs(VO, exist_ok=True)
+
 # ---- 1) slayt görselleri ----
 for i, (h, _) in enumerate(S):
     open(os.path.join(FR, f"s{i:02d}.html"), "w").write(h)
@@ -196,12 +212,12 @@ if os.path.exists("/root/.ccr/ca-bundle.crt"):  # bulut ortamı proxy sertifikas
 import edge_tts
 async def _tts():
     for i, (_, t) in enumerate(S):
-        await edge_tts.Communicate(t, "tr-TR-AhmetNeural", rate="+4%").save(os.path.join(VO, f"v{i:02d}.mp3"))
+        await edge_tts.Communicate(t, "tr-TR-AhmetNeural", rate="+10%" if SHORT else "+4%").save(os.path.join(VO, f"v{i:02d}.mp3"))
 asyncio.run(_tts())
 def dur(p):
     return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p]))
-LEAD, T = 0.5, 0.5
-D = [dur(os.path.join(VO, f"v{i:02d}.mp3")) + LEAD + 1.0 for i in range(len(S))]
+LEAD, T = (0.3, 0.4) if SHORT else (0.5, 0.5)
+D = [dur(os.path.join(VO, f"v{i:02d}.mp3")) + LEAD + (0.5 if SHORT else 1.0) for i in range(len(S))]
 
 # ---- 3) video ----
 inputs, filt = [], []
@@ -225,7 +241,7 @@ filt.append(f"sine=f=196:d={total},volume=0.02[a1];sine=f=246.94:d={total},volum
             f"tremolo=f=0.2:d=0.6,afade=t=in:d=2,afade=t=out:st={total-2}:d=2[bg]")
 filt.append("".join(f"[vo{i}]" for i in range(n)) + f"[bg]amix=inputs={n+1}:normalize=0:duration=longest,alimiter=limit=0.95[aout]")
 subprocess.run(["ffmpeg", "-y", *inputs, "-filter_complex", ";".join(filt),
-                "-map", f"[{last}]", "-map", "[aout]", "-c:v", "libx264", "-preset", "medium", "-crf", "21",
+                "-map", f"[{last}]", "-map", "[aout]", "-c:v", "libx264", "-preset", "slow", "-crf", "27" if SHORT else "25",
                 "-c:a", "aac", "-b:a", "128k", "-t", f"{total:.2f}", "-movflags", "+faststart",
-                os.path.join(OUT, "allen_carr_ozet.mp4")], check=True, stderr=subprocess.DEVNULL)
+                os.path.join(OUT, "allen_carr_short.mp4" if SHORT else "allen_carr_ozet.mp4")], check=True, stderr=subprocess.DEVNULL)
 print("ok", round(total, 1))
