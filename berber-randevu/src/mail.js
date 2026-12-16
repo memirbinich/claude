@@ -35,7 +35,7 @@ Bu e-posta randevunuzla ilgili bilgilendirme amacıyla gönderilmiştir. <a href
 function detailsTable(a) {
   const row = (k, v) => `<tr><td style="padding:6px 0;color:#777">${k}</td><td style="padding:6px 0;font-weight:bold;text-align:right">${esc(v)}</td></tr>`;
   return `<table width="100%" style="border-top:1px solid #eee;border-bottom:1px solid #eee;margin:12px 0">
-${row('Hizmet', a.service_name)}${row('Tarih', trDate(a.date))}${row('Saat', toHHMM(a.start_min) + ' – ' + toHHMM(a.end_min))}
+${row('Hizmet', a.service_name)}${a.staff_name ? row('Usta', a.staff_name) : ''}${row('Tarih', trDate(a.date))}${row('Saat', toHHMM(a.start_min) + ' – ' + toHHMM(a.end_min))}
 ${a.price != null ? row('Ücret', a.price + ' ₺') : ''}${row('Ad Soyad', a.name)}${row('Telefon', a.phone)}</table>`;
 }
 
@@ -139,4 +139,16 @@ ${btn(maps, 'Yol tarifi', '#16181d')}${btn(`${BASE_URL}/r/${a.token}`, 'Randevuy
   });
 });
 
-module.exports = { reminder, bookingConfirmed, bookingCancelled, reviewRequest, BASE_URL, OUTBOX };
+const passwordReset = safe(async (biz, token) => {
+  const link = `${BASE_URL}/admin#reset=${encodeURIComponent(token)}`;
+  await send(biz, {
+    to: biz.owner_email,
+    subject: `Panel şifrenizi yenileyin – ${biz.name}`,
+    text: `${biz.name} paneli için şifre yenileme istendi.\nYeni şifre belirlemek için 30 dakika içinde bu bağlantıyı açın:\n${link}\n\nBu isteği siz yapmadıysanız bu e-postayı yok sayın, şifreniz değişmez.`,
+    html: layout(biz, 'Panel şifrenizi yenileyin', `<p>${esc(biz.name)} paneli için şifre yenileme istendi. Bağlantı <b>30 dakika</b> geçerlidir.</p>
+${btn(link, 'Yeni şifre belirle')}
+<p style="color:#777;font-size:13px;margin-top:18px">Bu isteği siz yapmadıysanız bu e-postayı yok sayın, şifreniz değişmez.</p>`),
+  });
+});
+
+module.exports = { reminder, bookingConfirmed, bookingCancelled, reviewRequest, passwordReset, BASE_URL, OUTBOX };

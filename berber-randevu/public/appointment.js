@@ -21,6 +21,7 @@ function render(a, b) {
         <span class="badge ${a.status}">${STATUS[a.status]}</span></div>
       <table class="kv">
         <tr><td>Hizmet</td><td>${esc(a.service_name)}</td></tr>
+        ${a.staff_name ? `<tr><td>Usta</td><td>${esc(a.staff_name)}</td></tr>` : ''}
         <tr><td>Tarih</td><td>${esc(trLong(a.date))}</td></tr>
         <tr><td>Saat</td><td>${a.start} – ${a.end}</td></tr>
         ${a.price != null ? `<tr><td>Ücret</td><td>${money(a.price)}</td></tr>` : ''}

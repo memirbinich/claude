@@ -105,6 +105,32 @@ addColumn('appointments', 'reminded_soon', 'INTEGER NOT NULL DEFAULT 0');
 addColumn('businesses', 'reminders', 'INTEGER NOT NULL DEFAULT 1');
 addColumn('businesses', 'no_show_limit', 'INTEGER NOT NULL DEFAULT 3');
 db.exec('CREATE INDEX IF NOT EXISTS idx_appt_phone ON appointments(business_id, phone)');
+// Password reset by email: only a SHA-256 of the one-time token is stored.
+addColumn('businesses', 'reset_hash', "TEXT DEFAULT ''");
+addColumn('businesses', 'reset_expires', 'INTEGER NOT NULL DEFAULT 0');
+// Staff (ustalar). A shop with no active staff works as before (one calendar, "capacity" chairs).
+// With staff, every appointment and staff-specific block belongs to one usta; staff_id NULL on a
+// block closes the whole shop.
+db.exec(`CREATE TABLE IF NOT EXISTS staff (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+  name        TEXT NOT NULL,
+  title       TEXT DEFAULT '',
+  sort        INTEGER NOT NULL DEFAULT 0,
+  active      INTEGER NOT NULL DEFAULT 1
+)`);
+addColumn('appointments', 'staff_id', 'INTEGER REFERENCES staff(id) ON DELETE SET NULL');
+addColumn('blocks', 'staff_id', 'INTEGER REFERENCES staff(id) ON DELETE CASCADE');
+db.exec('CREATE INDEX IF NOT EXISTS idx_appt_day ON appointments(business_id, date)');
+// Web push subscriptions of the owner's devices (new-booking notifications).
+db.exec(`CREATE TABLE IF NOT EXISTS push_subs (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+  endpoint    TEXT NOT NULL UNIQUE,
+  p256dh      TEXT NOT NULL,
+  auth        TEXT NOT NULL,
+  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+)`);
 db.exec(`CREATE TABLE IF NOT EXISTS photos (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,

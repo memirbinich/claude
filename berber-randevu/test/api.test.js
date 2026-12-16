@@ -11,7 +11,9 @@ process.env.DB_PATH = path.join(dir, 'test.db');
 process.env.SESSION_SECRET = 'test-secret';
 process.env.OUTBOX_DIR = path.join(dir, 'outbox');
 process.env.UPLOAD_DIR = path.join(dir, 'uploads');
-delete process.env.SMTP_HOST;
+// Empty, not deleted: loadEnvFile only fills unset keys, so deleting it would let a real .env's
+// SMTP_HOST back in and the tests would send real mail.
+process.env.SMTP_HOST = '';
 
 const { createBusiness } = require('../scripts/lib');
 const { app, normalizePhone } = require('../src/server');
@@ -129,6 +131,10 @@ test('cross-site writes are rejected (CSRF)', async () => {
 
 test('account locks after 5 wrong passwords, even across IPs', async () => {
   resetLimits();
+  // The owner signed in on this device before, so it holds a trusted-device cookie.
+  const first = await j('/api/admin/login', { method: 'POST', body: { slug: 'kilit-berber', password: 'dogruSifre2026' } });
+  assert.equal(first.status, 200);
+  const device = first.headers.getSetCookie().find((c) => c.startsWith('dev=')).split(';')[0];
   for (let i = 0; i < 5; i++) {
     const r = await j('/api/admin/login', { method: 'POST', body: { slug: 'kilit-berber', password: 'yanlis' + i } });
     assert.equal(r.status, 401);
@@ -137,6 +143,21 @@ test('account locks after 5 wrong passwords, even across IPs', async () => {
   const locked = await j('/api/admin/login', { method: 'POST', body: { slug: 'kilit-berber', password: 'dogruSifre2026' } });
   assert.equal(locked.status, 429);
   assert.match(locked.body.error, /kilitli/);
+
+  // A forged device cookie does not bypass the lock.
+  const fake = await j('/api/admin/login', { method: 'POST', headers: { cookie: device.replace(/.$/, (c) => (c === 'A' ? 'B' : 'A')) }, body: { slug: 'kilit-berber', password: 'dogruSifre2026' } });
+  assert.equal(fake.status, 429);
+  // A stranger's wrong guesses must not lock the real owner out of a device they used before.
+  const owner = await j('/api/admin/login', { method: 'POST', headers: { cookie: device }, body: { slug: 'kilit-berber', password: 'dogruSifre2026' } });
+  assert.equal(owner.status, 200);
+});
+
+test('bookings outside the booking window are rejected', async () => {
+  resetLimits();
+  const { body: svc } = await j(`/api/b/${slug}/services`);
+  const far = addDays(nowLocal().date, 400);
+  const r = await j(`/api/b/${slug}/appointments`, { method: 'POST', body: { serviceId: svc.services[0].id, date: far, time: '14:00', name: 'Uzak Gelecek', phone: '05325556677', terms: true } });
+  assert.equal(r.status, 400);
 });
 
 test('password change revokes old sessions', async () => {
@@ -296,4 +317,143 @@ test('legal pages, business details and verified review flag', async () => {
   db.prepare("INSERT INTO reviews (business_id, service_name, customer_name, rating) VALUES (?, 'Saç', 'Elle Yazılmış', 5)").run(bizId);
   const reviews = (await j(`/api/b/${slug}/reviews`)).body.reviews;
   assert.equal(reviews[0].verified, 0, 'reviews without a real appointment are not marked verified');
+});
+
+test('landing page, site info and poster page are served', async () => {
+  const home = await fetch(`${base}/`);
+  assert.equal(home.status, 200);
+  assert.match(await home.text(), /Telefona bakmadan/);
+  const site = await j('/api/site');
+  assert.equal(site.body.ok, true);
+  assert.equal(typeof site.body.whatsapp, 'string');
+  assert.equal((await fetch(`${base}/admin/afis`)).status, 200);
+  assert.equal((await fetch(`${base}/sw.js`)).status, 200);
+  assert.equal((await fetch(`${base}/manifest.webmanifest`)).status, 200);
+});
+
+test('forgot password: one-time link by e-mail, no account probing', async () => {
+  resetLimits();
+  createBusiness({ slug: 'sifre-berber', name: 'Sifre Berber', password: 'eskiSifre2026', ownerEmail: 'sahip@example.com' });
+  const outbox = () => (fs.existsSync(process.env.OUTBOX_DIR) ? fs.readdirSync(process.env.OUTBOX_DIR) : []);
+  const mails = () => outbox().filter((f) => f.includes('sahip@'));
+
+  // Same answer for a missing shop and a real one.
+  const none = await j('/api/admin/forgot', { method: 'POST', body: { slug: 'yok-boyle-berber' } });
+  const real = await j('/api/admin/forgot', { method: 'POST', body: { slug: 'sifre-berber' } });
+  assert.equal(none.status, 200);
+  assert.deepEqual(none.body, real.body);
+  await new Promise((r) => setTimeout(r, 300));
+  assert.equal(mails().length, 1);
+
+  // A second request right away does not send another mail.
+  await j('/api/admin/forgot', { method: 'POST', body: { slug: 'sifre-berber' } });
+  await new Promise((r) => setTimeout(r, 300));
+  assert.equal(mails().length, 1);
+
+  const eml = fs.readFileSync(path.join(process.env.OUTBOX_DIR, mails()[0]), 'utf8').replace(/=\r?\n/g, '').replace(/=3D/g, '=');
+  const token = decodeURIComponent(eml.match(/#reset=([A-Za-z0-9_%-]+)/)[1]);
+
+  assert.equal((await j('/api/admin/reset', { method: 'POST', body: { token: 'yanlis-token', password: 'yeniSifre2027' } })).status, 400);
+  assert.equal((await j('/api/admin/reset', { method: 'POST', body: { token, password: 'kisa1' } })).status, 400);
+  const ok = await j('/api/admin/reset', { method: 'POST', body: { token, password: 'yeniSifre2027' } });
+  assert.equal(ok.status, 200);
+  assert.equal(ok.body.slug, 'sifre-berber');
+  // The link works only once, and the old password no longer does.
+  assert.equal((await j('/api/admin/reset', { method: 'POST', body: { token, password: 'baskaSifre2028' } })).status, 400);
+  resetLimits();
+  assert.equal((await j('/api/admin/login', { method: 'POST', body: { slug: 'sifre-berber', password: 'eskiSifre2026' } })).status, 401);
+  assert.equal((await j('/api/admin/login', { method: 'POST', body: { slug: 'sifre-berber', password: 'yeniSifre2027' } })).status, 200);
+});
+
+test('push subscriptions and QR need a session; only real push services are accepted', async () => {
+  resetLimits();
+  assert.equal((await fetch(`${base}/api/admin/qr.svg`)).status, 401);
+  assert.equal((await j('/api/admin/push', { method: 'POST', body: {} })).status, 401);
+  createBusiness({ slug: 'bildirim-berber', name: 'Bildirim Berber', password: 'bildirim2026' });
+  const login = await j('/api/admin/login', { method: 'POST', body: { slug: 'bildirim-berber', password: 'bildirim2026' } });
+  const cookie = login.headers.get('set-cookie').split(';')[0];
+
+  const qr = await fetch(`${base}/api/admin/qr.svg`, { headers: { cookie } });
+  assert.equal(qr.status, 200);
+  assert.match(await qr.text(), /^<svg/);
+
+  const info = await j('/api/admin/push', { headers: { cookie } });
+  assert.ok(info.body.publicKey.length > 40);
+  const keys = { p256dh: 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM', auth: 'tBHItJI5svbpez7KI4CCXg' };
+  // An attacker-chosen address (e.g. an internal service) is refused.
+  for (const endpoint of ['http://127.0.0.1:3000/x', 'https://evil.example/push', 'https://fcm.googleapis.com.evil.example/x']) {
+    assert.equal((await j('/api/admin/push', { method: 'POST', headers: { cookie }, body: { subscription: { endpoint, keys } } })).status, 400, endpoint);
+  }
+  const good = await j('/api/admin/push', { method: 'POST', headers: { cookie }, body: { subscription: { endpoint: 'https://fcm.googleapis.com/fcm/send/abc123', keys } } });
+  assert.equal(good.status, 200);
+  assert.equal((await j('/api/admin/push', { headers: { cookie } })).body.devices, 1);
+  await j('/api/admin/push', { method: 'DELETE', headers: { cookie }, body: { endpoint: 'https://fcm.googleapis.com/fcm/send/abc123' } });
+  assert.equal((await j('/api/admin/push', { headers: { cookie } })).body.devices, 0);
+});
+
+test('staff: own calendars, "any usta" fills everyone, staff blocks and safe delete', async () => {
+  resetLimits();
+  createBusiness({ slug: 'usta-berber', name: 'Usta Berber', password: 'ustaSifre2026' });
+  const login = await j('/api/admin/login', { method: 'POST', body: { slug: 'usta-berber', password: 'ustaSifre2026' } });
+  const cookie = login.headers.get('set-cookie').split(';')[0];
+  const add = (name) => j('/api/admin/staff', { method: 'POST', headers: { cookie }, body: { name } });
+  const ahmet = (await add('Ahmet Usta')).body.id;
+  const mehmet = (await add('Mehmet Usta')).body.id;
+  assert.equal((await add('x')).status, 400);
+
+  const pub = (await j('/api/b/usta-berber')).body.business;
+  assert.deepEqual(pub.staff.map((p) => p.name), ['Ahmet Usta', 'Mehmet Usta']);
+
+  const svc = (await j('/api/b/usta-berber/services')).body.services.find((s) => s.duration === 30);
+  const date = openDay();
+  const slot = async (staffId, t = '14:00') => (await j(`/api/b/usta-berber/slots?date=${date}&serviceId=${svc.id}${staffId ? `&staffId=${staffId}` : ''}`)).body.slots.find((s) => s.time === t).status;
+  const book = (phone, staffId, time = '14:00') => j('/api/b/usta-berber/appointments', { method: 'POST', body: { serviceId: svc.id, staffId, date, time, name: 'Müşteri Bir', phone, terms: true } });
+
+  // Booking Ahmet fills only Ahmet's 14:00.
+  const a1 = await book('05320000001', ahmet);
+  assert.equal(a1.status, 201);
+  assert.equal(a1.body.appointment.staff_name, 'Ahmet Usta');
+  assert.equal(await slot(ahmet), 'busy');
+  assert.equal(await slot(mehmet), 'available');
+  assert.equal(await slot(null), 'available');
+  assert.equal((await book('05320000002', ahmet)).status, 409);
+
+  // "Fark etmez" goes to the free usta; then the hour is full for everyone.
+  const a2 = await book('05320000003', null);
+  assert.equal(a2.status, 201);
+  assert.equal(a2.body.appointment.staff_name, 'Mehmet Usta');
+  assert.equal(await slot(null), 'busy');
+  assert.equal((await book('05320000004', null)).status, 409);
+
+  // An unknown or other shop's usta is refused.
+  assert.equal((await j(`/api/b/usta-berber/slots?date=${date}&serviceId=${svc.id}&staffId=999999`)).status, 404);
+  assert.equal((await book('05320000005', 999999, '15:00')).status, 400);
+
+  // Mehmet's day off closes only his calendar.
+  await j('/api/admin/blocks', { method: 'POST', headers: { cookie }, body: { date, start: '15:00', end: '17:00', reason: 'İzin', staffId: mehmet } });
+  assert.equal(await slot(mehmet, '15:00'), 'closed');
+  assert.equal(await slot(ahmet, '15:00'), 'available');
+  assert.equal(await slot(null, '15:00'), 'available');
+  // A whole-shop block closes everyone.
+  await j('/api/admin/blocks', { method: 'POST', headers: { cookie }, body: { date, start: '18:00', end: '19:00' } });
+  assert.equal(await slot(ahmet, '18:00'), 'closed');
+  assert.equal(await slot(null, '18:00'), 'closed');
+
+  // A walk-in without an usta takes the free one; the panel list shows who.
+  await j('/api/admin/appointments', { method: 'POST', headers: { cookie }, body: { serviceId: svc.id, date, time: '16:00', name: 'Kapıdan' } });
+  const list = (await j(`/api/admin/appointments?from=${date}&to=${date}`, { headers: { cookie } })).body.appointments;
+  assert.equal(list.find((a) => a.start === '16:00').staff_name, 'Ahmet Usta'); // Mehmet is off at 16:00
+
+  // An usta with upcoming bookings can be neither deleted nor deactivated.
+  assert.equal((await j(`/api/admin/staff/${ahmet}`, { method: 'DELETE', headers: { cookie } })).status, 409);
+  assert.equal((await j(`/api/admin/staff/${ahmet}`, { method: 'PUT', headers: { cookie }, body: { active: false } })).status, 409);
+  // Another shop cannot touch these ustas.
+  const other = (await j('/api/admin/login', { method: 'POST', body: { slug: 'bildirim-berber', password: 'bildirim2026' } })).headers.get('set-cookie').split(';')[0];
+  assert.equal((await j(`/api/admin/staff/${mehmet}`, { method: 'PUT', headers: { cookie: other }, body: { name: 'Hack' } })).status, 404);
+  assert.equal((await j(`/api/admin/staff/${mehmet}`, { method: 'DELETE', headers: { cookie: other } })).status, 404);
+});
+
+test('shops without staff keep the old single-calendar behaviour', async () => {
+  const pub = (await j(`/api/b/${slug}`)).body.business;
+  assert.deepEqual(pub.staff, []);
 });

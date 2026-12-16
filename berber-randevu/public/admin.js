@@ -1,6 +1,11 @@
 /* global $, esc, api, DAY_TR, addDays, trLong, money, toast */
 let me;
 let services = [];
+let staff = [];
+const activeStaffList = () => staff.filter((p) => p.active);
+const staffSelect = (id, anyLabel) => (activeStaffList().length
+  ? `<select id="${id}" aria-label="Usta" style="margin-top:8px"><option value="">${anyLabel}</option>${activeStaffList().map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>`
+  : '');
 let viewDate;
 const STATUS = { confirmed: 'Onaylı', cancelled: 'İptal', completed: 'Tamamlandı', no_show: 'Gelmedi' };
 const WEEK = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
@@ -8,6 +13,8 @@ const WEEK = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'
 boot();
 
 async function boot() {
+  const resetToken = new URLSearchParams(location.hash.slice(1)).get('reset');
+  if (resetToken) return showReset(resetToken);
   try {
     me = (await api('/api/admin/me')).business;
   } catch {
@@ -20,8 +27,9 @@ async function boot() {
   $('#bizName').textContent = me.name;
   $('#viewPage').href = `/${me.slug}`;
   viewDate = viewDate || me.today;
-  services = (await api('/api/admin/services')).services;
+  [services, staff] = await Promise.all([api('/api/admin/services').then((r) => r.services), api('/api/admin/staff').then((r) => r.staff)]);
   renderAppts();
+  renderStaff();
   renderServices();
   renderSettings();
   renderSecurity();
@@ -40,12 +48,39 @@ $('#loginForm').onsubmit = async (e) => {
     $('#lErr').innerHTML = `<div class="err">${esc(err.message)}</div>`;
   }
 };
+$('#forgotLink').onclick = (e) => {
+  e.preventDefault();
+  $('#forgotForm').classList.toggle('hidden');
+  $('#fSlug').value = $('#lSlug').value.trim();
+};
+$('#forgotForm').onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const r = await api('/api/admin/forgot', { method: 'POST', body: { slug: $('#fSlug').value.trim() } });
+    $('#fMsg').innerHTML = `<p class="small" style="color:var(--ok)">${esc(r.message)}</p>`;
+  } catch (err) { $('#fMsg').innerHTML = `<div class="err">${esc(err.message)}</div>`; }
+};
+function showReset(token) {
+  $('#reset').classList.remove('hidden');
+  $('#resetForm').onsubmit = async (e) => {
+    e.preventDefault();
+    if ($('#rPass').value !== $('#rPass2').value) { $('#rErr').innerHTML = '<div class="err">Şifreler aynı değil</div>'; return; }
+    try {
+      const r = await api('/api/admin/reset', { method: 'POST', body: { token, password: $('#rPass').value } });
+      localStorage.setItem('admin_slug', r.slug);
+      history.replaceState(null, '', '/admin'); // drop the one-time token from the address bar
+      $('#reset').classList.add('hidden');
+      toast('Şifreniz yenilendi');
+      boot();
+    } catch (err) { $('#rErr').innerHTML = `<div class="err">${esc(err.message)}</div>`; }
+  };
+}
 $('#themeBtn').onclick = toggleTheme;
 $('#weakLink').onclick = (e) => { e.preventDefault(); showTab('security'); };
 $('#logout').onclick = async () => { await api('/api/admin/logout', { method: 'POST' }); location.reload(); };
 function showTab(t) {
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
-  ['appts', 'services', 'photos', 'settings', 'security'].forEach((x) => $(`#tab-${x}`).classList.toggle('hidden', x !== t));
+  ['appts', 'staff', 'services', 'photos', 'settings', 'security'].forEach((x) => $(`#tab-${x}`).classList.toggle('hidden', x !== t));
 }
 $('#tabs').onclick = (e) => { if (e.target.dataset.tab) showTab(e.target.dataset.tab); };
 
@@ -71,8 +106,16 @@ async function renderAppts() {
       <div class="small muted" style="margin:10px 0 4px">${esc(trLong(viewDate))} · ${active.length} randevu · ${money(active.reduce((s, a) => s + (a.price || 0), 0))}</div>
       ${list.appointments.length ? list.appointments.map(apptRow).join('') : '<p class="muted">Bu gün için randevu yok.</p>'}
       ${list.blocks.length ? `<div class="section-title" style="margin-top:14px">⛔ Kapatılan saatler</div>${list.blocks.map((b) =>
-        `<div style="display:flex;justify-content:space-between;padding:6px 0"><span>${b.start} – ${b.end} ${esc(b.reason)}</span>
+        `<div style="display:flex;justify-content:space-between;padding:6px 0"><span>${b.start} – ${b.end} ${b.staff_name ? `<b>${esc(b.staff_name)}</b> ` : ''}${esc(b.reason)}</span>
          <button class="btn sm ghost" data-unblock="${b.id}">Kaldır</button></div>`).join('')}` : ''}
+    </div>
+    <div class="card hidden" id="pushCard">
+      <div class="section-title">🔔 Yeni randevu bildirimi</div>
+      <p class="small muted" id="pushText">Yeni randevu gelince veya iptal edilince bu cihaza bildirim gelsin.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn sm" id="pushOn">Bildirimleri aç</button>
+        <button class="btn sm ghost hidden" id="pushTest">Deneme bildirimi gönder</button>
+      </div>
     </div>
     <div class="grid2">
       <div class="card">
@@ -81,6 +124,7 @@ async function renderAppts() {
           <select id="wService" aria-label="Hizmet">${services.filter((s) => s.active).map((s) => `<option value="${s.id}">${esc(s.name)} (${s.duration} dk)</option>`).join('')}</select>
           <div class="grid2"><input class="input" type="time" id="wTime" aria-label="Saat" required step="300" style="margin-top:8px"><input class="input" id="wName" aria-label="Müşteri adı soyadı" placeholder="Ad Soyad" style="margin-top:8px"></div>
           <input class="input" id="wPhone" aria-label="Telefon" placeholder="Telefon (isteğe bağlı)" style="margin-top:8px">
+          ${staffSelect('wStaff', 'Usta: boşta olan')}
           <button class="btn block sm" style="margin-top:8px">Ekle</button>
         </form>
       </div>
@@ -89,11 +133,13 @@ async function renderAppts() {
         <form id="blockForm">
           <div class="grid2"><input class="input" type="time" id="bStart" aria-label="Başlangıç saati" required><input class="input" type="time" id="bEnd" aria-label="Bitiş saati" required></div>
           <input class="input" id="bReason" aria-label="Sebep" placeholder="Sebep (isteğe bağlı)" style="margin-top:8px">
+          ${staffSelect('bStaff', 'Tüm dükkan')}
           <button class="btn block sm" style="margin-top:8px">Kapat</button>
         </form>
       </div>
     </div>`;
 
+  setupPush();
   const setDay = (d) => { viewDate = d; renderAppts(); };
   $('#prevDay').onclick = () => setDay(addDays(viewDate, -1));
   $('#nextDay').onclick = () => setDay(addDays(viewDate, 1));
@@ -114,7 +160,7 @@ async function renderAppts() {
   $('#walkin').onsubmit = async (e) => {
     e.preventDefault();
     try {
-      await api('/api/admin/appointments', { method: 'POST', body: { serviceId: $('#wService').value, date: viewDate, time: $('#wTime').value, name: $('#wName').value, phone: $('#wPhone').value } });
+      await api('/api/admin/appointments', { method: 'POST', body: { serviceId: $('#wService').value, date: viewDate, time: $('#wTime').value, name: $('#wName').value, phone: $('#wPhone').value, staffId: $('#wStaff')?.value || null } });
       toast('Randevu eklendi');
       renderAppts();
     } catch (err) { toast(err.message); }
@@ -122,11 +168,16 @@ async function renderAppts() {
   $('#blockForm').onsubmit = async (e) => {
     e.preventDefault();
     try {
-      await api('/api/admin/blocks', { method: 'POST', body: { date: viewDate, start: $('#bStart').value, end: $('#bEnd').value, reason: $('#bReason').value } });
+      await api('/api/admin/blocks', { method: 'POST', body: { date: viewDate, start: $('#bStart').value, end: $('#bEnd').value, reason: $('#bReason').value, staffId: $('#bStaff')?.value || null } });
       toast('Saatler kapatıldı');
       renderAppts();
     } catch (err) { toast(err.message); }
   };
+}
+
+function waReminder(a) {
+  return `Merhaba ${a.name}, ${me.name} randevunuzu hatırlatırız: ${trLong(a.date)} saat ${a.start} · ${a.service_name}. `
+    + 'Gelemeyecekseniz lütfen haber verin. Görüşmek üzere!';
 }
 
 function apptRow(a) {
@@ -141,13 +192,61 @@ function apptRow(a) {
     <div style="min-width:0">
       <div><b>${esc(a.name)}</b> <span class="badge ${a.status}">${STATUS[a.status]}</span>
         ${a.no_shows ? `<span class="badge no_show" title="Bu numara daha önce randevusuna gelmedi">⚠ ${a.no_shows} kez gelmedi</span>` : ''}</div>
-      <div class="small muted">${esc(a.service_name)} · ${money(a.price)}</div>
-      <div class="small">${tel !== '-' ? `<a href="tel:${esc(tel)}">${esc(a.phone)}</a> · <a href="https://wa.me/${esc(tel.replace(/\D/g, ''))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+      <div class="small muted">${esc(a.service_name)} · ${money(a.price)}${a.staff_name ? ` · ✂️ <b>${esc(a.staff_name)}</b>` : ''}</div>
+      <div class="small">${tel !== '-' ? `<a href="tel:${esc(tel)}">${esc(a.phone)}</a> · <a href="https://wa.me/${esc(tel.replace(/\D/g, ''))}?text=${encodeURIComponent(waReminder(a))}" target="_blank" rel="noopener">💬 WhatsApp'tan hatırlat</a>` : ''}
         ${a.email ? ` · ${esc(a.email)}` : ''}</div>
       ${a.notes ? `<div class="small">📝 ${esc(a.notes)}</div>` : ''}
     </div>
     <div style="display:flex;flex-direction:column;gap:4px">${actions}</div>
   </div>`;
+}
+
+// ---------- Staff (ustalar) ----------
+function renderStaff() {
+  const rows = staff.map((p) => `<tr>
+      <td><input class="input" style="padding:8px;min-width:140px" name="name" aria-label="Usta adı – ${esc(p.name)}" value="${esc(p.name)}"></td>
+      <td><input class="input" style="padding:8px;min-width:120px" name="title" aria-label="Ünvan – ${esc(p.name)}" placeholder="ör. Kurucu usta" value="${esc(p.title || '')}"></td>
+      <td><input type="checkbox" name="active" aria-label="Aktif – ${esc(p.name)}" ${p.active ? 'checked' : ''}></td>
+      <td class="small muted">${p.upcoming ? `${p.upcoming} randevu` : '–'}</td>
+      <td style="white-space:nowrap"><button class="btn sm" data-staff-save="${p.id}">Kaydet</button>
+        <button class="btn sm ghost" data-staff-del="${p.id}" aria-label="${esc(p.name)} ustayı sil">Sil</button></td></tr>`).join('');
+  $('#tab-staff').innerHTML = `<div class="card">
+    <div class="section-title">✂️ Ustalar</div>
+    <p class="small muted">Usta eklerseniz her ustanın kendi takvimi olur, müşteri randevu alırken ustasını seçer ya da "Fark etmez" der.
+      Aynı anda kaç müşteri alınacağını aktif usta sayısı belirler. Hiç usta eklemezseniz dükkan tek takvimle çalışır.
+      Bir ustanın izin günü veya molası için Randevular sekmesindeki "Saat kapat" bölümünde ustayı seçin.</p>
+    ${staff.length ? `<div style="overflow-x:auto"><table class="list"><tr><th>Ad</th><th>Ünvan</th><th>Aktif</th><th>Yaklaşan</th><th><span class="sr-only">İşlem</span></th></tr>${rows}</table></div>` : ''}
+    <form id="staffAdd" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+      <input class="input" id="stName" placeholder="Usta adı (ör. Ahmet Usta)" aria-label="Yeni usta adı" required style="flex:1;min-width:160px">
+      <input class="input" id="stTitle" placeholder="Ünvan (isteğe bağlı)" aria-label="Yeni usta ünvanı" style="flex:1;min-width:140px">
+      <button class="btn sm">+ Usta ekle</button>
+    </form></div>`;
+  const reload = async (msg) => {
+    staff = (await api('/api/admin/staff')).staff;
+    renderStaff();
+    renderAppts();
+    if (msg) toast(msg);
+  };
+  $('#staffAdd').onsubmit = async (e) => {
+    e.preventDefault();
+    try { await api('/api/admin/staff', { method: 'POST', body: { name: $('#stName').value, title: $('#stTitle').value } }); reload('Usta eklendi'); } catch (err) { toast(err.message); }
+  };
+  document.querySelectorAll('[data-staff-save]').forEach((btn) => {
+    btn.onclick = async () => {
+      const row = btn.closest('tr');
+      const v = (k) => row.querySelector(`[name=${k}]`);
+      try {
+        await api(`/api/admin/staff/${btn.dataset.staffSave}`, { method: 'PUT', body: { name: v('name').value, title: v('title').value, active: v('active').checked } });
+        reload('Kaydedildi');
+      } catch (err) { toast(err.message); reload(); }
+    };
+  });
+  document.querySelectorAll('[data-staff-del]').forEach((btn) => {
+    btn.onclick = async () => {
+      if (!confirm('Usta silinsin mi? Geçmiş randevular silinmez.')) return;
+      try { await api(`/api/admin/staff/${btn.dataset.staffDel}`, { method: 'DELETE' }); reload('Usta silindi'); } catch (err) { toast(err.message); }
+    };
+  });
 }
 
 // ---------- Services ----------
@@ -224,7 +323,7 @@ function renderSettings() {
         <div class="grid2">
           ${f('sInterval', 'Saat aralığı (dk)', me.slotInterval, 'number', 'min="5" max="120"')}
           ${f('sDays', 'Kaç gün ileriye randevu', me.bookingDays, 'number', 'min="1" max="60"')}
-          ${f('sCapacity', 'Aynı anda kaç müşteri (koltuk)', me.capacity, 'number', 'min="1" max="20"')}
+          ${f('sCapacity', 'Aynı anda kaç müşteri (koltuk) – usta eklediyseniz usta sayısı geçerlidir', me.capacity, 'number', 'min="1" max="20"')}
           ${f('sNotice', 'En az kaç dk önceden', me.minNotice, 'number', 'min="0"')}
           <div><label class="check" style="margin-top:38px"><input type="checkbox" id="sReminders" ${me.reminders ? 'checked' : ''}>
             <span>Hatırlatma e-postaları (1 gün ve 2 saat önce)</span></label></div>
@@ -427,3 +526,50 @@ async function renderPhotos() {
     };
   });
 }
+
+// ---------- Push notifications (new booking / cancellation) ----------
+const b64ToBytes = (b64) => {
+  const s = atob((b64 + '='.repeat((4 - (b64.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(s, (c) => c.charCodeAt(0));
+};
+async function swReg() {
+  if (!('serviceWorker' in navigator)) return null;
+  return navigator.serviceWorker.register('/sw.js', { scope: '/admin' });
+}
+async function setupPush() {
+  const card = $('#pushCard');
+  if (!card) return;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  card.classList.remove('hidden');
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+    $('#pushText').textContent = ios && !standalone
+      ? 'iPhone\'da bildirim için önce paneli ana ekrana ekleyin: Safari\'de Paylaş ⬆️ → "Ana Ekrana Ekle". Sonra paneli ana ekrandaki simgeden açıp buraya dönün.'
+      : 'Bu tarayıcı bildirimleri desteklemiyor. Telefonda Chrome veya (iPhone\'da) ana ekrana eklenmiş paneli kullanın.';
+    $('#pushOn').classList.add('hidden');
+    return;
+  }
+  const reg = await swReg();
+  const sub = await reg.pushManager.getSubscription();
+  const on = sub && Notification.permission === 'granted';
+  $('#pushText').textContent = on ? '✅ Bu cihazda bildirimler açık. Yeni randevu ve iptallerde bildirim gelir.'
+    : Notification.permission === 'denied' ? 'Bildirim izni reddedilmiş. Tarayıcı ayarlarından bu site için bildirime izin verin.'
+      : 'Yeni randevu gelince veya iptal edilince bu cihaza bildirim gelsin.';
+  $('#pushOn').classList.toggle('hidden', on || Notification.permission === 'denied');
+  $('#pushTest').classList.toggle('hidden', !on);
+  if (on) api('/api/admin/push', { method: 'POST', body: { subscription: sub.toJSON() } }).catch(() => {}); // keep the server copy fresh
+  $('#pushOn').onclick = async () => {
+    try {
+      if (await Notification.requestPermission() !== 'granted') return setupPush();
+      const { publicKey } = await api('/api/admin/push');
+      const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey) });
+      await api('/api/admin/push', { method: 'POST', body: { subscription: s.toJSON() } });
+      toast('Bildirimler açıldı');
+      setupPush();
+    } catch (err) { toast(err.message || 'Bildirim açılamadı'); }
+  };
+  $('#pushTest').onclick = async () => {
+    try { await api('/api/admin/push/test', { method: 'POST' }); toast('Deneme bildirimi gönderildi'); } catch (err) { toast(err.message); }
+  };
+}
+swReg().catch(() => {});

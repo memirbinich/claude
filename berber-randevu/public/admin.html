@@ -6,6 +6,12 @@
   <meta name="robots" content="noindex">
   <title>İşletme Paneli</title>
   <link rel="stylesheet" href="/style.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#121214">
+  <link rel="icon" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Berber Panel">
 </head>
 <body>
   <main id="login" class="wrap hidden" style="padding-top:60px">
@@ -20,6 +26,29 @@
         <div id="lErr"></div>
         <button class="btn block" style="margin-top:16px">Giriş yap</button>
       </form>
+      <p class="small" style="margin:14px 0 0;text-align:center"><a href="#" id="forgotLink">Şifremi unuttum</a></p>
+      <form id="forgotForm" class="hidden" style="margin-top:12px">
+        <p class="small muted">İşletme adresinizi yazın. Panelde kayıtlı "sahip e-postası"na şifre yenileme bağlantısı gönderilir.</p>
+        <label for="fSlug">İşletme adresi</label>
+        <input class="input" id="fSlug" placeholder="ornek-berber" required>
+        <div id="fMsg"></div>
+        <button class="btn block ghost" style="margin-top:12px">Bağlantı gönder</button>
+      </form>
+    </div>
+  </main>
+
+  <main id="reset" class="wrap hidden" style="padding-top:60px">
+    <div class="card">
+      <h1 style="font-size:20px">🔑 Yeni şifre belirle</h1>
+      <p class="muted small">En az 10 karakter, harf ve rakam içermeli. Şifre değişince diğer tüm cihazlardaki oturumlar kapanır.</p>
+      <form id="resetForm">
+        <label for="rPass">Yeni şifre</label>
+        <input class="input" id="rPass" type="password" autocomplete="new-password" minlength="10" required>
+        <label for="rPass2">Yeni şifre (tekrar)</label>
+        <input class="input" id="rPass2" type="password" autocomplete="new-password" minlength="10" required>
+        <div id="rErr"></div>
+        <button class="btn block" style="margin-top:16px">Şifreyi kaydet ve giriş yap</button>
+      </form>
     </div>
   </main>
 
@@ -29,6 +58,7 @@
         <h1 style="font-size:20px" id="bizName"></h1>
         <div style="display:flex;gap:6px">
           <a class="btn sm ghost" id="viewPage" target="_blank">Sayfayı gör</a>
+          <a class="btn sm ghost" href="/admin/afis" target="_blank" title="Aynaya asılacak QR kodlu afiş">QR afiş</a>
           <button class="btn sm ghost" id="themeBtn" aria-label="Karanlık / aydınlık mod">☾</button>
           <button class="btn sm ghost" id="logout">Çıkış</button>
         </div>
@@ -36,12 +66,14 @@
       <div class="err hidden" id="weakBanner" style="margin:10px 0">⚠️ Şifreniz zayıf veya varsayılan şifre. Lütfen <a href="#" id="weakLink">şimdi değiştirin</a>.</div>
       <nav class="admin-nav" id="tabs">
         <button data-tab="appts" class="on">Randevular</button>
+        <button data-tab="staff">Ustalar</button>
         <button data-tab="services">Hizmetler</button>
         <button data-tab="photos">Fotoğraflar</button>
         <button data-tab="settings">İşletme & Saatler</button>
         <button data-tab="security">Güvenlik</button>
       </nav>
       <div id="tab-appts"></div>
+      <div id="tab-staff" class="hidden"></div>
       <div id="tab-services" class="hidden"></div>
       <div id="tab-photos" class="hidden"></div>
       <div id="tab-settings" class="hidden"></div>

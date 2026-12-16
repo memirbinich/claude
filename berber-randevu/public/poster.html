@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>QR Afiş</title>
+  <link rel="stylesheet" href="/poster.css">
+</head>
+<body>
+  <div class="bar no-print">
+    <a href="/admin">← Panele dön</a>
+    <span>A4 kâğıda yazdırın, aynanın kenarına veya kasaya asın.</span>
+    <button id="printBtn">🖨️ Yazdır / PDF kaydet</button>
+  </div>
+  <main class="sheet" id="sheet" aria-live="polite">
+    <p class="loading">Hazırlanıyor…</p>
+  </main>
+  <script src="/common.js"></script>
+  <script src="/poster.js"></script>
+</body>
+</html>

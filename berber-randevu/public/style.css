@@ -240,3 +240,15 @@ table.list td, table.list th { text-align: left; padding: 8px 6px; border-bottom
 .seo .h3 { font-size: 16px; margin: 16px 0 4px; }
 .leaflet-control-attribution a { color: #0a4a66 !important; text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Usta (staff) picker in the booking wizard */
+.staff-pick { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; margin-bottom: 6px; scroll-snap-type: x mandatory; }
+.staff-chip {
+  flex: none; scroll-snap-align: start; min-width: 96px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); cursor: pointer; text-align: center;
+}
+.staff-chip .av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--soft); }
+.staff-chip b { font-size: 14px; }
+.staff-chip small { font-size: 11px; color: var(--muted); }
+.staff-chip.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.staff-chip.sel .av { background: var(--accent); color: #fff; }

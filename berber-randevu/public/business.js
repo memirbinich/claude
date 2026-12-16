@@ -2,7 +2,9 @@
 const slug = location.pathname.split('/').filter(Boolean)[0];
 let biz;
 let services = [];
-const state = { step: 0, service: null, date: null, time: null, form: {} };
+const state = { step: 0, service: null, staffId: null, date: null, time: null, form: {} };
+const staffName = () => biz.staff?.find((p) => p.id === state.staffId)?.name;
+const staffQ = () => (state.staffId ? `&staffId=${state.staffId}` : '');
 
 init().catch((e) => { $('#main').innerHTML = `<div class="card"><h2>Sayfa yüklenemedi</h2><p class="muted">${esc(e.message)}</p></div>`; });
 
@@ -41,7 +43,7 @@ function renderPage(reviews) {
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${biz.name} ${biz.address} ${biz.district} ${biz.city}`)}`;
   const loc = [biz.address, biz.district, biz.city].filter(Boolean).join(', ');
 
-  $('#main').innerHTML = `${biz.isDemo ? '<div class="err" role="note" style="margin-top:14px">Bu bir <b>demo</b> sayfadır; işletme, fiyatlar ve yorumlar örnektir.</div>' : ''}
+  $('#main').innerHTML = `
     <section class="profile">
       <div class="avatar">${biz.photos.logo ? `<img src="${esc(biz.photos.logo)}" alt="${esc(biz.name)} logosu">` : esc((biz.name.trim()[0] || '✂').toLocaleUpperCase('tr'))}</div>
       <h1>${esc(biz.name)}</h1>
@@ -52,6 +54,7 @@ function renderPage(reviews) {
       ${loc ? `<div class="meta muted">📍 ${esc(biz.district || biz.city ? [biz.district, biz.city].filter(Boolean).join(', ') : loc)}</div>` : ''}
       ${biz.tagline ? `<p style="margin:10px 0 0">${esc(biz.tagline)}</p>` : ''}
     </section>
+    ${biz.isDemo ? '<div class="err" role="note" style="margin-top:14px">Bu bir <b>demo</b> sayfadır; işletme, fiyatlar ve yorumlar örnektir.</div>' : ''}
 
     <div class="actions">
       <a class="chip" href="tel:${esc(tel)}">📞 Ara</a>
@@ -224,6 +227,7 @@ function openWizard(serviceId) {
   state.service = services.find((s) => s.id === serviceId) || null;
   state.date = null;
   state.time = null;
+  state.staffId = null;
   lastFocus = document.activeElement;
   $('#sheet').classList.remove('hidden');
   document.body.style.overflow = 'hidden';
@@ -262,7 +266,7 @@ function go(step) {
 function summary() {
   const s = state.service;
   return `<div class="summary" id="summary"><div><div class="small muted">Seçilen hizmet</div><b>${esc(s.name)}</b>
-    <div class="small muted">🕒 ${s.duration} dk${state.date ? ` · ${esc(trLong(state.date))}${state.time ? ` · ${state.time}` : ''}` : ''}</div></div>
+    <div class="small muted">🕒 ${s.duration} dk${staffName() ? ` · ✂️ ${esc(staffName())}` : ''}${state.date ? ` · ${esc(trLong(state.date))}${state.time ? ` · ${state.time}` : ''}` : ''}</div></div>
     ${s.price != null ? `<div class="price">${money(s.price)}</div>` : ''}</div>`;
 }
 
@@ -276,7 +280,14 @@ function stepService() {
 function stepDate() {
   const days = Array.from({ length: biz.bookingDays }, (_, i) => addDays(biz.today, i));
   if (!state.date) state.date = days.find((d) => biz.hours[dayKeyOf(d)]?.isOpen) || days[0];
+  const team = biz.staff || [];
   $('#stepBody').innerHTML = `${summary()}
+    ${team.length ? `<div class="section-title">Usta Seçin</div>
+    <div class="staff-pick" id="staffPick" role="group" aria-label="Usta">
+      ${[{ id: null, name: 'Fark etmez', title: 'İlk boş usta' }, ...team].map((p) => `<button type="button" class="staff-chip ${p.id === state.staffId ? 'sel' : ''}"
+        data-staff="${p.id ?? ''}" aria-pressed="${p.id === state.staffId}"><span class="av">${p.id ? esc((p.name.trim()[0] || '✂').toLocaleUpperCase('tr')) : '✂️'}</span>
+        <b>${esc(p.name)}</b>${p.title ? `<small>${esc(p.title)}</small>` : ''}</button>`).join('')}
+    </div>` : ''}
     <div class="section-title">Tarih Seçin</div>
     <div class="dates" id="dates">${days.map((d) => {
       const dt = new Date(d + 'T12:00:00Z');
@@ -295,6 +306,15 @@ function stepDate() {
       loadSlots();
     };
   });
+  $('#staffPick')?.querySelectorAll('[data-staff]').forEach((el) => {
+    el.onclick = () => {
+      state.staffId = el.dataset.staff ? Number(el.dataset.staff) : null;
+      state.time = null;
+      $('#staffPick').querySelectorAll('.staff-chip').forEach((x) => { x.classList.toggle('sel', x === el); x.setAttribute('aria-pressed', String(x === el)); });
+      $('#summary').outerHTML = summary();
+      loadSlots();
+    };
+  });
   $('#dates .sel')?.scrollIntoView({ inline: 'center', block: 'nearest' });
   loadSlots();
 }
@@ -304,14 +324,15 @@ async function loadSlots() {
   area.innerHTML = '<div class="spinner"></div>';
   $('#quick').innerHTML = '';
   const date = state.date;
+  const who = state.staffId;
   let data;
   try {
-    data = await api(`/api/b/${slug}/slots?date=${date}&serviceId=${state.service.id}`);
+    data = await api(`/api/b/${slug}/slots?date=${date}&serviceId=${state.service.id}${staffQ()}`);
   } catch (e) {
     area.innerHTML = `<div class="err">${esc(e.message)}</div>`;
     return;
   }
-  if (date !== state.date) return; // user already picked another day
+  if (date !== state.date || who !== state.staffId) return; // user already picked another day or usta
   const head = `<div class="section-title" style="margin-top:14px;justify-content:space-between">
     <span>${esc(trLong(date))}</span></div>`;
   if (!data.open) {
@@ -334,7 +355,7 @@ async function loadSlots() {
 
 async function showQuick() {
   try {
-    const { slot } = await api(`/api/b/${slug}/first-slot?serviceId=${state.service.id}`);
+    const { slot } = await api(`/api/b/${slug}/first-slot?serviceId=${state.service.id}${staffQ()}`);
     if (!slot) return;
     const label = slot.date === biz.today ? 'Bugün' : slot.date === addDays(biz.today, 1) ? 'Yarın' : trLong(slot.date);
     $('#quick').innerHTML = `<div class="quick"><div><div class="small muted">İlk uygun randevu</div><b>${esc(label)} ${slot.time}</b></div>
@@ -407,6 +428,7 @@ function stepConfirm() {
       <table class="kv">
         <tr><td>İşletme</td><td>${esc(biz.name)}</td></tr>
         <tr><td>Hizmet</td><td>${esc(s.name)}</td></tr>
+        ${biz.staff?.length ? `<tr><td>Usta</td><td>${esc(staffName() || 'Fark etmez (ilk boş usta)')}</td></tr>` : ''}
         <tr><td>Tarih</td><td>${esc(trLong(state.date))}</td></tr>
         <tr><td>Saat</td><td>${state.time}</td></tr>
         <tr><td>Süre</td><td>${s.duration} dk</td></tr>
@@ -429,7 +451,7 @@ async function submit() {
   try {
     const { appointment } = await api(`/api/b/${slug}/appointments`, {
       method: 'POST',
-      body: { serviceId: state.service.id, date: state.date, time: state.time, ...state.form },
+      body: { serviceId: state.service.id, staffId: state.staffId, date: state.date, time: state.time, ...state.form },
     });
     if (state.form.remember) {
       localStorage.setItem('c_name', state.form.name);
@@ -457,7 +479,7 @@ function done(a) {
   $('#stepBody').innerHTML = `<div class="success">
     <div class="big">✓</div>
     <h2>Randevunuz oluşturuldu!</h2>
-    <p class="muted">${esc(trLong(a.date))}, saat <b>${a.start}</b> · ${esc(a.service_name)}</p>
+    <p class="muted">${esc(trLong(a.date))}, saat <b>${a.start}</b> · ${esc(a.service_name)}${a.staff_name ? ` · ✂️ <b>${esc(a.staff_name)}</b>` : ''}</p>
     ${a.email ? `<p class="small muted">Onay e-postası <b>${esc(a.email)}</b> adresine gönderildi.</p>` : '<p class="small muted">Randevunuzu görüntülemek veya iptal etmek için aşağıdaki bağlantıyı saklayın.</p>'}
     <a class="btn block" href="${esc(gcal)}" target="_blank" rel="noopener" style="margin-top:10px">📅 Takvime ekle</a>
     <a class="btn ghost block" href="${esc(link)}" style="margin-top:10px">Randevu detayı / iptal</a>
