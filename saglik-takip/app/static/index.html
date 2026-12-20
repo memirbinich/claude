@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14161a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Takip</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+</head>
+<body>
+
+<section id="login" class="hidden">
+  <div class="login-box">
+    <h1>Takip</h1>
+    <p class="muted">PIN ile giriş</p>
+    <form id="login-form">
+      <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN" required>
+      <button class="btn primary big" type="submit">Giriş</button>
+    </form>
+    <p id="login-err" class="err"></p>
+  </div>
+</section>
+
+<section id="app" class="hidden">
+  <header class="topbar">
+    <button class="btn icon" id="prev-day" aria-label="Önceki gün">◀</button>
+    <button class="date-label" id="date-label"></button>
+    <input type="date" id="date-input" class="visually-hidden" tabindex="-1">
+    <button class="btn icon" id="next-day" aria-label="Sonraki gün">▶</button>
+  </header>
+
+  <main id="view"></main>
+
+  <nav class="tabbar">
+    <button data-tab="ozet">🏠<span>Özet</span></button>
+    <button data-tab="yemek">🍽️<span>Yemek</span></button>
+    <button data-tab="uyku">😴<span>Uyku</span></button>
+    <button data-tab="antrenman">🏋️<span>Antrenman</span></button>
+    <button data-tab="gunluk">✅<span>Günlük</span></button>
+    <button data-tab="ayarlar">⚙️<span>Ayarlar</span></button>
+  </nav>
+</section>
+
+<div id="toast" class="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
