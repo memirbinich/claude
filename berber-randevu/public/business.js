@@ -55,6 +55,7 @@ function renderPage(reviews) {
       ${biz.tagline ? `<p style="margin:10px 0 0">${esc(biz.tagline)}</p>` : ''}
     </section>
     ${biz.isDemo ? '<div class="err" role="note" style="margin-top:14px">Bu bir <b>demo</b> sayfadır; işletme, fiyatlar ve yorumlar örnektir.</div>' : ''}
+    ${biz.bookingOpen === false ? '<div class="err" role="note" style="margin-top:14px">Bu işletme şu an <b>online randevu almıyor</b>. Randevu için lütfen arayın veya WhatsApp\'tan yazın.</div>' : ''}
 
     <div class="actions">
       <a class="chip" href="tel:${esc(tel)}">📞 Ara</a>

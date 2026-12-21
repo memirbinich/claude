@@ -14,6 +14,7 @@ process.env.UPLOAD_DIR = path.join(dir, 'uploads');
 // Empty, not deleted: loadEnvFile only fills unset keys, so deleting it would let a real .env's
 // SMTP_HOST back in and the tests would send real mail.
 process.env.SMTP_HOST = '';
+process.env.OPERATOR_EMAIL = 'operator@example.com';
 
 const { createBusiness } = require('../scripts/lib');
 const { app, normalizePhone } = require('../src/server');
@@ -456,4 +457,121 @@ test('staff: own calendars, "any usta" fills everyone, staff blocks and safe del
 test('shops without staff keep the old single-calendar behaviour', async () => {
   const pub = (await j(`/api/b/${slug}`)).body.business;
   assert.deepEqual(pub.staff, []);
+});
+
+// ---------- SaaS: sign-up, subscription, operator panel ----------
+const cookieOf = (res, name) => res.headers.getSetCookie().map((c) => c.split(';')[0]).find((c) => c.startsWith(`${name}=`));
+const signupBody = (o = {}) => ({ name: 'Yeni Usta Berber', slug: 'yeni-usta', phone: '0532 444 55 66', email: 'yeni@example.com', password: 'guvenliSifre42', terms: true, ...o });
+
+test('self-service sign-up opens a 30-day trial and signs the owner in', async () => {
+  resetLimits();
+  const check = await j('/api/signup/slug?name=Yeni%20Usta%20Berber');
+  assert.equal(check.body.slug, 'yeni-usta-berber');
+  assert.equal(check.body.available, true);
+  assert.equal((await j('/api/signup/slug?slug=admin')).body.available, false);
+  assert.equal((await j(`/api/signup/slug?slug=${slug}`)).body.available, false);
+
+  assert.equal((await j('/api/signup', { method: 'POST', body: signupBody({ terms: false }) })).status, 400);
+  assert.equal((await j('/api/signup', { method: 'POST', body: signupBody({ password: 'kisa1' }) })).status, 400);
+  resetLimits();
+  assert.equal((await j('/api/signup', { method: 'POST', body: signupBody({ website: 'http://spam' }) })).status, 400);
+  assert.equal((await j('/api/signup', { method: 'POST', body: signupBody({ slug: 'kayit' }) })).status, 409);
+
+  resetLimits();
+  const ok = await j('/api/signup', { method: 'POST', body: signupBody() });
+  assert.equal(ok.status, 201);
+  assert.equal(ok.body.slug, 'yeni-usta');
+  const cookie = cookieOf(ok, 'sid');
+  const me = (await j('/api/admin/me', { headers: { cookie } })).body;
+  assert.equal(me.business.slug, 'yeni-usta');
+  assert.equal(me.business.phone, '+905324445566');
+  assert.equal(me.subscription.state, 'trial');
+  assert.equal(me.subscription.daysLeft, 30);
+  assert.ok(me.subscription.price > 0);
+  assert.equal((await j('/api/b/yeni-usta')).body.business.bookingOpen, true);
+  assert.ok(fs.readdirSync(process.env.OUTBOX_DIR).some((f) => f.includes('yeni@example.com')), 'welcome mail written');
+
+  resetLimits();
+  const sameMail = await j('/api/signup', { method: 'POST', body: signupBody({ slug: 'baska-adres' }) });
+  assert.equal(sameMail.status, 409, 'one trial per e-mail');
+  // Shops made by hand (CLI) are not billed.
+  createBusiness({ slug: 'elle-berber', name: 'Elle Berber', password: 'elleSifre2026' });
+  const manual = (await j('/api/admin/login', { method: 'POST', body: { slug: 'elle-berber', password: 'elleSifre2026' } }));
+  const mine = (await j('/api/admin/me', { headers: { cookie: cookieOf(manual, 'sid') } })).body;
+  assert.equal(mine.subscription.state, 'managed');
+  resetLimits();
+});
+
+test('an unpaid shop keeps a grace period, then stops taking bookings', async () => {
+  const { db } = require('../src/db');
+  const { DAY } = require('../src/accounts');
+  createBusiness({ slug: 'borclu-berber', name: 'Borçlu Berber', password: 'borcluSifre77', trial: true });
+  const svc = (await j('/api/b/borclu-berber/services')).body.services[0];
+  const date = openDay();
+  const book = (time, phone) => j('/api/b/borclu-berber/appointments', { method: 'POST', body: { serviceId: svc.id, date, time, name: 'Ali Veli', phone, terms: true } });
+
+  db.prepare('UPDATE businesses SET paid_until = ? WHERE slug = ?').run(Date.now() - DAY, 'borclu-berber'); // 1 day late: grace
+  resetLimits();
+  assert.equal((await book('11:00', '05321110001')).status, 201);
+
+  db.prepare('UPDATE businesses SET paid_until = ? WHERE slug = ?').run(Date.now() - 5 * DAY, 'borclu-berber'); // past grace
+  const closed = await book('12:00', '05321110002');
+  assert.equal(closed.status, 403);
+  assert.equal((await j('/api/b/borclu-berber')).body.business.bookingOpen, false);
+  const slots = (await j(`/api/b/borclu-berber/slots?date=${date}&serviceId=${svc.id}`)).body;
+  assert.equal(slots.closed, true);
+  assert.deepEqual(slots.slots, []);
+  assert.equal((await j(`/api/b/borclu-berber/first-slot?serviceId=${svc.id}`)).body.slot, null);
+  resetLimits();
+});
+
+test('expiry notice mail goes out once, 3 days before the end', async () => {
+  const { db } = require('../src/db');
+  const { DAY } = require('../src/accounts');
+  const { sendExpiryNotices } = require('../src/jobs');
+  createBusiness({ slug: 'bitecek-berber', name: 'Bitecek Berber', password: 'biteSifre123', ownerEmail: 'bitecek@example.com', trial: true });
+  db.prepare('UPDATE businesses SET paid_until = ? WHERE slug = ?').run(Date.now() + 2 * DAY, 'bitecek-berber');
+  assert.equal(sendExpiryNotices(), 1);
+  assert.equal(sendExpiryNotices(), 0, 'not twice for the same period');
+});
+
+test('operator panel: off without a password, then login, list and extend', async () => {
+  const { hashPassword } = require('../src/auth');
+  const superFile = path.join(dir, 'super.json');
+  resetLimits();
+  assert.equal((await j('/api/super/login', { method: 'POST', body: { password: 'x' } })).status, 404);
+  assert.equal((await j('/api/super/businesses')).status, 401);
+  fs.writeFileSync(superFile, JSON.stringify({ hash: hashPassword('yonetimSifresi2026!') }));
+  assert.equal((await j('/api/super/login', { method: 'POST', body: { password: 'yanlis-sifre-1' } })).status, 401);
+  const ok = await j('/api/super/login', { method: 'POST', body: { password: 'yonetimSifresi2026!' } });
+  assert.equal(ok.status, 200);
+  const cookie = cookieOf(ok, 'sup');
+  // A shop owner's session is not an operator session.
+  assert.equal((await j('/api/super/businesses', { headers: { cookie: cookie.replace(/.$/, (c) => (c === 'A' ? 'B' : 'A')) } })).status, 401);
+
+  const list = (await j('/api/super/businesses', { headers: { cookie } })).body.businesses;
+  const late = list.find((b) => b.slug === 'borclu-berber');
+  assert.equal(late.state, 'expired');
+  const ext = await j(`/api/super/businesses/${late.id}/extend`, { method: 'POST', headers: { cookie }, body: { days: 30 } });
+  assert.equal(ext.body.subscription.state, 'active');
+  assert.equal(ext.body.subscription.daysLeft, 30, 'counted from today, not from the old end');
+  assert.equal((await j('/api/b/borclu-berber')).body.business.bookingOpen, true);
+  assert.equal((await j(`/api/super/businesses/${late.id}/extend`, { method: 'POST', headers: { cookie }, body: { days: 9999 } })).status, 400);
+
+  const free = await j(`/api/super/businesses/${late.id}/billing`, { method: 'POST', headers: { cookie }, body: { managed: true } });
+  assert.equal(free.body.subscription.state, 'managed');
+
+  // A new password ends old operator sessions.
+  fs.writeFileSync(superFile, JSON.stringify({ hash: hashPassword('baskaYonetim2027!') }));
+  assert.equal((await j('/api/super/businesses', { headers: { cookie } })).status, 401);
+  fs.unlinkSync(superFile);
+  resetLimits();
+});
+
+test('sign-up, operator and terms pages are served', async () => {
+  for (const p of ['/kayit', '/yonetim', '/sartlar', '/signup.js', '/super.js']) {
+    assert.equal((await fetch(base + p)).status, 200, p);
+  }
+  const site = (await j('/api/site')).body;
+  assert.ok(site.price > 0 && site.trialDays > 0);
 });

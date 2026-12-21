@@ -1,5 +1,6 @@
 /* global $, esc, api, DAY_TR, addDays, trLong, money, toast */
 let me;
+let sub = null;
 let services = [];
 let staff = [];
 const activeStaffList = () => staff.filter((p) => p.active);
@@ -16,7 +17,9 @@ async function boot() {
   const resetToken = new URLSearchParams(location.hash.slice(1)).get('reset');
   if (resetToken) return showReset(resetToken);
   try {
-    me = (await api('/api/admin/me')).business;
+    const r = await api('/api/admin/me');
+    me = r.business;
+    sub = r.subscription;
   } catch {
     $('#login').classList.remove('hidden');
     $('#lSlug').value = localStorage.getItem('admin_slug') || '';
@@ -35,6 +38,34 @@ async function boot() {
   renderSecurity();
   renderPhotos();
   $('#weakBanner').classList.toggle('hidden', !me.weakPassword);
+  renderPlan();
+  if (location.hash === '#hosgeldin') {
+    $('#welcome').classList.remove('hidden');
+    history.replaceState(null, '', '/admin');
+  }
+}
+$('#welcomeClose').onclick = () => $('#welcome').classList.add('hidden');
+
+// Trial / subscription notice for self-service shops (hidden for shops we manage by hand).
+function renderPlan() {
+  const el = $('#planBanner');
+  if (!sub || sub.state === 'managed') return el.classList.add('hidden');
+  const price = `${Number(sub.price).toLocaleString('tr-TR')} ₺`;
+  const until = new Date(sub.paidUntil).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+  const how = sub.iban
+    ? `Aylık <b>${price}</b>. Havale/EFT: <b>${esc(sub.payee)}</b> · <span style="font-family:monospace;user-select:all">${esc(sub.iban)}</span> · açıklamaya <b>${esc(me.slug)}</b> yazın.`
+    : `Aylık <b>${price}</b>. Ödeme bilgisi için bize yazın.`;
+  const wa = sub.whatsapp ? ` <a href="https://wa.me/${esc(sub.whatsapp)}?text=${encodeURIComponent(`Merhaba, ${me.slug} için ödeme hakkında yazıyorum.`)}" target="_blank" rel="noopener">💬 WhatsApp</a>` : '';
+  let head;
+  let cls = 'card';
+  if (sub.state === 'trial') head = `🎁 Ücretsiz deneme: <b>${sub.daysLeft} gün</b> kaldı (${until}).`;
+  else if (sub.state === 'active') head = `✅ Aboneliğiniz <b>${until}</b> tarihine kadar açık.`;
+  else if (sub.state === 'grace') { head = `⚠️ Süreniz doldu. <b>${sub.graceDaysLeft} gün</b> içinde ödeme gelmezse sayfanız randevu almayı durdurur.`; cls = 'err'; }
+  else { head = '⛔ Süreniz doldu, sayfanız şu an <b>randevu almıyor</b>. Kayıtlarınız duruyor; ödeme gelince hemen açılır.'; cls = 'err'; }
+  const quiet = (sub.state === 'trial' && sub.daysLeft > 7) || (sub.state === 'active' && sub.daysLeft > 7);
+  el.className = cls;
+  el.style.margin = '10px 0';
+  el.innerHTML = `<div class="small">${head}${quiet ? '' : `<br>${how}${wa}`}</div>`;
 }
 
 $('#loginForm').onsubmit = async (e) => {

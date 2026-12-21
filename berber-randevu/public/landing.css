@@ -179,3 +179,17 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--brass); outlin
   .pole { animation: none; }
   .btn, .feature { transition: none; }
 }
+
+/* nav sign-up button */
+.nav-cta { padding: 9px 16px; font-size: 14px; box-shadow: none; }
+
+/* pricing */
+.plan { margin: 40px auto 0; max-width: 460px; background: var(--card); border: 1px solid rgba(201,164,92,.45); border-radius: var(--radius); padding: 32px 28px; text-align: center; }
+.plan-price b { font-family: var(--serif); font-size: 64px; line-height: 1; color: var(--brass); }
+.plan-price span { color: var(--muted); font-size: 18px; margin-left: 6px; }
+.plan-trial { margin: 10px 0 0; color: #fff; font-weight: 600; }
+.plan-list { list-style: none; padding: 0; margin: 24px 0; text-align: left; }
+.plan-list li { padding: 9px 0 9px 28px; border-bottom: 1px solid var(--line); position: relative; }
+.plan-list li::before { content: "✓"; position: absolute; left: 4px; color: var(--brass); font-weight: 800; }
+.plan-note { margin: 14px 0 0; color: var(--muted); font-size: 13px; }
+@media (max-width: 560px) { .nav-login, .nav-cta { padding: 7px 10px; font-size: 13px; } .nav-in { gap: 8px; } .plan { padding: 26px 18px; } }

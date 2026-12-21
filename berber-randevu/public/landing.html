@@ -17,9 +17,11 @@
       <nav class="nav-links" aria-label="Sayfa içi">
         <a href="#ozellikler">Özellikler</a>
         <a href="#nasil">Nasıl çalışır</a>
+        <a href="#fiyat">Fiyat</a>
         <a href="#sss">SSS</a>
       </nav>
-      <a class="nav-login" href="/admin">Berber girişi</a>
+      <a class="nav-login" href="/admin">Giriş</a>
+      <a class="btn primary nav-cta" href="/kayit">Ücretsiz dene</a>
     </div>
   </header>
 
@@ -31,13 +33,13 @@
           <h1>Telefona bakmadan<br><em>randevu.</em> Gece bile.</h1>
           <p class="lead">Müşterileriniz dükkanınızın sayfasından boş saati görüp kendi randevusunu alır. Siz makası bırakıp telefona koşmazsınız, hatırlatmayı sistem yapar.</p>
           <div class="cta-row">
-            <a class="btn primary js-demo" href="/ornek-berber">Demo dükkanı gör</a>
-            <a class="btn outline js-wa" href="#iletisim">Ücretsiz dene</a>
+            <a class="btn primary" href="/kayit">Ücretsiz dene</a>
+            <a class="btn outline js-demo" href="/ornek-berber">Demo dükkanı gör</a>
           </div>
           <ul class="ticks">
             <li>Uygulama indirmek yok</li>
             <li>Müşteri üye olmaz</li>
-            <li>10 dakikada kurulum</li>
+            <li>2 dakikada kayıt</li>
           </ul>
         </div>
         <div class="phone" aria-label="Demo dükkan sayfasının canlı önizlemesi">
@@ -104,8 +106,8 @@
         <ol class="steps">
           <li>
             <span class="num">1</span>
-            <h3>Dükkanınızı açıyoruz</h3>
-            <p>Hizmetlerinizi, fiyatlarınızı ve saatlerinizi giriyoruz. Logonuzu ve fotoğraflarınızı ekliyoruz.</p>
+            <h3>Dükkanınızı açın</h3>
+            <p>2 dakikada kaydolun, hizmetlerinizi, fiyatlarınızı ve saatlerinizi girin. İsterseniz kurulumu biz yaparız.</p>
           </li>
           <li>
             <span class="num">2</span>
@@ -138,12 +140,34 @@
       </div>
     </section>
 
+    <section id="fiyat" class="section alt">
+      <div class="container narrow">
+        <p class="eyebrow center">Fiyat</p>
+        <h2 class="center">Tek paket, her şey dahil</h2>
+        <div class="plan">
+          <div class="plan-price"><b class="js-price">399</b><span>₺ / ay</span></div>
+          <p class="plan-trial"><b class="js-trial">30</b> gün ücretsiz · kart bilgisi yok · taahhüt yok</p>
+          <ul class="plan-list">
+            <li>Kendi randevu sayfanız ve QR afişiniz</li>
+            <li>Sınırsız randevu, hizmet ve fotoğraf</li>
+            <li>Ustalar: her ustaya ayrı takvim</li>
+            <li>Yeni randevu bildirimi ve e-posta hatırlatma</li>
+            <li>Gelmeyen müşteri takibi, mola ve kapalı gün</li>
+            <li>Kurulum desteği: isterseniz dükkanınızı biz kurarız</li>
+          </ul>
+          <a class="btn primary big" href="/kayit">Ücretsiz başla</a>
+          <p class="plan-note">Ödeme havale/EFT ile. Bırakmak isterseniz ödemeyi kesmeniz yeterli.</p>
+        </div>
+      </div>
+    </section>
+
     <section id="iletisim" class="section cta">
       <div class="container cta-in">
-        <h2>İlk ay ücretsiz. Kurulumu biz yapıyoruz.</h2>
+        <h2><span class="js-trial">30</span> gün ücretsiz. Hemen başlayın.</h2>
         <p>Kredi kartı istemiyoruz, taahhüt yok. Beğenmezseniz bırakırsınız.</p>
         <div class="cta-row center">
-          <a class="btn primary big js-wa" href="#iletisim">WhatsApp'tan yazın</a>
+          <a class="btn primary big" href="/kayit">Dükkanımı aç</a>
+          <a class="btn ghost big js-wa hidden" href="#iletisim">WhatsApp'tan yazın</a>
           <a class="btn ghost big js-demo" href="/ornek-berber">Önce demoyu gör</a>
         </div>
       </div>
@@ -171,7 +195,11 @@
         </details>
         <details>
           <summary>Bilgisayardan anlamıyorum, kurabilir miyim?</summary>
-          <p>Kurulumu biz yapıyoruz. Size sadece linki paylaşmak ve gelen randevulara bakmak kalıyor.</p>
+          <p>Kayıt 2 dakika sürer, panel çok basit. İsterseniz kurulumu da biz yaparız; size sadece linki paylaşmak kalır.</p>
+        </details>
+        <details>
+          <summary>Deneme bitince ne olur?</summary>
+          <p>Bitmeden önce e-posta ile haber veririz. Devam etmek isterseniz aylık ücreti havale ile gönderirsiniz. Ödeme gelmezse birkaç gün sonra sayfanız yeni randevu almayı durdurur; kayıtlarınız silinmez.</p>
         </details>
       </div>
     </section>
@@ -181,7 +209,7 @@
     <div class="container foot-in">
       <span class="brand small"><span class="pole" aria-hidden="true"></span>Berber<b>Randevu</b></span>
       <span class="muted">© <span class="js-year">2026</span> · Berberler için online randevu</span>
-      <a href="/admin">Berber girişi</a>
+      <span><a href="/sartlar">Kullanım şartları</a> · <a href="/admin">Berber girişi</a></span>
     </div>
   </footer>
 

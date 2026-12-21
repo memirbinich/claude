@@ -10,7 +10,8 @@
     "seed": "node --disable-warning=ExperimentalWarning scripts/seed.js",
     "new-business": "node --disable-warning=ExperimentalWarning scripts/new-business.js",
     "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
-    "backup": "node --disable-warning=ExperimentalWarning scripts/backup.js"
+    "backup": "node --disable-warning=ExperimentalWarning scripts/backup.js",
+    "super-password": "node --disable-warning=ExperimentalWarning scripts/super-password.js"
   },
   "engines": {
     "node": ">=22.5"

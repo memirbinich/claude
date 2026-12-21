@@ -16,6 +16,7 @@ const privacy = require('./privacy');
 const photos = require('./photos');
 const push = require('./push');
 const QRCode = require('qrcode');
+const accounts = require('./accounts');
 const { securityHeaders, sameOrigin, rateLimit, passwordProblem, HTTPS } = require('./security');
 
 const app = express();
@@ -45,7 +46,7 @@ app.use('/u', express.static(photos.UPLOAD_DIR, {
 app.use('/vendor/leaflet', express.static(path.join(__dirname, '..', 'node_modules', 'leaflet', 'dist'), { maxAge: '7d' }));
 
 // ---------- helpers ----------
-const RESERVED = new Set(['api', 'admin', 'r', 'u', 'assets', 'vendor', 'favicon.ico', 'robots.txt', 'healthz']);
+const { RESERVED } = accounts;
 const bySlug = db.prepare('SELECT * FROM businesses WHERE slug = ?');
 const byId = db.prepare('SELECT * FROM businesses WHERE id = ?');
 const clean = (v, max = 200) => String(v ?? '').trim().slice(0, max);
@@ -68,6 +69,7 @@ function publicBiz(b) {
     rating: { count: stats.n, average: stats.avg || 0 },
     photos: photos.photosFor(b.id),
     staff: activeStaff(b.id),
+    bookingOpen: accounts.subscription(b).open,
   };
 }
 
@@ -173,6 +175,7 @@ app.get('/api/b/:slug/slots', loadBiz, (req, res) => {
   if (date < today || date > addDays(today, req.biz.booking_days - 1)) return bad(res, 'Bu tarih için randevu alınamaz');
   const staffId = staffParam(req.biz, req.query.staffId);
   if (staffId === false) return bad(res, 'Usta bulunamadı', 404);
+  if (!accounts.subscription(req.biz).open) return res.json({ ok: true, date, slots: [], closed: true });
   res.json({ ok: true, date, ...slotsFor(req.biz, date, svc.duration, nowLocal(), staffId) });
 });
 
@@ -181,11 +184,13 @@ app.get('/api/b/:slug/first-slot', loadBiz, (req, res) => {
   if (!svc) return bad(res, 'Hizmet bulunamadı', 404);
   const staffId = staffParam(req.biz, req.query.staffId);
   if (staffId === false) return bad(res, 'Usta bulunamadı', 404);
+  if (!accounts.subscription(req.biz).open) return res.json({ ok: true, slot: null });
   res.json({ ok: true, slot: firstAvailable(req.biz, svc.duration, staffId) });
 });
 
 app.post('/api/b/:slug/appointments', rateLimit('book', 8, 10 * 60e3), loadBiz, async (req, res) => {
   const b = req.body || {};
+  if (!accounts.subscription(req.biz).open) return bad(res, 'Bu işletme şu an online randevu almıyor. Lütfen işletmeyi arayın.', 403);
   const svc = serviceFor(req.biz, b.serviceId);
   const name = clean(b.name, 80);
   const phone = normalizePhone(b.phone);
@@ -354,7 +359,7 @@ app.post('/api/admin/password', requireAdmin, rateLimit('pw', 10, 15 * 60e3), (r
 
 app.get('/api/admin/me', requireAdmin, (req, res) => {
   const b = req.biz;
-  res.json({ ok: true, business: { ...publicBiz(b), ownerEmail: b.owner_email, capacity: b.capacity, minNotice: b.min_notice, reminders: Boolean(b.reminders), noShowLimit: b.no_show_limit, weakPassword: Boolean(b.weak_password) } });
+  res.json({ ok: true, business: { ...publicBiz(b), ownerEmail: b.owner_email, capacity: b.capacity, minNotice: b.min_notice, reminders: Boolean(b.reminders), noShowLimit: b.no_show_limit, weakPassword: Boolean(b.weak_password) }, subscription: { ...accounts.subscription(b), ...payInfo() } });
 });
 
 // Push notifications for the owner's devices.
@@ -572,13 +577,148 @@ app.get('/api/admin/privacy/export', requireAdmin, (req, res) => {
   res.json({ isletme: req.biz.name, telefon: phone, ...privacy.lookup(req.biz.id, phone, true) });
 });
 
+// ---------- SaaS: self-service sign-up and the operator panel ----------
+const salesWhatsapp = () => { const wa = String(process.env.SALES_WHATSAPP || '').replace(/\D/g, '').replace(/^0/, '90'); return wa.length >= 11 ? wa : ''; };
+const PRICE = () => Number(process.env.PRICE_MONTHLY || 399);
+// How a shop pays (bank transfer); filled from .env so no bank detail lives in the code.
+function payInfo() {
+  return { price: PRICE(), iban: clean(process.env.PAY_IBAN, 40), payee: clean(process.env.PAY_NAME, 80), whatsapp: salesWhatsapp() };
+}
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Global brake on sign-ups on top of the per-IP limit, so a botnet cannot fill the database.
+let signupDay = '';
+let signupCount = 0;
+const SIGNUPS_PER_DAY = () => Number(process.env.SIGNUPS_PER_DAY || 50);
+
+app.get('/api/signup/slug', rateLimit('slug-check', 120, 15 * 60e3), (req, res) => {
+  const slug = accounts.slugify(clean(req.query.slug || req.query.name, 80));
+  const problem = accounts.slugProblem(slug);
+  res.json({ ok: true, slug, available: !problem, problem });
+});
+
+app.post('/api/signup', rateLimit('signup', 3, 60 * 60e3), (req, res) => {
+  const b = req.body || {};
+  if (b.website) return bad(res, 'Geçersiz istek'); // honeypot
+  const name = clean(b.name, 80);
+  const email = clean(b.email, 120).toLowerCase();
+  const phone = normalizePhone(b.phone);
+  const password = String(b.password || '').slice(0, 200);
+  const slug = accounts.slugify(clean(b.slug, 60) || name);
+  if (name.length < 3) return bad(res, 'İşletme adını yazın');
+  if (!EMAIL_RE.test(email)) return bad(res, 'Geçerli bir e-posta adresi yazın');
+  if (!phone) return bad(res, 'Geçerli bir cep telefonu yazın (5XX XXX XX XX)');
+  const slugIssue = accounts.slugProblem(slug);
+  if (slugIssue) return bad(res, slugIssue, 409);
+  const pwIssue = passwordProblem(password, [slug, name]);
+  if (pwIssue) return bad(res, pwIssue);
+  if (!b.terms) return bad(res, 'Kullanım şartlarını kabul etmelisiniz');
+  // One free trial per e-mail address.
+  if (db.prepare('SELECT 1 FROM businesses WHERE billing = 1 AND lower(owner_email) = ?').get(email)) {
+    return bad(res, 'Bu e-posta ile zaten bir işletme açılmış. Giriş yapın ya da "Şifremi unuttum"u kullanın.', 409);
+  }
+  const day = new Date().toISOString().slice(0, 10);
+  if (day !== signupDay) { signupDay = day; signupCount = 0; }
+  if (++signupCount > SIGNUPS_PER_DAY()) return bad(res, 'Bugün çok fazla kayıt oldu. Lütfen yarın tekrar deneyin ya da bize yazın.', 429);
+  let created;
+  try {
+    created = accounts.createBusiness({ name, slug, password, phone, whatsapp: phone, ownerEmail: email, trial: true });
+  } catch (e) {
+    if (e.userFacing || /UNIQUE/.test(e.message)) return bad(res, e.message.includes('UNIQUE') ? `"${slug}" adresi zaten kullanılıyor` : e.message, 409);
+    throw e;
+  }
+  const biz = byId.get(created.id);
+  console.log(`[kayıt] yeni işletme: ${biz.slug} (IP ${req.ip})`);
+  mail.welcome(biz, accounts.TRIAL_DAYS());
+  mail.operatorNotice(`Yeni kayıt: ${biz.name}`, `${biz.name} (/${biz.slug}) kaydoldu. Telefon: ${biz.phone}. Deneme ${accounts.TRIAL_DAYS()} gün.`);
+  issueSession(res, biz);
+  issueDevice(res, biz);
+  res.status(201).json({ ok: true, slug: biz.slug });
+});
+
+// Operator ("süper yönetici") panel. The password hash lives in data/super.json, written by
+// `npm run super-password`; no hash file means the panel is off.
+const SUPER_FILE = path.join(path.dirname(require('./db').DB_PATH), 'super.json');
+function superHash() {
+  try { return JSON.parse(fs.readFileSync(SUPER_FILE, 'utf8')).hash || ''; } catch { return ''; }
+}
+const SUPER_COOKIE = { ...COOKIE, path: '/api/super' };
+const SUPER_HOURS = 12;
+// The cookie is bound to the current hash, so setting a new password ends every operator session.
+const superSig = (exp, hash) => sign(`super.${exp}.${hash.slice(-16)}`);
+let superFails = 0;
+let superLockedUntil = 0;
+app.post('/api/super/login', rateLimit('super-login', 10, 15 * 60e3), (req, res) => {
+  const hash = superHash();
+  if (!hash) return bad(res, 'Yönetim paneli kapalı', 404);
+  if (superLockedUntil > Date.now()) return bad(res, 'Çok fazla hatalı deneme. Biraz sonra tekrar deneyin.', 429);
+  if (!verifyPassword(String(req.body?.password || '').slice(0, 200), hash)) {
+    if (++superFails % 5 === 0) {
+      superLockedUntil = Date.now() + 15 * 60e3;
+      console.warn(`[güvenlik] yönetim paneline ${superFails} hatalı giriş, 15 dk kilit (IP ${req.ip})`);
+    }
+    return bad(res, 'Şifre hatalı', 401);
+  }
+  superFails = 0;
+  const exp = Date.now() + SUPER_HOURS * 3600e3;
+  res.cookie('sup', `${exp}.${superSig(exp, hash)}`, { ...SUPER_COOKIE, maxAge: SUPER_HOURS * 3600e3 });
+  res.json({ ok: true });
+});
+function requireSuper(req, res, next) {
+  const hash = superHash();
+  const raw = (req.headers.cookie || '').split(';').map((c) => c.trim()).find((c) => c.startsWith('sup='));
+  if (!hash || !raw) return bad(res, 'Oturum gerekli', 401);
+  let val;
+  try { val = decodeURIComponent(raw.slice(4)); } catch { return bad(res, 'Oturum gerekli', 401); }
+  const [exp, sig] = val.split('.');
+  const expected = Buffer.from(superSig(Number(exp), hash));
+  const given = Buffer.from(String(sig || ''));
+  if (!(Number(exp) > Date.now()) || expected.length !== given.length || !crypto.timingSafeEqual(expected, given)) return bad(res, 'Oturum gerekli', 401);
+  next();
+}
+app.post('/api/super/logout', (req, res) => { res.clearCookie('sup', SUPER_COOKIE); res.json({ ok: true }); });
+app.get('/api/super/businesses', requireSuper, (req, res) => {
+  const since = addDays(nowLocal().date, -30);
+  const rows = db.prepare(`SELECT b.*, (SELECT COUNT(*) FROM appointments a WHERE a.business_id = b.id AND a.date >= ?) AS appts30,
+    (SELECT MAX(created_at) FROM appointments a WHERE a.business_id = b.id) AS last_appt FROM businesses b ORDER BY b.id DESC`).all(since);
+  res.json({ ok: true, price: PRICE(), businesses: rows.map((b) => ({
+    id: b.id, slug: b.slug, name: b.name, phone: b.phone, email: b.owner_email, createdAt: b.created_at, isDemo: Boolean(b.is_demo),
+    billing: Boolean(b.billing), paid: Boolean(b.paid), note: b.billing_note, appts30: b.appts30, lastAppt: b.last_appt,
+    ...accounts.subscription(b),
+  })) });
+});
+const superBiz = (req, res) => { const b = byId.get(Number(req.params.id)); if (!b) bad(res, 'İşletme bulunamadı', 404); return b; };
+app.post('/api/super/businesses/:id/extend', requireSuper, (req, res) => {
+  if (!superBiz(req, res)) return;
+  const days = Math.round(Number(req.body?.days));
+  if (!(days >= 1 && days <= 400)) return bad(res, 'Gün sayısı 1 ile 400 arasında olmalı');
+  const b = accounts.extend(Number(req.params.id), days);
+  console.log(`[yönetim] ${b.slug} +${days} gün → ${new Date(b.paid_until).toISOString().slice(0, 10)}`);
+  res.json({ ok: true, subscription: accounts.subscription(b) });
+});
+app.post('/api/super/businesses/:id/billing', requireSuper, (req, res) => {
+  const b = superBiz(req, res);
+  if (!b) return;
+  const managed = Boolean(req.body?.managed);
+  // Turning billing back on for a shop that never had a period starts it at "expired today".
+  db.prepare('UPDATE businesses SET billing = ?, paid_until = CASE WHEN ? = 0 AND paid_until = 0 THEN ? ELSE paid_until END WHERE id = ?')
+    .run(managed ? 0 : 1, managed ? 1 : 0, Date.now(), b.id);
+  console.log(`[yönetim] ${b.slug} ödeme takibi ${managed ? 'kapatıldı (süresiz)' : 'açıldı'}`);
+  res.json({ ok: true, subscription: accounts.subscription(byId.get(b.id)) });
+});
+app.post('/api/super/businesses/:id/note', requireSuper, (req, res) => {
+  const b = superBiz(req, res);
+  if (!b) return;
+  db.prepare('UPDATE businesses SET billing_note = ? WHERE id = ?').run(clean(req.body?.note, 300), b.id);
+  res.json({ ok: true });
+});
+
 // ---------- ops ----------
 app.get('/healthz', (req, res) => {
   db.prepare('SELECT 1').get();
   res.set('Cache-Control', 'no-store').json({ ok: true });
 });
 app.get('/robots.txt', (req, res) => {
-  res.type('text/plain').send(`User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /r/\nAllow: /\n`);
+  res.type('text/plain').send(`User-agent: *\nDisallow: /admin\nDisallow: /yonetim\nDisallow: /api/\nDisallow: /r/\nAllow: /\n`);
 });
 
 // ---------- pages ----------
@@ -586,9 +726,11 @@ const page = (f) => (req, res) => res.sendFile(path.join(__dirname, '..', 'publi
 app.get('/', page('landing.html'));
 // Contact number for the landing page's "try it" buttons (SALES_WHATSAPP in .env, e.g. 905xxxxxxxxx).
 app.get('/api/site', (req, res) => {
-  const wa = String(process.env.SALES_WHATSAPP || '').replace(/\D/g, '').replace(/^0/, '90');
-  res.json({ ok: true, whatsapp: wa.length >= 11 ? wa : '', demo: process.env.DEMO_SLUG || 'ornek-berber' });
+  res.json({ ok: true, whatsapp: salesWhatsapp(), demo: process.env.DEMO_SLUG || 'ornek-berber', price: PRICE(), trialDays: accounts.TRIAL_DAYS() });
 });
+app.get('/kayit', page('signup.html'));
+app.get('/yonetim', page('super.html'));
+app.get('/sartlar', page('sartlar.html'));
 app.get('/admin', page('admin.html'));
 app.get('/admin/afis', page('poster.html'));
 app.get('/r/:token', page('appointment.html'));

@@ -31,6 +31,21 @@ function every(ms, fn, name) {
   return setInterval(run, ms).unref();
 }
 
+/** "Your trial/subscription ends in N days" mail, once per paid period, 3 days before the end. */
+function sendExpiryNotices(now = Date.now()) {
+  const { subscription, DAY } = require('./accounts');
+  const mail = require('./mail');
+  const pay = { price: Number(process.env.PRICE_MONTHLY || 399), iban: String(process.env.PAY_IBAN || '').trim().slice(0, 40), payee: String(process.env.PAY_NAME || '').trim().slice(0, 80),
+    whatsapp: String(process.env.SALES_WHATSAPP || '').replace(/\D/g, '').replace(/^0/, '90') };
+  const due = db.prepare(`SELECT * FROM businesses WHERE billing = 1 AND is_demo = 0 AND owner_email != ''
+    AND paid_until > ? AND paid_until <= ? AND expiry_notice != paid_until`).all(now, now + 3 * DAY);
+  for (const b of due) {
+    db.prepare('UPDATE businesses SET expiry_notice = paid_until WHERE id = ?').run(b.id);
+    mail.trialEnding(b, subscription(b, now), pay);
+  }
+  return due.length;
+}
+
 let lastBackupDay = '';
 function start() {
   const { sendDueReminders } = require('./reminders');
@@ -44,6 +59,11 @@ function start() {
     } catch (e) { console.error('[hatırlatma] hata:', e.message); } finally { busy = false; }
   }, 5 * 60e3).unref();
 
+  every(60 * 60e3, () => {
+    const n = sendExpiryNotices();
+    if (n) console.log(`[abonelik] ${n} işletmeye süre bitiyor e-postası gönderildi`);
+  }, 'abonelik');
+
   // Check every 10 minutes; take one backup per calendar day.
   every(10 * 60e3, () => {
     const day = new Date().toISOString().slice(0, 10);
@@ -55,4 +75,4 @@ function start() {
   }, 'yedek');
 }
 
-module.exports = { start, backupNow, every, BACKUP_DIR };
+module.exports = { start, backupNow, every, sendExpiryNotices, BACKUP_DIR };

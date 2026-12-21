@@ -21,14 +21,14 @@ const FROM = process.env.MAIL_FROM || process.env.SMTP_USER || 'randevu@localhos
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function layout(biz, title, body) {
+function layout(biz, title, body, footer) {
   return `<!doctype html><html><body style="margin:0;background:#f4f1ec;font-family:Arial,Helvetica,sans-serif;color:#1c1c1c">
 <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px">
 <table width="100%" style="max-width:520px;background:#fff;border-radius:14px;overflow:hidden">
 <tr><td style="background:#16181d;color:#fff;padding:20px 24px;font-size:18px;font-weight:bold">${esc(biz.name)}</td></tr>
 <tr><td style="padding:24px"><h2 style="margin:0 0 12px;font-size:20px">${esc(title)}</h2>${body}</td></tr>
-<tr><td style="padding:14px 24px;background:#faf8f5;color:#777;font-size:12px">${esc(biz.address)} · ${esc(biz.phone)}<br>
-Bu e-posta randevunuzla ilgili bilgilendirme amacıyla gönderilmiştir. <a href="${BASE_URL}/${biz.slug}/kvkk" style="color:#777">KVKK Aydınlatma Metni</a></td></tr>
+<tr><td style="padding:14px 24px;background:#faf8f5;color:#777;font-size:12px">${footer ?? `${esc(biz.address)} · ${esc(biz.phone)}<br>
+Bu e-posta randevunuzla ilgili bilgilendirme amacıyla gönderilmiştir. <a href="${BASE_URL}/${biz.slug}/kvkk" style="color:#777">KVKK Aydınlatma Metni</a>`}</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
@@ -151,4 +151,49 @@ ${btn(link, 'Yeni şifre belirle')}
   });
 });
 
-module.exports = { reminder, bookingConfirmed, bookingCancelled, reviewRequest, passwordReset, BASE_URL, OUTBOX };
+// ---------- platform mails (sign-up, subscription) ----------
+const PLATFORM = { name: 'Berber Randevu', address: '', phone: '', slug: '' };
+function platformLayout(title, body) {
+  return layout(PLATFORM, title, body, `Berberler için online randevu · ${esc(BASE_URL.replace(/^https?:\/\//, ''))}`);
+}
+
+const welcome = safe(async (biz, trialDays) => {
+  if (!biz.owner_email) return;
+  await send(PLATFORM, {
+    to: biz.owner_email,
+    subject: `Hoş geldiniz – ${biz.name} randevu sayfanız hazır`,
+    html: platformLayout('Randevu sayfanız hazır 💈', `<p>Merhaba, <b>${esc(biz.name)}</b> için online randevu sayfanız açıldı.
+<b>${trialDays} gün</b> boyunca her şey ücretsiz.</p>
+<p>Müşterilerinize vereceğiniz link:<br><a href="${BASE_URL}/${biz.slug}"><b>${esc(BASE_URL.replace(/^https?:\/\//, ''))}/${esc(biz.slug)}</b></a></p>
+<p><b>Şimdi yapmanız gerekenler:</b></p>
+<ol style="padding-left:18px;line-height:1.6"><li>Panelde hizmetlerinizi ve fiyatlarınızı düzenleyin.</li><li>Çalışma saatlerinizi ve adresinizi girin.</li>
+<li>Logonuzu ve birkaç fotoğraf yükleyin.</li><li>Linki Instagram profilinize koyun, QR afişini aynaya asın.</li></ol>
+<p style="font-size:13px;color:#555">Panele giriş: işletme adresiniz <b>${esc(biz.slug)}</b> ve kayıtta belirlediğiniz şifre.</p>
+${btn(`${BASE_URL}/admin`, 'Panele git', '#16181d')}`),
+  });
+});
+
+const trialEnding = safe(async (biz, sub, pay) => {
+  if (!biz.owner_email) return;
+  const what = sub.state === 'trial' ? 'Ücretsiz deneme süreniz' : 'Aboneliğiniz';
+  const howTo = pay.iban
+    ? `<p>Devam etmek için aylık <b>${pay.price} ₺</b> tutarını şu hesaba havale/EFT ile gönderin, açıklamaya <b>${esc(biz.slug)}</b> yazın:<br>
+<b>${esc(pay.payee)}</b><br><span style="font-family:monospace">${esc(pay.iban)}</span></p>`
+    : `<p>Devam etmek için aylık ücret <b>${pay.price} ₺</b>. Ödeme bilgisi için bize yazın${pay.whatsapp ? `: <a href="https://wa.me/${pay.whatsapp}">WhatsApp</a>` : ''}.</p>`;
+  await send(PLATFORM, {
+    to: biz.owner_email,
+    subject: `${what} ${sub.daysLeft} gün içinde bitiyor – ${biz.name}`,
+    html: platformLayout(`${what} bitiyor`, `<p><b>${esc(biz.name)}</b> için ${what.toLocaleLowerCase('tr')} <b>${sub.daysLeft} gün</b> içinde bitiyor.
+Süre dolduktan birkaç gün sonra müşterileriniz online randevu alamaz; kayıtlarınız silinmez.</p>${howTo}
+${btn(`${BASE_URL}/admin`, 'Panele git', '#16181d')}`),
+  });
+});
+
+/** Short note to the operator (OPERATOR_EMAIL, or the SMTP account itself). */
+const operatorNotice = safe(async (subject, text) => {
+  const to = process.env.OPERATOR_EMAIL || process.env.SMTP_USER;
+  if (!to) return;
+  await send(PLATFORM, { to, subject, text });
+});
+
+module.exports = { reminder, bookingConfirmed, bookingCancelled, reviewRequest, passwordReset, welcome, trialEnding, operatorNotice, BASE_URL, OUTBOX };

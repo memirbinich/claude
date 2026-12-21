@@ -131,6 +131,13 @@ db.exec(`CREATE TABLE IF NOT EXISTS push_subs (
   auth        TEXT NOT NULL,
   created_at  TEXT NOT NULL DEFAULT (datetime('now'))
 )`);
+// Subscriptions (self-service sign-ups). billing = 0: shop set up by hand, never expires.
+// billing = 1: open until paid_until (ms) plus a short grace period; paid = 1 once a payment came in.
+addColumn('businesses', 'billing', 'INTEGER NOT NULL DEFAULT 0');
+addColumn('businesses', 'paid', 'INTEGER NOT NULL DEFAULT 0');
+addColumn('businesses', 'paid_until', 'INTEGER NOT NULL DEFAULT 0');
+addColumn('businesses', 'expiry_notice', 'INTEGER NOT NULL DEFAULT 0'); // paid_until value the "ending soon" mail was sent for
+addColumn('businesses', 'billing_note', "TEXT DEFAULT ''");
 db.exec(`CREATE TABLE IF NOT EXISTS photos (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,

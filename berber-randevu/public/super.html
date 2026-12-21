@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Yönetim</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="/icons/icon-192.png">
+</head>
+<body>
+  <main id="login" class="wrap hidden" style="padding-top:60px">
+    <div class="card">
+      <h1 style="font-size:20px">🛠️ Yönetim</h1>
+      <form id="loginForm">
+        <label for="pw">Yönetim şifresi</label>
+        <input class="input" id="pw" type="password" autocomplete="current-password" required>
+        <div id="err"></div>
+        <button class="btn block" style="margin-top:16px">Giriş</button>
+      </form>
+    </div>
+  </main>
+  <main id="app" class="wrap wide hidden" style="padding-top:14px;padding-bottom:40px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <h1 style="font-size:20px">🛠️ İşletmeler</h1>
+      <button class="btn sm ghost" id="logout">Çıkış</button>
+    </div>
+    <div class="stats" id="sum"></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">
+      <button class="btn sm ghost f on" data-f="all">Hepsi</button>
+      <button class="btn sm ghost f" data-f="due">Ödeme bekleyen</button>
+      <button class="btn sm ghost f" data-f="trial">Denemede</button>
+      <button class="btn sm ghost f" data-f="active">Ödeyen</button>
+      <button class="btn sm ghost f" data-f="managed">Süresiz</button>
+    </div>
+    <div id="list"></div>
+  </main>
+  <script src="/common.js"></script>
+  <script src="/super.js"></script>
+</body>
+</html>
