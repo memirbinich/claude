@@ -1,0 +1,38 @@
+[
+ {
+  "id": "sirin",
+  "name": "Şirin Cafe",
+  "area": "Balçova",
+  "addr": "Ata Caddesi, Balçova"
+ },
+ {
+  "id": "kahvekutusu",
+  "name": "Kahve Kutusu",
+  "area": "Balçova",
+  "addr": "Mithatpaşa Cad. No:46, Balçova"
+ },
+ {
+  "id": "bisquitte",
+  "name": "Kafe Bisquitte",
+  "area": "Balçova",
+  "addr": "Mithatpaşa Cad. No:26–28, Balçova"
+ },
+ {
+  "id": "rezine",
+  "name": "Cafe Rezine",
+  "area": "Bornova",
+  "addr": "Süvari Cd. No:14B, Bornova"
+ },
+ {
+  "id": "vibe",
+  "name": "Vibe Coffee Co",
+  "area": "Bornova",
+  "addr": "Bornova, İzmir"
+ },
+ {
+  "id": "doors",
+  "name": "The Doors Coffee",
+  "area": "Bornova",
+  "addr": "Süvari Caddesi No:23, Bornova"
+ }
+]
