@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Takip</title>
-<meta name="claude:search" content="Kişisel beslenme, uyku ve antrenman takip uygulaması. Günlük kalori ve makro çubukları, gramla ya da fotoğrafla yemek girişi, uyku süresi, set-tekrar-ağırlık kaydı, kilo, supplement ve kafein sayacı ile haftalık özet. Telefon için büyük butonlu, sade bir günlük takip aracı.">
+<meta name="claude:search" content="Kişisel beslenme, uyku ve antrenman takip uygulaması. Günlük kalori ve makro çubukları, gramla ya da fotoğrafla yemek girişi, uyku süresi, set-tekrar-ağırlık kaydı, adım, kilo, supplement ve kafein sayacı ile haftalık özet. Telefon için büyük butonlu, sade bir günlük takip aracı.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -27,7 +27,7 @@ h3{font-size:16px;font-weight:600;margin:0 0 6px}
 .top{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
 .top .d{flex:1;text-align:center;font-weight:600;font-size:17px;background:none;border:0;color:var(--ink);min-height:44px;cursor:pointer;font-family:inherit}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;min-height:58px;border:0;background:none;color:var(--mute);font:500 13px Geist,system-ui,sans-serif;cursor:pointer;border-top:3px solid transparent}
+nav button{flex:1;min-height:58px;border:0;background:none;color:var(--mute);font:500 12px Geist,system-ui,sans-serif;cursor:pointer;border-top:3px solid transparent;padding:0 2px}
 nav button.on{color:var(--ink);border-top-color:var(--acc);font-weight:700}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>.g{flex:1}
@@ -317,7 +317,7 @@ const C = { db: null, uid: null, sample: null, canImg: false, root: null, days: 
 hot?.snapshot(() => ({ tab: S.tab, date: S.date, foodMode: S.foodMode, review: S.review, meal: S.meal,
   foodText: $("#ft")?.value ?? S.foodText }));
 
-const day = d => C.days.get(d) || { date: d, food: [], sets: [], stim: [], supp: [], sleep: null, weight: null };
+const day = d => C.days.get(d) || { date: d, food: [], sets: [], stim: [], supp: [], sleep: null, weight: null, steps: null };
 let wq = Promise.resolve();
 function mutateDay(d, fn) {
   if (!C.loaded) { toast("Veriler henüz yüklenmedi"); return Promise.resolve(); }
@@ -457,6 +457,7 @@ function rOzet(v) {
   const fd = week.map(d => day(d).food).filter(f => f.length).map(tot);
   const sl = week.map(d => day(d).sleep?.minutes).filter(x => x != null);
   const wo = week.filter(d => day(d).sets.length);
+  const stp = week.map(d => day(d).steps).filter(x => x != null);
   const ws = weightStats(t);
   const nights = Array.from({ length: 7 }, (_, i) => {
     const d = addDays(t, i - 7), st = [...day(d).stim].sort((a, b) => a.time.localeCompare(b.time)), s = day(addDays(d, 1)).sleep;
@@ -484,6 +485,8 @@ function rOzet(v) {
     <div class="row"><span class="g">Antrenman</span><b>${dn.length ? esc(dn.join(", ")) : "—"}</b></div>
     ${D.sets.length ? `<div class="mute sm">${new Set(D.sets.map(s => s.ex_id)).size} hareket · ${D.sets.length} set</div>` : ""}
     <div class="sep"></div>
+    <div class="row"><span class="g">Adım</span><b class="num">${D.steps != null ? n0(D.steps) : "—"}</b></div>
+    <div class="sep"></div>
     <div class="row"><span class="g">Kilo</span><b class="num">${D.weight != null ? n1(D.weight) + " kg" : "—"}</b></div>
     <div class="sep"></div>
     <div class="row"><span class="g">Supplement</span><b>${supp.filter(x => x.on).length}/${supp.length}</b></div>
@@ -498,6 +501,7 @@ function rOzet(v) {
       <div class="st"><div class="v num">${n0(avg(fd.map(x => x.protein)))} g</div><div class="k">ort. protein</div></div>
       <div class="st"><div class="v num">${sl.length ? hm(avg(sl)) : "–"}</div><div class="k">ort. uyku (${sl.length} gece)</div></div>
       <div class="st"><div class="v num">${wo.length}</div><div class="k">antrenman</div></div>
+      <div class="st"><div class="v num">${n0(avg(stp))}</div><div class="k">ort. adım (${stp.length} gün)</div></div>
     </div>
     <div class="sep"></div><h3>Kilo trendi</h3>
     <div class="row"><span class="g">7 günlük ort.</span><b class="num">${ws.avg7 != null ? n1(ws.avg7) + " kg" : "–"}</b></div>
@@ -869,6 +873,12 @@ function rGunluk(v) {
     <div class="g2" style="margin-top:10px"><div class="st"><div class="v num">${ws.avg7 != null ? n1(ws.avg7) : "–"}</div><div class="k">7 gün ort. (${ws.n7} kayıt)</div></div>
     <div class="st"><div class="v num">${ws.change != null ? sgn(ws.change, "", 2) : "–"}</div><div class="k">haftalık değişim (kg)</div></div></div>
     ${lineChart(l30.map(d => ({ l: fmtD(d, false), v: day(d).weight ?? null, tip: `${fmtD(d)}: ${day(d).weight != null ? n1(day(d).weight) + " kg" : "kayıt yok"}` })), { fmt: n1 })}</div>
+  <div class="card"><h2>Adım</h2>
+    <div class="row"><input class="g" id="stp" inputmode="numeric" placeholder="Sağlık'taki adım sayısı" aria-label="Adım" value="${D.steps != null ? D.steps : ""}">
+    <button class="b p" id="stps">Kaydet</button>${D.steps != null ? `<button class="b x" id="stpd">Sil</button>` : ""}</div>
+    <div class="mute sm" style="margin-top:6px">Kestirmeden kopyaladıysan kutuya basılı tutup Yapıştır de. Gün içinde tekrar kaydedersen üzerine yazar.</div>
+    ${barChart(Array.from({ length: 7 }, (_, i) => addDays(S.date, i - 6)).map(d => ({ l: sd(d), v: day(d).steps ?? null, tip: `${fmtD(d)}: ${day(d).steps != null ? n0(day(d).steps) + " adım" : "kayıt yok"}` })), { fmt: x => x >= 1000 ? n1(x / 1000) + "b" : n0(x) })}
+  </div>
   <div class="card"><h2>Supplement</h2><div class="tg">${C.settings.supplements.map(n => `<button class="tgb ${D.supp.includes(n) ? "on" : ""}" data-sp="${esc(n)}">${D.supp.includes(n) ? "✓ " : ""}${esc(n)}</button>`).join("")}</div></div>
   <div class="card"><h2>Kahve · Enerji · Nikotin</h2>
     <div class="f"><label for="stt">Saat ${isT ? "(boş = şimdi)" : ""}</label><input type="time" id="stt" value="${isT ? "" : "12:00"}"></div>
@@ -877,6 +887,8 @@ function rGunluk(v) {
     ${stim.map(x => `<div class="set"><span class="num">${esc(x.time)} <span class="mute">${esc(STIM[x.kind] || x.kind)}</span></span><button class="b s x" data-sx="${esc(x.id)}">Sil</button></div>`).join("")}</div>`;
   $("#kgs", v).addEventListener("click", () => { const kg = num($("#kg", v).value); if (kg < 20 || kg > 400) { toast("Geçerli bir kilo gir"); return; } mutateDay(S.date, d => { d.weight = kg; }).then(() => toast("Kaydedildi")); });
   const kd = $("#kgd", v); if (kd) arm(kd, () => mutateDay(S.date, d => { d.weight = null; }));
+  $("#stps", v).addEventListener("click", () => { const n = Math.round(num(String($("#stp", v).value).replace(/[^\d]/g, ""))); if (!n || n > 200000) { toast("Geçerli bir adım sayısı gir"); return; } mutateDay(S.date, d => { d.steps = n; }).then(() => toast(`${n0(n)} adım kaydedildi`)); });
+  const sdl = $("#stpd", v); if (sdl) arm(sdl, () => mutateDay(S.date, d => { d.steps = null; }));
   $$("[data-sp]", v).forEach(b => b.addEventListener("click", () => mutateDay(S.date, d => { const n = b.dataset.sp; d.supp = d.supp.includes(n) ? d.supp.filter(x => x !== n) : [...d.supp, n]; })));
   $$("[data-st]", v).forEach(b => b.addEventListener("click", () => { const t = $("#stt", v).value || (isT ? nowHM() : "12:00");
     mutateDay(S.date, d => d.stim.push({ id: rid(), time: t, kind: b.dataset.st })).then(() => toast(`${STIM[b.dataset.st]} ${t} eklendi`)); }));
