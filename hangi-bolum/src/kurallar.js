@@ -4,7 +4,7 @@
 // seviye: 3 = 112'yi ara, 2 = bugün acil servis, 1 = 1-2 gün içinde muayene, 0 = planlı randevu
 // evet/hayır sorusunda "Emin değilim" cevabı, sorunun seviyesinin bir altı sayılır.
 
-export const SURUM = '0.3-taslak';
+export const SURUM = '0.4-taslak';
 
 export const SEVIYELER = [
   { ad: 'Planlı randevu al', kisa: 'Planlı randevu', aciklama: 'Verdiğin cevaplarda acil bir işaret çıkmadı. Uygun ilk randevuyu alabilirsin.' },

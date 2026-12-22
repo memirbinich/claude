@@ -1,6 +1,5 @@
 // KAN TAHLİLİ YORUMU. Kural: belgesi olmayan sınır değer bu dosyaya giremez (test/tahlil.test.js denetler).
 // Sınır yoksa uygulama yorum yapmaz, kullanıcının raporundaki referans aralığını ister.
-import { sadelestir } from './metin.js';
 
 export const BELGELER = {
   bakanlik: { ad: 'Sağlık Bakanlığı, Akılcı Laboratuvar Kullanımı: Karar Sınırı, Kritik Değer', url: 'https://dosyamerkez.saglik.gov.tr/Eklenti/15143,karar-siniri-esik-deger-kriek42009846pdf.pdf?0=' },
@@ -11,14 +10,14 @@ const nlm = (s) => `https://medlineplus.gov/lab-tests/${s}/`;
 const s = (deger, belge) => ({ deger, belge });
 const k = (ad, seviye, yon, belge) => ({ ad, seviye, yon, belge });
 const MG = [{ ad: 'mg/dL', c: 1 }];
-const BIN = [{ ad: '10³/µL', c: 1, es: /10\s*[\^*]?\s*[³39]|x10|k\/u|bin/ }, { ad: '/µL', c: 0.001, es: /^\/?\s*(µl|ul|mm)/ }];
+const BIN = [{ ad: '10³/µL', c: 1, es: /10\s*[\^*]?\s*[³39]|x10|k\/u|bin/ }, { ad: '/µL', c: 0.001, es: /^\/?\s*(µl|ul|mm|cmm)/ }];
 const MMOL = [{ ad: 'mmol/L', c: 1, es: /mmol|meq/ }];
 const gebe = (p) => p.gebe === 'evet';
 
 // kritik.alt / kritik.ust: bu değer ve ötesi kritiktir. haric: sınırın kendisi dahil değil (belgede < veya >).
 // makul: yazım veya birim hatasını yakalayan teknik sınır, tıbbi anlamı yoktur.
 export const TESTLER = [
-  { id: 'hb', ad: 'Hemoglobin (HGB)', desen: /^(hemoglobin|hgb|hb)\b(?! a1c)/, birimler: [{ ad: 'g/dL', c: 1 }, { ad: 'g/L', c: 0.1, es: /^g\/l/ }], makul: [2, 28], bolum: 'dahiliye', nlm: 'hemoglobin-test',
+  { id: 'hb', ad: 'Hemoglobin (HGB)', desen: /^(ha?emoglobin|hgb|hb)\b(?! a1c)/, birimler: [{ ad: 'g/dL', c: 1 }, { ad: 'g/L', c: 0.1, es: /^g\/l/ }], makul: [2, 28], bolum: 'dahiliye', nlm: 'hemoglobin-test',
     kritik: { alt: s(6, 'bakanlik'), ust: s(20, 'bakanlik') },
     karar(v, p) {
       const [normal, hafif, orta] = gebe(p) ? [11, 10, 7] : [p.cinsiyet === 'kadin' ? 12 : 13, 11, 8];
@@ -107,6 +106,9 @@ export const sayi = (x) => {
 };
 const cevir = (birim, v) => (birim.f ? birim.f(v) : Math.round(v * birim.c * 1e6) / 1e6);
 
+/** Satırın, testin ilk birimindeki sayısal karşılığı. */
+export const temelDeger = (satir) => cevir(testBul(satir.test).birimler[satir.birim ?? 0], sayi(satir.deger));
+
 /** satir: { test, deger, birim (sıra no), alt, ust } — hepsi kullanıcının yazdığı metin. */
 export function satirYorumla(satir, profil) {
   const t = testBul(satir.test);
@@ -166,31 +168,4 @@ export function tahlilDegerlendir(satirlar, profil) {
   const eksik = sonuclar.filter((x) => x.durum === 'hata' || x.durum === 'belirsiz').length;
   const sira = { kritik: 0, disinda: 1, hata: 2, belirsiz: 3, icinde: 4 };
   return { seviye, hukum: anahtar, baslik, aciklama, eksik, sonuclar: sonuclar.sort((a, b) => b.seviye - a.seviye || sira[a.durum] - sira[b.durum]) };
-}
-
-const SAYI = '\\d+(?:[.,]\\d+)*';
-/** Rapordan yapıştırılan metni satırlara çevirir. Kullanıcı sonucu her zaman görüp düzeltir. */
-export function raporuOku(metin) {
-  const bulunan = [];
-  for (const ham of metin.split(/\n+/)) {
-    const sade = sadelestir(ham);
-    const t = TESTLER.find((x) => x.desen.test(sade));
-    if (!t || bulunan.some((b) => b.test === t.id) || (t.id === 'notrofil' && ham.includes('%'))) continue;
-    // Test adındaki rakamlar (B12, HbA1c, 25-OH) değer sanılmasın.
-    let g = ham.toLocaleLowerCase('tr').replace(/hba?1c|a1c|b\s?-?12|25\s*-?\s*\(?(oh|hidroksi)\)?|d3|10\s*[\^*x]?\s*[³39]\s*\/|x\s*10\S*/g, (m) => (/^(x|10)/.test(m) ? ' BIN/' : ' '));
-    let alt = ''; let ust = '';
-    g = g.replace(new RegExp(`(${SAYI})\\s*[-–]\\s*(${SAYI})`), (_, a, b) => { alt = a; ust = b; return ' '; });
-    if (!ust) g = g.replace(new RegExp(`[<≤]\\s*(${SAYI})`), (_, b) => { ust = b; return ' '; });
-    if (!ust && !alt) g = g.replace(new RegExp(`[>≥]\\s*(${SAYI})`), (_, a) => { alt = a; return ' '; });
-    const deger = g.match(new RegExp(SAYI))?.[0];
-    if (!deger) continue;
-    const birimYazi = g.slice(g.indexOf(deger) + deger.length).trim();
-    let birim = /BIN/.test(birimYazi) ? 0 : t.birimler.findIndex((b) => b.es?.test(birimYazi.replace(/^[^a-zµ/%]+/, '')));
-    if (t.id === 'ure' && /\bbun\b|azot/.test(sade)) birim = 1;
-    if (birim < 0) birim = 0;
-    // 7.500 /µL gibi binlik ayraçlar
-    const binlik = (x) => (t.birimler === BIN && birim === 1 ? x.replace(/[.,](?=\d{3}\b)/g, '') : x).replace('.', ',');
-    bulunan.push({ test: t.id, deger: binlik(deger), birim, alt: binlik(alt), ust: binlik(ust) });
-  }
-  return bulunan;
 }

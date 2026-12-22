@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TESTLER, BELGELER, satirYorumla, tahlilDegerlendir, raporuOku } from '../src/tahlil.js';
+import { TESTLER, BELGELER, satirYorumla, tahlilDegerlendir } from '../src/tahlil.js';
+import { raporuOku } from '../src/rapor.js';
 const E = { yas: 40, cinsiyet: 'erkek', kronik: [] }; const K = { yas: 30, cinsiyet: 'kadin', gebe: 'hayir', kronik: [] };
 const y = (test, deger, p = E, ek = {}) => satirYorumla({ test, deger: String(deger).replace('.', ','), birim: 0, ...ek }, p);
 

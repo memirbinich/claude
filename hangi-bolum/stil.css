@@ -96,3 +96,14 @@ select{font:inherit;color:inherit;width:100%;min-height:50px;border:2px solid va
 .kaynak{font-size:14px;color:var(--soluk)}a{color:var(--vurgu)}.kaynak a{overflow-wrap:anywhere}
 summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 @media(max-width:560px){.satir{grid-template-columns:1fr 1fr}.satir .g2{grid-column:1/-1}.satir label:nth-of-type(4){grid-column:1}.satir .sil{grid-column:1/-1;grid-row:auto}}
+
+.dosya{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative}.dosya input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
+.dosya:focus-within{outline:3px solid var(--vurgu);outline-offset:3px}
+#pdfdurum:empty{display:none}#pdfdurum{margin:14px 0 0}
+.okundu{grid-column:1/-1}.okundu p{margin:0 0 6px;font-size:15px;color:var(--soluk);overflow-wrap:anywhere}
+.satir .okundu label{display:flex;align-items:center;gap:12px;min-height:48px;font-size:17px;font-weight:600;color:inherit;cursor:pointer}.satir .okundu input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--mavi)}
+.okundu .dikkatyazi{border:2px solid var(--sari);border-radius:8px;padding:10px 14px;color:var(--ink)}
+.atlanan{border-top:1.5px solid var(--cizgi);margin-bottom:20px}.atlanan li{overflow-wrap:anywhere}
+.tarihler{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:24px}input[type=date]{display:block;font:inherit;color:inherit;min-height:50px;margin-top:8px;border:2px solid var(--cizgi);border-radius:8px;background:var(--bg);padding:10px 12px}
+.kars{border-collapse:collapse;width:100%;margin:22px 0}.kars th,.kars td{text-align:left;vertical-align:top;padding:12px 8px 12px 0;border-bottom:1.5px solid var(--cizgi)}.kars td,.kars thead th+th{text-align:right}.kars td b{font-size:20px;font-variant-numeric:tabular-nums}.kars small{color:var(--soluk);font-weight:400}
+.giris .hata{color:#8a0d18}.atlanan summary::before{content:"+";font-size:22px;margin-right:10px}.atlanan[open] summary::before{content:"−"}

@@ -19,9 +19,10 @@ Kural tabanlı acil taraması, 112 yönlendirmesi, hedefli sorular, hekime hazı
 - [ ] TİTCK'dan tıbbi cihaz görüşü iste (mevzuat listesindeki ilk engel)
 
 ### 2. Tahlil dosyası
-- [ ] PDF yükleme, cihaz üzerinde metin okuma. Çıkan her değer kullanıcı onayından geçer
-- [ ] Fotoğraf okuma ancak yanlış okuma oranı ölçüldükten sonra
-- [ ] Eski ve yeni sonucu karşılaştırma: yalnızca aynı test ve uyumlu birim
+- [x] PDF yükleme, cihaz üzerinde metin okuma. Çıkan her değer kullanıcı onayından geçer
+- [x] Fotoğraf okumanın yanlış okuma oranı ölçüldü. Sonuç yetersiz olduğu için **açılmadı** (ölçüm README'de)
+- [x] Eski ve yeni sonucu karşılaştırma: yalnızca aynı test ve uyumlu birim, farklı laboratuvarda fark hesaplanmaz
+- [ ] Gerçek Türkçe raporlarla ölçüm: e-Nabız ve en az beş hastane biçimi, sahibinin izniyle ve kimliği silinmiş
 
 ### 3. Hesap ve sağlık geçmişi (KVKK çalışması bitmeden başlanmaz)
 - [ ] Zaman çizelgesi, ilaç ve alerji listesi; her kaydın kaynağı ve onay durumu

@@ -1,4 +1,4 @@
-# Hekim inceleme dokümanı (kural seti 0.3-taslak)
+# Hekim inceleme dokümanı (kural seti 0.4-taslak)
 
 Bu dosya koddan üretilir, elle düzenleme: `npm run hekim`.
 

@@ -1,6 +1,6 @@
 # Hangi Bölüm (çalışma adı)
 
-Kullanıcı kan tahlilini yapıştırır; tehlikeli sınırda olan değerleri kaynağıyla görür. Ya da şikâyetini yazar, birkaç soruyu cevaplar; ne kadar acil olduğunu, hangi bölüme gidebileceğini ve hekime göstereceği özeti alır. Tanı koymaz, ilaç önermez.
+Kullanıcı kan tahlilinin PDF'ini seçer ya da sonuçları yapıştırır; tehlikeli sınırda olan değerleri kaynağıyla görür. Ya da şikâyetini yazar, birkaç soruyu cevaplar; ne kadar acil olduğunu, hangi bölüme gidebileceğini ve hekime göstereceği özeti alır. Tanı koymaz, ilaç önermez.
 
 > **Durum: deneme sürümü.** Tıbbi kurallar taslaktır ve hekim onayından geçmemiştir. Onaydan önce gerçek kullanıcıya açılmamalı.
 
@@ -13,14 +13,18 @@ Kullanıcı kan tahlilini yapıştırır; tehlikeli sınırda olan değerleri ka
     npm run senaryo # SENARYOLAR.md dosyasını test senaryolarından üretir
     npm run hekim  # HEKIM-INCELEME.md dosyasını kurallardan üretir
 
-Derleme adımı ve bağımlılık yoktur.
+    npm run pdf    # PDF okuma sınavı (Playwright gerekir)
+
+Derleme adımı yoktur. Tek bağımlılık, projeye kopyalanmış pdf.js'tir (`vendor/pdfjs`, Apache-2.0); yalnızca PDF seçilince yüklenir.
 
 ## Yapı
 
 | Dosya | Görev |
 |---|---|
 | `src/kurallar.js` | Tıbbi içerik: şikâyetler, sorular, aciliyetler, bölümler |
-| `src/tahlil.js` | Kan tahlili: belgeli sınırlar, birim çevirme, rapor okuma, yorum |
+| `src/tahlil.js` | Kan tahlili: belgeli sınırlar, birim çevirme, yorum |
+| `src/rapor.js`, `src/pdf.js` | Yapıştırılan metinden ve PDF tablosundan satır okuma |
+| `src/karsilastir.js` | Eski ve yeni sonucu yan yana koyma |
 | `src/kaynaklar.js` | Her aciliyet kuralının kaynağı ve alıntısı |
 | `src/metin.js` | Türkçe serbest metni şikâyete ve tehlike işaretine çevirir |
 | `src/motor.js` | Aciliyet ve bölüm kararı, hekim özeti |
@@ -52,7 +56,32 @@ Senaryolar: 12 mahkeme kararı, 10 ders kitabı durumu ve 3 ilaç mesajı, hepsi
 
 Metin anlama: sentetik Türkçe şikâyetler, ayrılmış 58 cümle. Anlaşılan %93,1'den %100'e, ilk bölümü doğru %62,1'den %65,5'e.
 
-Sınırlar: veri gerçek hasta değil. Hastalık verisini sorularımıza biz eşledik ve yeni sorular için eşleme de genişledi. Bu sonuç klinik doğrulama sayılmaz.
+### Rapor okuma
+
+Sentetik raporlar, 12 sayfa düzeni, gerçek PDF'e basılıp uygulamanın okuyucusuyla okundu (`npm run pdf`, düzen başına 20 rapor, tohum 31):
+
+| | Değer |
+|---|---|
+| Rapordaki test | 4.631 |
+| Doğru okunan | 4.629 |
+| Eksik kalan | 2 |
+| Yanlış okunan | 0 |
+
+Düzenleri biz yazdık ve okuyucuyu onlara bakarak düzelttik; bu sayı gerçek raporlardaki başarı değildir. İki Hint laboratuvarının yayımladığı İngilizce örnek raporda okunan değerlerin hepsi rapordakiyle aynı çıktı; bazı İngilizce adlı testler tanınmadı. Bu dosyalar da iki okuma hatasını düzeltirken kullanıldı. **Gerçek Türkçe raporla ölçüm yapılmadı.**
+
+Fotoğraf okuma (tesseract.js, Türkçe; `araclar/foto-sinavi.mjs`, koşul başına 12 sentetik rapor):
+
+| Görüntü | Test | Doğru | Eksik | Uyarısız yanlış |
+|---|---|---|---|---|
+| Temiz ekran görüntüsü | 226 | 125 | 100 | 1 (77 yerine 7) |
+| Hafif eğik ve bulanık | 235 | 138 | 96 | 1 (7,4 yerine 74) |
+| Kötü çekim | 226 | 0 | 226 | 0 |
+
+Bu yüzden fotoğraf okuma uygulamada yok.
+
+### Sınırlar
+
+Veri gerçek hasta değil. Hastalık verisini sorularımıza biz eşledik ve yeni sorular için eşleme de genişledi. Bu sonuç klinik doğrulama sayılmaz.
 
 ## Yayından önce
 

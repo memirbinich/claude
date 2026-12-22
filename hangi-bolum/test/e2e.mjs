@@ -27,6 +27,7 @@ const cek = async (p, ad) => {
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${ad}: yana taşma`);
   if (process.env.EKRAN) await p.screenshot({ path: `${process.env.EKRAN}/${ad}.png`, fullPage: true });
 };
+const onayla = async (p) => { for (const k of await p.locator('[data-onay]').all()) await k.check(); };
 const yaz = async (p, t) => { await p.fill('#metin', t); await p.click('#devam'); };
 const profil = async (p, yas = '35') => { await p.fill('#yas', yas); await p.click('[data-k=kadin]'); if (Number(yas) <= 55) await p.click('[data-grup=gebe] [data-k=hayir]'); await p.click('#devam'); };
 
@@ -75,7 +76,7 @@ assert.match(await p.textContent('.tabela'), /Aile Hekimliği/); await cek(p, '9
 // 5. Kan tahlili: yapıştır, doğrula, yorumla
 p = await sayfa(); await p.click('#ornek'); await p.click('#tdevam');
 assert.equal(await p.locator('.satir').count(), 6); await cek(p, '10-tahlil');
-await p.click('#devam'); assert.match(await p.textContent('#hata'), /Yaşını/);
+await p.fill('#yas', '34'); await p.click('#devam'); assert.match(await p.textContent('#hata'), /6 değeri henüz onaylamadın/); await onayla(p); await p.fill('#yas', ''); await p.click('#devam'); assert.match(await p.textContent('#hata'), /Yaşını/);
 await p.fill('#yas', '34'); await p.click('[data-k=kadin]'); await p.click('[data-k=hayir]'); await p.click('#devam');
 assert.match(await p.textContent('h1'), /Tehlikeli olabilir/); assert.match(await p.textContent('.deger >> nth=0'), /Potasyum[\s\S]*Kritik[\s\S]*Sağlık Bakanlığı/);
 assert.equal(await p.locator('.deger').count(), await p.locator('.kaynak:has(a[href^=https])').count(), 'her değerin kaynağı var'); await cek(p, '11-tahlil-sonuc');
@@ -83,7 +84,7 @@ assert.ok(!/6,1|34/.test(await p.inputValue('#bildirim')), 'bildirimde değer yo
 await p.click('#sikayetim'); await p.click('#devam'); await p.click('[data-s=cilt]'); await p.click('#devam'); await p.click('#devam');
 while (await p.locator('[data-c]').count()) await p.locator('[data-c]').nth((await p.textContent('#soru')).startsWith('Ne zaman') || (await p.textContent('#soru')).startsWith('Seni ne') ? 0 : 1).click();
 assert.match(await p.textContent('h1'), /acil servise/); assert.match(await p.textContent('#ozet'), /Potasyum \(K\): 6,1/); await cek(p, '14-tahlil-ve-sikayet');
-p = await sayfa(); await p.click('#ornek'); await p.click('#tdevam'); await p.fill('#yas', '34'); await p.click('[data-k=kadin]'); await p.click('[data-k=hayir]'); await p.click('#devam');
+p = await sayfa(); await p.click('#ornek'); await p.click('#tdevam'); await onayla(p); await p.fill('#yas', '34'); await p.click('[data-k=kadin]'); await p.click('[data-k=hayir]'); await p.click('#devam');
 await p.click('#geri'); await p.click('[data-sil="4"]'); assert.equal(await p.locator('.satir').count(), 5); await p.click('#devam');
 assert.match(await p.textContent('h1'), /Acil sınırda değil/); await cek(p, '12-tahlil-orta');
 await p.click('#sikayetim'); assert.match(await p.textContent('h2'), /Şu anda bunlardan/);
@@ -92,6 +93,29 @@ assert.match(await p.textContent('h1'), /kontrol et/); assert.equal(await p.loca
 await p.fill('[data-a=deger]', '3'); await p.click('#devam'); assert.match(await p.textContent('h1'), /rapor aralığı/); await p.click('#geri');
 await p.fill('[data-a=alt]', '0,3'); await p.fill('[data-a=ust]', '4,2'); await p.click('#devam'); assert.match(await p.textContent('h1'), /sınırların içinde/); await cek(p, '13-tahlil-koyu');
 await p.click('#geri'); await p.fill('#yas', '9'); await p.click('#devam'); assert.match(await p.textContent('h2'), /Çocuk/);
+
+// 6. PDF: seç, onayla, yorumla, eskiyle karşılaştır
+const pdfYap = async (html) => { const c = await b.newContext(); const s = await c.newPage(); await s.setContent(html); const x = await s.pdf({ format: 'A4' }); await c.close(); return x; };
+const rapor = (tarih, satirlar) => `<meta charset=utf-8><p>Doğum Tarihi: 01.01.1980</p><p>Numune Tarihi: ${tarih}</p><table cellpadding=6><tr><th>Test</th><th>Sonuç</th><th>Birim</th><th>Referans Aralığı</th></tr>${satirlar.map((x) => `<tr>${x.map((y) => `<td>${y}</td>`).join('')}</tr>`).join('')}</table>`;
+const dosya = (buffer, name = 'tahlil.pdf') => ({ name, mimeType: 'application/pdf', buffer });
+const yeniPdf = await pdfYap(rapor('12.11.2026', [['Hemoglobin', '10,2', 'g/dL', '12 - 16'], ['Potasyum', '4,4', 'mmol/L', '3,5 - 5,1'], ['Ferritin', '1.250', 'ng/mL', '13 - 150'], ['Kreatinin Kinaz', '152', 'U/L', '26 - 192'], ['Kolesterol', '5,1', 'mmol/L', '0 - 5,2']]));
+const eskiPdf = await pdfYap(rapor('03.02.2026', [['Hemoglobin', '98', 'g/L', '120 - 160'], ['Potasyum', '4,1', 'mmol/L', '3,5 - 5,1'], ['TSH', '2,1', 'mIU/L', '0,27 - 4,2']]));
+p = await sayfa(); await p.setInputFiles('#pdf', dosya(yeniPdf)); await p.waitForSelector('.satir');
+assert.equal(await p.locator('.satir').count(), 3, 'tanınmayan birim ve benzer ad alınmamalı'); assert.match(await p.textContent('.atlanan'), /Kreatinin Kinaz[\s\S]*Kolesterol/);
+assert.match(await p.textContent('.dikkat'), /binlik mi ondalık mı/); assert.match(await p.textContent('.uyari'), /sana ait[\s\S]*12\.11\.2026/); await cek(p, '16-pdf-onay');
+await onayla(p); await p.fill('[data-i="0"] [data-a=deger]', '10,3'); assert.equal(await p.locator('[data-i="0"] [data-onay]').isChecked(), false, 'değişen değer yeniden onay ister');
+await p.fill('[data-i="2"] [data-a=deger]', '1250'); await onayla(p); await p.fill('#yas', '34'); await p.click('[data-k=kadin]'); await p.click('[data-k=hayir]'); await p.click('#devam');
+assert.match(await p.textContent('h1'), /bekletme|hekimine göster/); await p.click('#karsi'); await cek(p, '17-eski');
+await p.setInputFiles('#eskipdf', dosya(eskiPdf)); await p.waitForSelector('#et'); assert.equal(await p.locator('.satir').count(), 2, 'yalnızca ortak testler');
+await onayla(p); await p.click('[data-k=evet]'); await cek(p, '18-eski-onay'); await p.fill('#et', '2026-12-01'); await p.click('#devam'); assert.match(await p.textContent('#hata'), /önce olmalı/); await p.fill('#et', '2026-02-03'); await p.click('#devam');
+assert.match(await p.textContent('.kars'), /9,8[\s\S]*10,3[\s\S]*\+0,5/); assert.match(await p.textContent('.uyari'), /aciliyeti değiştirmez/); await cek(p, '19-karsilastirma');
+await p.click('#geri'); await p.click('[data-k=hayir]'); await p.click('#devam'); assert.ok(!/Fark/.test(await p.textContent('.kars')), 'farklı laboratuvarda fark yok'); assert.match(await p.textContent('.dar'), /kıyaslanamaz/);
+assert.deepEqual(await p.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
+// Bozuk, büyük, yanlış türde ve taranmış dosyalar
+const bos_ = await pdfYap('<svg width=300 height=300><rect width=300 height=300 fill=gray /></svg>'); const cok = await pdfYap(Array(42).fill('<div style="break-after:page">x</div>').join(''));
+const sonra = [[Buffer.from('GIF89a<script>alert(1)</script>'), /PDF dosyası değil/], [Buffer.from('%PDF-1.7\nbozuk'), /okuyamadık/], [Buffer.concat([Buffer.from('%PDF-1.7'), Buffer.alloc(11e6)]), /10 MB/], [bos_, /taranmış/], [cok, /sayfa/]];
+p = await sayfa(); for (const [veri, hata] of sonra) { await p.setInputFiles('#pdf', dosya(veri)); await p.waitForFunction((k) => new RegExp(k).test(document.querySelector('#pdfdurum').textContent), hata.source); }
+await cek(p, '20-pdf-hata');
 
 assert.deepEqual(hatalar, []); assert.deepEqual(istekler, [], 'dış istek olmamalı');
 await b.close(); srv.close(); console.log('e2e tamam');
