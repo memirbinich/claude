@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hangi Bölüm</title>
+<meta name="claude:search" content="Türkçe belirti yönlendirme uygulaması. Şikâyetini yazarsın, soruları cevaplarsın; ne kadar acil olduğunu, hangi hastane bölümüne gidebileceğini ve hekime göstereceğin özeti verir. Sarı hastane yönlendirme tabelası görünümünde. Belirti kontrolü, triyaj, symptom checker demosu.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header>
+  <button id="ev" type="button" aria-label="Hangi Bölüm, başa dön">Hangi Bölüm</button>
+  <a href="tel:112" class="acil">Acil durumda 112</a>
+</header>
+<div id="ilerleme" role="progressbar" aria-label="İlerleme" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
+<main id="ekran" tabindex="-1"></main>
+<footer>
+  <p>Deneme sürümü. Kurallar henüz hekim onayından geçmedi; gerçek bir sağlık kararı için kullanma. Tanı koymaz, ilaç önermez, muayenenin yerini tutmaz.</p>
+  <p>Yazdıkların bu cihazda işlenir, kaydedilmez ve bize gönderilmez. Sayfayı kapatınca silinir.</p>
+</footer>
+<noscript>Bu uygulama için JavaScript gerekir. Acil durumda 112’yi ara.</noscript>
+<script type="module" src="src/uygulama.js"></script>
+</body>
+</html>
