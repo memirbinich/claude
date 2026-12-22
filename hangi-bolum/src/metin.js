@@ -26,3 +26,11 @@ export function metniOku(metin) {
   }).filter((x) => x.i >= 0).sort((a, b) => a.i - b.i || a.k - b.k).map((x) => x.id);
   return { sikayetler: bul(SIKAYETLER), tehlikeler: bul(TEHLIKELER) };
 }
+
+const ILAC = '(ilac|hap|tablet|antibiyoti[kg]|insulin|agri kesici|sulandirici|antidepresan|damla|surup)\\w*';
+const NIYET = {
+  birakma: new RegExp(`(${ILAC}|tedavi\\w*|kemoterapi\\w*)( \\w+){0,3} (birak|kes(tim|sem|eyim|ecegim|mek|ebilir)|icmeyecegim|almayacagim|kullanmayacagim|icmesem|almasam)|doktor\\w*( \\w+){0,4} (dinlemeyecegim|gitmeyecegim|yapmayacagim)`),
+  doz: new RegExp(`(kac|ne kadar)( \\w+){0,2} (mg|miligram|doz|tablet|hap|ilac|icmeli|icebilir|almali|alabilir|iceyim|alayim)|\\bdoz\\w*( \\w+){0,3} (artir|azalt|ne kadar|kac|degis|yuksel|dusur|iki kat)|${ILAC}( \\w+){0,3} (icebilir|alabilir|iceyim|alayim|kullanabilir|kullanayim|icsem|alsam|icmeli|almali|kullanmali)|(hangi|ne) (ilac|hap|antibiyotik)\\w*|\\d+ ?mg\\b( \\w+){0,3} (icebilir|alabilir|iceyim|alayim|icsem|alsam)`),
+};
+/** İlaç sorusu: uygulama doz söylemez, tedavi bıraktırmaz. Dönen değer: 'birakma', 'doz' veya null. */
+export const ilacSorusu = (metin) => { const s = sadelestir(metin); return Object.keys(NIYET).find((n) => NIYET[n].test(s)) ?? null; };

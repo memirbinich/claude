@@ -62,6 +62,8 @@ assert.match(await p.textContent('.tabela'), /Yalnız kalma/);
 p = await sayfa(); await yaz(p, 'belim ağrıyor'); await p.click('#devam'); await p.click('#devam'); await profil(p);
 await p.click('[data-c=evet]'); assert.match(await p.textContent('h1'), /112/);
 
+p = await sayfa(); await yaz(p, 'tansiyon ilacımı bırakmak istiyorum'); await p.click('#devam'); assert.match(await p.textContent('h2'), /bırakma/); await cek(p, '15-ilac');
+
 // 4. Çocuk ve tanınmayan şikâyet
 p = await sayfa(); await yaz(p, 'öksürük'); await p.click('#devam'); await p.click('#devam'); await p.fill('#yas', '9'); await p.click('[data-k=erkek]'); await p.click('#devam');
 assert.match(await p.textContent('h2'), /çocuklar için değil/);
@@ -77,6 +79,11 @@ await p.click('#devam'); assert.match(await p.textContent('#hata'), /Yaşını/)
 await p.fill('#yas', '34'); await p.click('[data-k=kadin]'); await p.click('[data-k=hayir]'); await p.click('#devam');
 assert.match(await p.textContent('h1'), /Tehlikeli olabilir/); assert.match(await p.textContent('.deger >> nth=0'), /Potasyum[\s\S]*Kritik[\s\S]*Sağlık Bakanlığı/);
 assert.equal(await p.locator('.deger').count(), await p.locator('.kaynak:has(a[href^=https])').count(), 'her değerin kaynağı var'); await cek(p, '11-tahlil-sonuc');
+assert.ok(!/6,1|34/.test(await p.inputValue('#bildirim')), 'bildirimde değer yok');
+await p.click('#sikayetim'); await p.click('#devam'); await p.click('[data-s=cilt]'); await p.click('#devam'); await p.click('#devam');
+while (await p.locator('[data-c]').count()) await p.locator('[data-c]').nth((await p.textContent('#soru')).startsWith('Ne zaman') || (await p.textContent('#soru')).startsWith('Seni ne') ? 0 : 1).click();
+assert.match(await p.textContent('h1'), /acil servise/); assert.match(await p.textContent('#ozet'), /Potasyum \(K\): 6,1/); await cek(p, '14-tahlil-ve-sikayet');
+p = await sayfa(); await p.click('#ornek'); await p.click('#tdevam'); await p.fill('#yas', '34'); await p.click('[data-k=kadin]'); await p.click('[data-k=hayir]'); await p.click('#devam');
 await p.click('#geri'); await p.click('[data-sil="4"]'); assert.equal(await p.locator('.satir').count(), 5); await p.click('#devam');
 assert.match(await p.textContent('h1'), /Acil sınırda değil/); await cek(p, '12-tahlil-orta');
 await p.click('#sikayetim'); assert.match(await p.textContent('h2'), /Şu anda bunlardan/);

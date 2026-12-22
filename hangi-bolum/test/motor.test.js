@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SIKAYETLER, TEHLIKELER, BOLUMLER, ORTAK_SORULAR } from '../src/kurallar.js';
-import { metniOku } from '../src/metin.js';
+import { metniOku, ilacSorusu } from '../src/metin.js';
 import { KAYNAKLAR, BELGELI, TASARIM } from '../src/kaynaklar.js';
-import { degerlendir, sorulariGetir, hekimOzeti } from '../src/motor.js';
+import { degerlendir, sorulariGetir, hekimOzeti, hataBildirimi } from '../src/motor.js';
 
 const P = { yas: 35, cinsiyet: 'kadin', gebe: 'hayir', kronik: [], ilac: '' };
 const PROFILLER = [P, { ...P, gebe: 'evet' }, { ...P, yas: 70, cinsiyet: 'erkek', gebe: undefined, kronik: ['bagisiklik'] }, { ...P, yas: 60 }];
@@ -110,4 +110,21 @@ test('özet yalnızca beyanı aktarır', () => {
   const o = hekimOzeti(girdi, degerlendir(girdi), new Date(2026, 11, 22));
   for (const x of ['22.12.2026', 'Şeker hastalığı', 'Penisilin alerjisi', 'Evet dedikleri\n- Yatakta', 'Tanı değildir', 'Süre: Bugün']) assert.ok(o.includes(x), x);
   assert.ok(!o.includes('undefined'));
+});
+
+test('ilaç sorusu: doz ve tedaviyi bırakma yakalanır, sıradan şikâyet yakalanmaz', () => {
+  for (const m of ['günde kaç tane ağrı kesici içebilirim', 'tansiyon ilacımın dozunu artırsam olur mu', 'hangi antibiyotiği kullanmalıyım', '500 mg alsam yeter mi', 'başım ağrıyor ne ilaç içeyim', 'günde kaç mg almalıyım']) assert.equal(ilacSorusu(m), 'doz', m);
+  for (const m of ['tansiyon ilacımı bıraktım', 'ilaçlarımı kesmek istiyorum', 'insülini artık bırakacağım', 'antidepresanı kessem ne olur', 'kemoterapiyi bırakmak istiyorum']) assert.equal(ilacSorusu(m), 'birakma', m);
+  for (const m of ['Başım dönüyor', 'ilaç aldıktan sonra döküntü çıktı', 'idrar yaparken yanma var', 'kaç gündür öksürüyorum', 'sigarayı bıraktım öksürüyorum']) assert.equal(ilacSorusu(m), null, m);
+});
+
+test('kritik tahlil hafif şikâyetle gölgelenmez ve özete girer', () => {
+  const tahlil = { seviye: 2, baslik: 'Potasyum (K), Kritik', satirlar: ['- Potasyum (K): 6,1 mmol/L'] };
+  const g = { metin: '', sikayetler: ['cilt'], profil: P, cevaplar: hepsi(['cilt'], P, 'hayir'), tahlil };
+  const r = degerlendir(g); assert.equal(r.seviye, 2); assert.match(r.nedenler[0], /potasyum/); assert.match(hekimOzeti(g, r), /6,1 mmol/);
+  assert.equal(degerlendir({ ...g, cevaplar: hepsi(['cilt'], P, 'hayir', { cl_nefes: 'evet' }) }).seviye, 3);
+});
+
+test('hata bildirimi sağlık verisi taşımaz', () => {
+  const b = hataBildirimi('kan tahlili', 2, ['k:kritik:yuksek']); assert.match(b, /k:kritik/); assert.ok(!/6,1|35|Kadın/.test(b));
 });

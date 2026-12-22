@@ -25,8 +25,9 @@ export function cevapEtkisi(soru, cevap) {
  * girdi: { metin, sikayetler[], tehlikeler[], profil:{yas,cinsiyet,gebe,kronik[],ilac}, cevaplar:{} }
  * En yüksek seviye kazanır; hiçbir cevap seviyeyi düşüremez.
  */
-export function degerlendir({ sikayetler, tehlikeler = [], profil, cevaplar = {} }) {
-  const etkiler = [];
+export function degerlendir({ sikayetler, tehlikeler = [], profil, cevaplar = {}, tahlil }) {
+  // Kan tahlilinin aciliyeti de bir etkidir: hafif şikâyet kritik sonucu gölgeleyemez.
+  const etkiler = tahlil?.seviye ? [{ seviye: tahlil.seviye, neden: `Kan tahlilin: ${tahlil.baslik.toLocaleLowerCase('tr')}` }] : [];
   const puan = {};
   const ekle = (b, p) => { if (b) puan[b] = (puan[b] ?? 0) + p; };
 
@@ -71,7 +72,7 @@ const GEBE = { evet: 'Gebe', belki: 'Gebelik ihtimali var', hayir: 'Gebe değil'
 
 /** Hekime gösterilecek düz metin. Yalnızca kullanıcının beyanını içerir, yorum katmaz. */
 export function hekimOzeti(girdi, sonuc, tarih = new Date()) {
-  const { metin, sikayetler, tehlikeler = [], profil, cevaplar = {} } = girdi;
+  const { metin, sikayetler, tehlikeler = [], profil, cevaplar = {}, tahlil } = girdi;
   const sorular = tehlikeler.length ? [] : sorulariGetir(sikayetler, profil);
   const grup = (c) => sorular.filter((s) => s.tip === 'evet' && cevaplar[s.id] === c).map((s) => `- ${s.metin}`);
   const blok = (baslik, satirlar) => (satirlar.length ? ['', baslik, ...satirlar] : []);
@@ -91,8 +92,12 @@ export function hekimOzeti(girdi, sonuc, tarih = new Date()) {
     ...blok('Evet dedikleri', grup('evet')),
     ...blok('Emin olmadıkları', grup('belirsiz')),
     ...blok('Hayır dedikleri', grup('hayir')),
+    ...blok('Tahlil (hasta kendi raporundan girdi)', tahlil?.satirlar ?? []),
     '',
     `Yönlendirme: ${SEVIYELER[sonuc.seviye].kisa}${sonuc.seviye < 2 ? `, ${BOLUMLER[sonuc.bolum]}` : ''}`,
     `Hangi Bölüm ${SURUM}. Tanı değildir.`,
   ].join('\n');
 }
+
+/** Hata bildirimi: yalnızca hangi kuralın çalıştığı. Metin, yaş, cevap, tahlil değeri içermez. */
+export const hataBildirimi = (ekran, sonuc, kimlikler) => [`Hangi Bölüm ${SURUM} hata bildirimi`, `Ekran: ${ekran}`, `Sonuç: ${sonuc}`, `Çalışan kurallar: ${kimlikler.join(', ') || 'yok'}`, 'Neden yanlış: '].join('\n');

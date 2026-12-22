@@ -1,6 +1,6 @@
 import { SIKAYETLER, TEHLIKELER, KRONIK, BOLUMLER, SEVIYELER } from './kurallar.js';
-import { metniOku } from './metin.js';
-import { degerlendir, sorulariGetir, hekimOzeti } from './motor.js';
+import { metniOku, ilacSorusu } from './metin.js';
+import { degerlendir, sorulariGetir, hekimOzeti, hataBildirimi } from './motor.js';
 import { KAYNAKLAR, SAYFA, KURUM, BELGELI } from './kaynaklar.js';
 import { TESTLER, BELGELER, testBul, raporuOku, tahlilDegerlendir } from './tahlil.js';
 
@@ -73,7 +73,7 @@ const EKRANLAR = {
       const metin = $('#metin').value;
       if (metin !== d.metin || !d.metin) {
         const { sikayetler, tehlikeler } = metniOku(metin);
-        Object.assign(d, { metin, sikayetler: sikayetler.slice(0, 3), tehlikeler, otomatik: tehlikeler, cevaplar: {}, soru: 0 });
+        Object.assign(d, { metin, sikayetler: sikayetler.slice(0, 3), tehlikeler, otomatik: tehlikeler, ilac: ilacSorusu(metin), cevaplar: {}, soru: 0 });
       }
       git('tehlike');
     });
@@ -89,7 +89,19 @@ const EKRANLAR = {
     yaz();
     $$('input').forEach((i) => i.addEventListener('change', yaz));
     $('#geri').onclick = () => git('giris');
-    $('#f').addEventListener('submit', (ev) => { ev.preventDefault(); git(d.tehlikeler.length ? 'acil' : 'sikayet'); });
+    $('#f').addEventListener('submit', (ev) => { ev.preventDefault(); git(d.tehlikeler.length ? 'acil' : d.ilac ? 'ilac' : 'sikayet'); });
+  },
+
+  ilac() {
+    const birak = d.ilac === 'birakma';
+    goster(`<div class="dar"><h2>${birak ? 'İlacını veya tedavini kendi başına bırakma' : 'İlaç ve doz önermiyoruz'}</h2>
+      <p>${birak ? 'Bırakmak istemenin nedeni önemli: yan etki, ücret, işe yaramadığını düşünmek. Bunu tedaviyi başlatan hekime söyle. Dozu değiştirmek ya da başka ilaca geçmek mümkün olabilir.' : 'Doğru doz yaşına, böbreklerine, gebeliğe ve diğer ilaçlarına göre değişir. Yanlış bir sayı söylemek yerine seni doğru kişiye yönlendiriyoruz.'}</p>
+      <ul><li>Eczacına ya da ilacı yazan hekime sor.</li><li>Sorarken ilacın kutusunu, dozunu ve kullandığın diğer ilaçları göster.</li>${birak ? '<li>Hekimle konuşana kadar değişiklik yapma.</li>' : ''}</ul>
+      <p><b>Fazla ilaç aldıysan ya da ilaçtan sonra nefes darlığı, yüzde şişme veya bayılma olduysa <a href="tel:112">112’yi ara</a>.</b></p>
+      <p class="kaynak">Kaynak: ${bag(SAYFA('003220'), KURUM)}</p>
+      <div class="dugmeler"><button class="ana" id="devam">Şikâyetim de var</button><button class="geri" id="geri">Geri</button></div></div>`, 18);
+    $('#devam').onclick = () => git('sikayet');
+    $('#geri').onclick = () => git('tehlike');
   },
 
   // Profil sorulmadan, gecikmeden.
@@ -113,7 +125,7 @@ const EKRANLAR = {
       d.sikayetler = var_ ? d.sikayetler.filter((x) => x !== id) : [...d.sikayetler, id];
       b.setAttribute('aria-pressed', !var_); yaz();
     });
-    $('#geri').onclick = () => git('tehlike');
+    $('#geri').onclick = () => git(d.ilac ? 'ilac' : 'tehlike');
     $('#f').addEventListener('submit', (ev) => { ev.preventDefault(); git('profil'); });
   },
 
@@ -228,6 +240,8 @@ const EKRANLAR = {
 
   tahlilSonuc() {
     const r = tahlilDegerlendir(d.satirlar, d.profil);
+    d.tahlil = { seviye: r.seviye, baslik: r.sonuclar[0].seviye === r.seviye ? `${r.sonuclar[0].test.ad}, ${r.sonuclar[0].baslik}` : r.baslik,
+      satirlar: d.satirlar.map((x) => { const t = testBul(x.test); return `- ${t.ad}: ${x.deger} ${t.birimler[x.birim].ad}${x.alt || x.ust ? ` (rapor aralığı ${x.alt || '...'} - ${x.ust || '...'})` : ''}`; }) };
     const ETIKET = { kritik: 'Tehlikeli olabilir', disinda: 'Sınır dışında', hata: 'Kontrol et', belirsiz: 'Yorumlanamadı', icinde: 'Sınır içinde' };
     const yesil = r.hukum === 'icinde';
     const kart = (x) => { const yer = d.satirlar.find((y) => y.test === x.test.id); return `<article class="deger ${x.durum}${x.durum === 'disinda' && x.seviye === 2 ? ' kritik' : ''}">
@@ -243,14 +257,24 @@ const EKRANLAR = {
       </div></section>
       <div class="sonuc tek"><section>${r.sonuclar.map(kart).join('')}</section>
       <section><h3>Bu yorum neye göre yapıldı?</h3><p>Kritik sınırlar Sağlık Bakanlığı ve bir devlet hastanesinin listesinden alındı. İkisi farklıysa daha temkinli olanı kullandık. Normal aralık laboratuvara göre değiştiği için raporundaki aralığı esas aldık. Tek bir sonuç tanı koydurmaz.</p></section>
+      ${bildirimBolumu()}
       <div class="dugmeler"><button class="ana" id="sikayetim">Şikâyetim de var</button><button class="geri" id="geri">Değerlere dön</button><button class="ikincil" id="yeni">Baştan başla</button></div></div>`);
     $('#geri').onclick = () => git('tahlil');
     $('#yeni').onclick = () => { d = bos(); git('giris'); };
+    bildirimKur('kan tahlili', r.hukum, r.sonuclar.map((x) => `${x.test.id}:${x.durum}${x.yon ? `:${x.yon}` : ''}`));
     $('#sikayetim').onclick = () => { d.otomatik = []; git('tehlike'); };
   },
 
   sonuc() { sonucTabelasi(degerlendir(d), true); },
 };
+
+const bildirimBolumu = () => '<section class="tam"><details><summary>Bu yorum yanlış mı?</summary><p>Aşağıdaki metin yalnızca hangi kuralın çalıştığını içerir. Yaşın, cevapların ve tahlil değerlerin yoktur. Nedenini ekle, kopyala ve uygulamayı sana veren kişiye ilet.</p><textarea id="bildirim" rows="6" aria-label="Hata bildirimi"></textarea><div class="dugmeler"><button type="button" class="ikincil" id="bkopya">Bildirimi kopyala</button></div><p id="bdurum" role="status"></p></details></section>';
+function bildirimKur(ad, sonuc, kimlikler) {
+  $('#bildirim').value = hataBildirimi(ad, sonuc, kimlikler);
+  $('#bkopya').onclick = async () => {
+    try { await navigator.clipboard.writeText($('#bildirim').value); $('#bdurum').textContent = 'Kopyalandı.'; } catch { $('#bildirim').select(); $('#bdurum').textContent = 'Metin seçildi, elle kopyala.'; }
+  };
+}
 
 /** Kararı veren kuralların ve sorulan diğer soruların kaynakları. */
 function dayanakBolumu(r, profilVar) {
@@ -275,17 +299,19 @@ function sonucTabelasi(r, profilVar) {
     <div class="sonuc">
       ${acil ? '' : `<section><h3>Hekime sorabileceklerin</h3>${madde(r.sor)}</section><section><h3>Bunlar olursa bekleme, acile git</h3>${madde(r.izle)}</section>
       <section class="tam"><h3>Randevu</h3><p>MHRS uygulamasından ya da ALO 182’den randevu alabilirsin. Kararsızsan aile hekimin de iyi bir başlangıç.</p></section>`}
-      ${profilVar ? `<section class="tam ozet"><h3>${acil ? 'Sağlık ekibine göster' : 'Hekime göstereceğin özet'}</h3><pre id="ozet">${kacir(hekimOzeti(d, r))}</pre>
+      ${profilVar ? `<section class="tam ozet"><h3>${acil ? 'Sağlık ekibine göster' : 'Hekime göstereceğin özet'}</h3><p class="not">Yanlış bir şey varsa üzerine dokunup düzelt.</p><pre id="ozet" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Hekime göstereceğin özet">${kacir(hekimOzeti(d, r))}</pre>
         <div class="dugmeler"><button class="ana" id="kopya">Özeti kopyala</button>${self === top ? '<button class="ikincil" id="yazdir">Yazdır</button>' : ''}</div><p id="durum" role="status"></p></section>` : ''}
       ${dayanakBolumu(r, profilVar)}
+      ${bildirimBolumu()}
       <div class="tam dugmeler"><button class="geri" id="geri">Cevaplara dön</button><button class="ikincil" id="yeni">Yeni şikâyet</button></div>
     </div>`);
+  bildirimKur('şikâyet', sv.kisa, r.dayanak);
   $('#geri').onclick = () => git(profilVar ? 'sorular' : 'tehlike');
   if (profilVar) {
     const son = sorulariGetir(d.sikayetler, d.profil).length - 1;
     d.soru = Math.min(d.soru, son);
     $('#kopya').onclick = async () => {
-      try { await navigator.clipboard.writeText($('#ozet').textContent); $('#durum').textContent = 'Kopyalandı.'; } catch {
+      try { await navigator.clipboard.writeText($('#ozet').innerText); $('#durum').textContent = 'Kopyalandı.'; } catch {
         getSelection().selectAllChildren($('#ozet')); $('#durum').textContent = 'Otomatik kopyalanamadı. Metin seçildi, elle kopyala.';
       }
     };
