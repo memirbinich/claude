@@ -4,7 +4,7 @@
 // seviye: 3 = 112'yi ara, 2 = bugün acil servis, 1 = 1-2 gün içinde muayene, 0 = planlı randevu
 // evet/hayır sorusunda "Emin değilim" cevabı, sorunun seviyesinin bir altı sayılır.
 
-export const SURUM = '0.2-taslak';
+export const SURUM = '0.3-taslak';
 
 export const SEVIYELER = [
   { ad: 'Planlı randevu al', kisa: 'Planlı randevu', aciklama: 'Verdiğin cevaplarda acil bir işaret çıkmadı. Uygun ilk randevuyu alabilirsin.' },
@@ -129,7 +129,7 @@ export const SIKAYETLER = [
       e('ba_ense', 'Ateş ve ense sertliği ya da ışığa dayanamamayla birlikte uyku hâli var mı?', 3, 'Baş ağrısıyla ateş ve ense sertliği'),
       e('ba_noro', 'Görmede değişme, konuşma bozukluğu, kolda bacakta güçsüzlük, denge kaybı ya da kafa karışıklığı var mı?', 3, 'Baş ağrısına yeni nörolojik belirti eşlik ediyor'),
       e('ba_travma', 'Son günlerde başını çarptın mı?', 2, 'Kafa travmasından sonra baş ağrısı'),
-      e('ba_gebe', 'Bulanık görme, el ve yüzde şişlik ya da yüksek tansiyon var mı?', 3, 'Gebelikte baş ağrısıyla uyarıcı belirti', gebeyse),
+      e('ba_gebe', 'Ağrın geçmiyor mu ya da kusma, bulanık görme, el ve yüzde şişlik, yüksek tansiyon var mı?', 3, 'Gebelikte baş ağrısıyla uyarıcı belirti', gebeyse),
       e('ba_50', 'Bu, senin için yeni başlayan ve daha önce yaşamadığın bir ağrı mı?', 2, '50 yaşından sonra yeni başlayan baş ağrısı', yas(50)),
       e('ba_bagisik', 'Bu baş ağrısı yeni mi başladı?', 2, 'Kanser veya zayıf bağışıklık varken yeni baş ağrısı', { kosul: (p) => p.yas < 50 && p.kronik.includes('bagisiklik'), kosulAd: 'Kanser tedavisi veya bağışıklığı baskılayan ilaç, 50 yaş altı' }),
       e('ba_kotu', 'Son 24 saattir giderek kötüleşiyor mu?', 2, '24 saattir kötüleşen baş ağrısı'),
@@ -184,6 +184,8 @@ export const SIKAYETLER = [
       e('ka_ani', 'Ağrı aniden, bıçak saplanır gibi mi başladı?', 2, 'Aniden başlayan keskin karın ağrısı'),
       e('ka_gogus', 'Göğüs, boyun, omuz ağrısı ya da nefes almada zorluk da var mı?', 3, 'Karın ağrısına göğüs, omuz ağrısı veya nefes darlığı eşlik ediyor'),
       e('ka_travma', 'Yakında karnına darbe aldın mı?', 2, 'Karına darbe sonrası ağrı'),
+      e('ka_ustkarin', 'Ağrı karnının üst ortasında mı ve bulantı, soğuk terleme ya da ani halsizlik eşlik ediyor mu?', 2, 'Kalp krizi de olabilecek üst karın ağrısı', { ...yas(40), bolum: 'kardiyoloji' }),
+      e('ka_aort', 'Ağrı sırtına, kasığına ya da bacağına yayılıyor mu veya hiç geçmiyor mu?', 2, 'Ana damar genişlemesi olabilecek karın ağrısı', yas(60)),
       e('ka_kanser', 'Kanser tedavin sürüyor mu?', 2, 'Kanser tedavisi sırasında karın ağrısı', { kosul: (p) => p.kronik.includes('bagisiklik'), kosulAd: 'Kanser tedavisi veya bağışıklığı baskılayan ilaç' }),
       e('ka_uzun', 'İki günde geçmedi mi ya da giderek sıklaşıyor mu?', 1, 'İki günde geçmeyen veya sıklaşan karın ağrısı'),
       e('ka_gebe', 'Gebelikte karın ağrısı ya da kanama yaşıyor musun?', 2, 'Gebelikte karın ağrısı', { ...gebeyse, bolum: 'kadin' }),
@@ -197,6 +199,7 @@ export const SIKAYETLER = [
     desen: r('\\bmide\\w*( \\w+){0,2} (yan|eksi|AGRI|sis|kazin)|reflu|hazimsiz|gastrit|ulser|\\bmide\\w*( \\w+){0,4} (yan(ma|iyor)|AGRI|gaz|eksi)|yemek\\w*( \\w+){0,2} sonra\\w*( \\w+){0,3} (eksi|gaz|yan|sis)|ac karn|agzima\\w* (aci|eksi)'),
     sorular: [
       e('mi_efor', 'Göğsünde sıkışma ya da baskı da var mı, yanma hareket edince mi geliyor?', 3, 'Mide yanması gibi hissedilen, kalp kaynaklı olabilecek belirti'),
+      e('mi_kalp', 'Bulantı, soğuk terleme, nefes darlığı ya da ani halsizlik de var mı?', 2, 'Kalp krizi de olabilecek mide şikâyeti', { ...yas(40), bolum: 'kardiyoloji' }),
       e('mi_kan', 'Kan kustun mu ya da dışkın siyah, katran gibi mi?', 3, 'Sindirim sistemi kanaması belirtisi'),
       e('mi_yut', 'Yutarken takılma, istemeden kilo kaybı ya da sürekli kusma var mı?', 1, 'Yutma güçlüğü, kilo kaybı veya sürekli kusma'),
       e('mi_uzun', 'Birkaç haftadır geçmiyor mu?', 1, 'Haftalardır geçmeyen mide yanması'),
@@ -209,6 +212,8 @@ export const SIKAYETLER = [
     id: 'ishal_kusma', ad: 'İshal, kusma', bolum: 'aile', alternatif: ['dahiliye', 'enfeksiyon'],
     desen: /ishal|kus(uyor|tum|ma|acak)|mide\w* bulan|bulanti/,
     sorular: [
+      e('ik_kalp', 'Göğsünde, kolunda veya çenende ağrı ya da baskı da var mı?', 3, 'Kalp krizi olabilecek bulantı: göğüs, kol veya çene ağrısı eşlik ediyor', { bolum: 'kardiyoloji' }),
+      e('ik_ustkarin', 'Midenin üst kısmında, göğüs kemiğinin hemen altında ağrı da var mı?', 2, 'Kalp krizi de olabilecek üst karın ağrısı', { ...yas(40), bolum: 'kardiyoloji' }),
       e('ik_kan', 'Kusmukta veya dışkıda kan var mı?', 2, 'Kanlı kusma veya dışkı'),
       e('ik_susuz', '12 saattir ağızdan sıvı tutamıyor musun ya da 8 saattir idrara çıkmadın mı?', 2, 'Sıvı kaybı belirtisi'),
       e('ik_agri', 'Şiddetli karın ağrısı, baş ağrısı ya da ense sertliği var mı?', 2, 'Kusmayla şiddetli karın ağrısı, baş ağrısı veya ense sertliği'),
@@ -467,4 +472,5 @@ export const ORTAK_SORULAR = [
   { id: 'o_sure', metin: 'Ne zaman başladı?', tip: 'secim', ozet: 'Süre', secenekler: [{ id: 'bugun', ad: 'Bugün' }, { id: 'gunler', ad: 'Birkaç gündür' }, { id: 'haftalar', ad: '1-3 haftadır' }, { id: 'uzun', ad: 'Üç haftadan uzun' }] },
   { id: 'o_siddet', metin: 'Seni ne kadar zorluyor?', tip: 'secim', ozet: 'Şiddet', secenekler: [{ id: 'hafif', ad: 'Hafif, günlük işimi etkilemiyor' }, { id: 'orta', ad: 'Orta, işimi zorlaştırıyor' }, { id: 'agir', ad: 'Şiddetli, işimi yapamıyorum', seviye: 1, neden: 'Günlük işi engelleyecek kadar şiddetli şikâyet' }] },
   e('o_kotu', 'Son bir günde belirgin şekilde kötüleşti mi?', 1, 'Son bir günde kötüleşme'),
+  e('o_tekrar', 'Bu şikâyetle muayene olup eve gönderildin, sonra geçmedi ya da arttı mı?', 2, 'Muayeneden sonra geçmeyen veya artan şikâyet'),
 ];

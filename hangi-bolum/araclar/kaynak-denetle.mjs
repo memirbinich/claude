@@ -1,12 +1,12 @@
 // Kurallardaki her alıntının kaynak sayfada birebir geçtiğini ağdan denetler: npm run kaynak
-import { KAYNAKLAR, SAYFA } from '../src/kaynaklar.js';
+import { KAYNAKLAR, ILAC_KAYNAK, SAYFA } from '../src/kaynaklar.js';
 import { TESTLER } from '../src/tahlil.js';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 const cek = promisify(execFile);
 const VARLIK = { amp: '&', nbsp: ' ', deg: '°', rsquo: '’', quot: '"', '#39': "'" };
 const duz = (h) => h.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&(#?\w+);/g, (m, a) => VARLIK[a] ?? m).replace(/\s+/g, ' ').replace(/ ([.,;)])/g, '$1').toLowerCase();
-const alintilar = Object.entries(KAYNAKLAR).map(([id, [no, , a]]) => [id, SAYFA(no), a]);
+const alintilar = [...Object.entries(KAYNAKLAR).map(([id, [no, , a]]) => [id, SAYFA(no), a]), ...Object.entries(ILAC_KAYNAK).map(([id, [no, a]]) => [id, SAYFA(no), a])];
 const lab = TESTLER.map((t) => [t.id, `https://medlineplus.gov/lab-tests/${t.nlm}/`, 'What do the results mean']);
 const adresler = [...new Set([...alintilar, ...lab].map((x) => x[1]))];
 const metin = {};

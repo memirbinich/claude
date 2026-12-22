@@ -10,6 +10,7 @@ Kullanıcı kan tahlilini yapıştırır; tehlikeli sınırda olan değerleri ka
     npm test       # motor ve güvenlik testleri
     npm run e2e    # gerçek tarayıcıda akış (Playwright gerekir)
     npm run kaynak # her kuralın alıntısını kaynak sayfada arar (ağ gerekir)
+    npm run senaryo # SENARYOLAR.md dosyasını test senaryolarından üretir
     npm run hekim  # HEKIM-INCELEME.md dosyasını kurallardan üretir
 
 Derleme adımı ve bağımlılık yoktur.
@@ -38,12 +39,16 @@ Derleme adımı ve bağımlılık yoktur.
 
 Aciliyet: [DDXPlus](https://huggingface.co/datasets/aai530-group6/ddxplus) (CC BY 4.0), kural değişikliğinde bakılmayan yarı, 54.997 yetişkin **sentetik** hasta.
 
-| Grup | Önce: acile gitmeyen | Sonra: acile gitmeyen |
-|---|---|---|
-| En ağır hastalıklar | %19,1 | %0,2 |
-| Ağır hastalıklar | %13,7 | %1,7 |
+| Grup | Ölçülen | İlk sürüm | 0.2 | 0.3 |
+|---|---|---|---|---|
+| En ağır hastalıklar | Acile gitmeyen | %19,1 | %0,2 | %0,2 |
+| Ağır hastalıklar | Acile gitmeyen | %13,7 | %1,7 | %1,6 |
+| Orta | Acile veya 112'ye giden | | %60,4 | %63,3 |
+| Hafif | Acile veya 112'ye giden | %36,8 | %39,6 | %39,6 |
 
-Hafif hastalıkta acile veya 112'ye gönderme %36,8'den %39,6'ya çıktı.
+0.3 sürümünde ayrılmış yarıya bir kez daha bakıldı: ilk denemede orta grup %66,9'a çıkınca bir soru daraltıldı. Bu yüzden 0.3 sütunu tam bağımsız sayılmaz.
+
+Senaryolar: 12 mahkeme kararı, 10 ders kitabı durumu ve 3 ilaç mesajı, hepsi geçiyor (`SENARYOLAR.md`). 0.2 kuralları bunlardan üç hastaya düşük aciliyet veriyordu (d2, d3, s9). Kurallar senaryolara bakılarak düzeltildiği için bu sonuç bağımsız ölçüm değildir.
 
 Metin anlama: sentetik Türkçe şikâyetler, ayrılmış 58 cümle. Anlaşılan %93,1'den %100'e, ilk bölümü doğru %62,1'den %65,5'e.
 

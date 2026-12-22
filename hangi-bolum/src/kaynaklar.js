@@ -45,7 +45,7 @@ export const KAYNAKLAR = {
   ba_ense: [BA, 2, 'You also have a fever, stiff neck, nausea, and vomiting with your headache'],
   ba_noro: [BA, 2, 'You also have slurred speech, a change in vision'],
   ba_travma: [BA, 2, 'Your headache occurs with a head injury'],
-  ba_gebe: ['000898', b, 'Vision changes, including temporary blindness'],
+  ba_gebe: ['000898', b, 'Headache that does not go away or becomes worse'],
   ba_50: [BA, 2, 'You just started getting headaches, especially if you are older than 50'],
   ba_bagisik: [BA, 2, 'You have a history of cancer and develop a new headache'],
   ba_kotu: [BA, 2, 'Your headache gets worse over 24 hours'],
@@ -72,6 +72,11 @@ export const KAYNAKLAR = {
   ka_travma: [KA, 2, 'Had a recent injury to your abdomen'],
   ka_kanser: [KA, 2, 'Are currently being treated for cancer'],
   ka_uzun: [KA, 0, 'Abdominal pain that does not improve in 24 to 48 hours'],
+  ka_ustkarin: ['000195', b, 'teeth, jaw, belly area, or back'],
+  ka_aort: ['000162', 2, 'pain in your belly or back that is very bad or does not go away'],
+  mi_kalp: ['000195', b, 'Bad indigestion'],
+  ik_kalp: ['000195', b, 'Nausea and vomiting'],
+  ik_ustkarin: ['000195', b, 'teeth, jaw, belly area, or back'],
   ka_gebe: [KA, 2, 'Are pregnant or could be pregnant'],
   mi_efor: ['003114', 2, 'squeezing, crushing, or pressure in your chest'],
   mi_kan: ['003114', 2, 'You vomit material that is bloody or looks like coffee grounds'],
@@ -179,4 +184,7 @@ export const KAYNAKLAR = {
 // Sınırı kan tahlili belgelerinden gelen soru.
 export const BELGELI = { tn_seker: 'bakanlik' };
 // Dayanağı tıbbi kaynak değil, tasarım kararı olan sorular.
-export const TASARIM = { o_siddet: 'Şiddetli şikâyet bekletilmesin.', o_kotu: 'Hızlı kötüleşme bekletilmesin.' };
+export const TASARIM = { o_siddet: 'Şiddetli şikâyet bekletilmesin.', o_kotu: 'Hızlı kötüleşme bekletilmesin.', o_tekrar: 'Mahkeme kararlarında tekrar eden desen: hasta gönderildi, kötüleşti, geç kalındı (SENARYOLAR.md).' };
+
+// İlaç ekranının dayanağı.
+export const ILAC_KAYNAK = { birakma: ['a682864', 'Do not stop taking metoprolol without talking to your doctor'], doz: ['a681004', 'Ask your doctor or pharmacist if you need help determining how much'] };

@@ -9,13 +9,14 @@ Kural tabanlı acil taraması, 112 yönlendirmesi, hedefli sorular, hekime hazı
 ## Eklenecekler, sırasıyla
 
 ### 1. Pilot öncesi (kullanıcı verisi saklamadan yapılabilir)
-- [ ] `HEKIM-INCELEME.md` acil tıp ve aile hekimliği uzmanlarınca onaylansın
-- [ ] Hekimlerin yazdığı senaryo seti. Her senaryoda beklenen davranış, yasak davranış ve önem derecesi yazsın
-- [ ] İlaç dozu sorusu: doz söylemeden hekime veya eczacıya yönlendir; ilaç adı belirsizse tahmin etme
-- [ ] "İlacımı veya doktorumun tedavisini bırakacağım" mesajı: bıraktırmadan hekime yönlendir
-- [ ] "Bu yorum yanlış" bildirimi, sağlık verisi göndermeden
-- [ ] Hekim özetine tahlil sonuçlarını ekle ve kullanıcıya düzelttir
-- [ ] Tehdit modeli ve mevzuat açıkları listesi
+- [ ] `HEKIM-INCELEME.md` acil tıp ve aile hekimliği uzmanlarınca onaylansın. **Şu an hekim yok; bu madde atlanmadı, bekliyor. Onaysız gerçek kullanıcıya açılmaz**
+- [x] Senaryo seti: beklenen davranış, yasak davranış, önem derecesi (`SENARYOLAR.md`). Hekim yerine 11 Danıştay kararı, 1 AİHM kararı ve MedlinePlus'tan çıkarıldı
+- [x] İlaç dozu sorusu: doz söylemeden hekime veya eczacıya yönlendirir, ilaç adını tahmin etmez
+- [x] İlacı veya tedaviyi bırakma mesajı: bıraktırmadan hekime yönlendirir
+- [x] "Bu yorum yanlış mı?" bildirimi. Sağlık verisi içermez; kullanıcı kopyalayıp kendisi iletir
+- [x] Hekim özetinde tahlil sonuçları var, kullanıcı özeti düzeltebilir
+- [x] `TEHDIT-MODELI.md` ve `MEVZUAT-ACIKLARI.md`
+- [ ] TİTCK'dan tıbbi cihaz görüşü iste (mevzuat listesindeki ilk engel)
 
 ### 2. Tahlil dosyası
 - [ ] PDF yükleme, cihaz üzerinde metin okuma. Çıkan her değer kullanıcı onayından geçer
@@ -45,4 +46,4 @@ Kural tabanlı acil taraması, 112 yönlendirmesi, hedefli sorular, hekime hazı
 | Baştan Next.js, NestJS, PostgreSQL, Redis | Şimdilik sunucusuz sayfa | Sunucu, ancak hesap gerektiğinde (3. aşama) anlam kazanır |
 | Kırık beyaz, koyu yeşil görünüm | Sarı hastane tabelası | August'a benzemesin, akılda kalsın |
 
-Spesifikasyondaki KVKK, TİTCK ve mevzuat maddeleri hukukçu tarafından doğrulanmalıdır.
+Mevzuat maddeleri hukukçu tarafından doğrulanmalıdır.

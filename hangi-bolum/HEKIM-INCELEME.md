@@ -1,4 +1,4 @@
-# Hekim inceleme dokümanı (kural seti 0.2-taslak)
+# Hekim inceleme dokümanı (kural seti 0.3-taslak)
 
 Bu dosya koddan üretilir, elle düzenleme: `npm run hekim`.
 
@@ -71,6 +71,7 @@ Karar sınırları: açlık şekeri 70, 100, 126; tokluk 140; HbA1c 5,7 ve 6,5; 
 | Seni ne kadar zorluyor? Orta, işimi zorlaştırıyor | Planlı randevu | | |  | ☐ |
 | Seni ne kadar zorluyor? Şiddetli, işimi yapamıyorum | 1-2 gün içinde | | | Tasarım kararı: Şiddetli şikâyet bekletilmesin. | ☐ |
 | Son bir günde belirgin şekilde kötüleşti mi? | 1-2 gün içinde |  |  | Tasarım kararı: Hızlı kötüleşme bekletilmesin. | ☐ |
+| Bu şikâyetle muayene olup eve gönderildin, sonra geçmedi ya da arttı mı? | Bugün acil servis |  |  | Tasarım kararı: Mahkeme kararlarında tekrar eden desen: hasta gönderildi, kötüleşti, geç kalındı (SENARYOLAR.md). | ☐ |
 
 ## Göğüs ağrısı
 
@@ -153,7 +154,7 @@ Varsayılan bölüm: **Nöroloji**. Diğerleri: Aile Hekimliği, Kulak Burun Bo�
 | Ateş ve ense sertliği ya da ışığa dayanamamayla birlikte uyku hâli var mı? | 112 |  |  | ["You also have a fever, stiff neck, nausea, and vomiting with your headache"](https://medlineplus.gov/ency/article/003024.htm) (kaynağın istediği: acil servis veya hemen yardım) | ☐ |
 | Görmede değişme, konuşma bozukluğu, kolda bacakta güçsüzlük, denge kaybı ya da kafa karışıklığı var mı? | 112 |  |  | ["You also have slurred speech, a change in vision"](https://medlineplus.gov/ency/article/003024.htm) (kaynağın istediği: acil servis veya hemen yardım) | ☐ |
 | Son günlerde başını çarptın mı? | Bugün acil servis |  |  | ["Your headache occurs with a head injury"](https://medlineplus.gov/ency/article/003024.htm) (kaynağın istediği: acil servis veya hemen yardım) | ☐ |
-| Bulanık görme, el ve yüzde şişlik ya da yüksek tansiyon var mı? | 112 |  | Gebe veya gebelik ihtimali varsa | ["Vision changes, including temporary blindness"](https://medlineplus.gov/ency/article/000898.htm) (**aciliyeti biz belirledik**) | ☐ |
+| Ağrın geçmiyor mu ya da kusma, bulanık görme, el ve yüzde şişlik, yüksek tansiyon var mı? | 112 |  | Gebe veya gebelik ihtimali varsa | ["Headache that does not go away or becomes worse"](https://medlineplus.gov/ency/article/000898.htm) (**aciliyeti biz belirledik**) | ☐ |
 | Bu, senin için yeni başlayan ve daha önce yaşamadığın bir ağrı mı? | Bugün acil servis |  | 50 yaş ve üzeri | ["You just started getting headaches, especially if you are older than 50"](https://medlineplus.gov/ency/article/003024.htm) (kaynağın istediği: acil servis veya hemen yardım) | ☐ |
 | Bu baş ağrısı yeni mi başladı? | Bugün acil servis |  | Kanser tedavisi veya bağışıklığı baskılayan ilaç, 50 yaş altı | ["You have a history of cancer and develop a new headache"](https://medlineplus.gov/ency/article/003024.htm) (kaynağın istediği: acil servis veya hemen yardım) | ☐ |
 | Son 24 saattir giderek kötüleşiyor mu? | Bugün acil servis |  |  | ["Your headache gets worse over 24 hours"](https://medlineplus.gov/ency/article/003024.htm) (kaynağın istediği: acil servis veya hemen yardım) | ☐ |
@@ -217,6 +218,8 @@ Varsayılan bölüm: **İç Hastalıkları (Dahiliye)**. Diğerleri: Genel Cerra
 | Ağrı aniden, bıçak saplanır gibi mi başladı? | Bugün acil servis |  |  | ["Have sudden, sharp abdominal pain"](https://medlineplus.gov/ency/article/003120.htm) (kaynağın istediği: acil servis veya hemen yardım) | ☐ |
 | Göğüs, boyun, omuz ağrısı ya da nefes almada zorluk da var mı? | 112 |  |  | ["Have chest, neck, or shoulder pain"](https://medlineplus.gov/ency/article/003120.htm) (kaynağın istediği: acil servis veya hemen yardım) | ☐ |
 | Yakında karnına darbe aldın mı? | Bugün acil servis |  |  | ["Had a recent injury to your abdomen"](https://medlineplus.gov/ency/article/003120.htm) (kaynağın istediği: acil servis veya hemen yardım) | ☐ |
+| Ağrı karnının üst ortasında mı ve bulantı, soğuk terleme ya da ani halsizlik eşlik ediyor mu? | Bugün acil servis | Kardiyoloji | 40 yaş ve üzeri | ["teeth, jaw, belly area, or back"](https://medlineplus.gov/ency/article/000195.htm) (**aciliyeti biz belirledik**) | ☐ |
+| Ağrı sırtına, kasığına ya da bacağına yayılıyor mu veya hiç geçmiyor mu? | Bugün acil servis |  | 60 yaş ve üzeri | ["pain in your belly or back that is very bad or does not go away"](https://medlineplus.gov/ency/article/000162.htm) (kaynağın istediği: acil servis veya hemen yardım) | ☐ |
 | Kanser tedavin sürüyor mu? | Bugün acil servis |  | Kanser tedavisi veya bağışıklığı baskılayan ilaç | ["Are currently being treated for cancer"](https://medlineplus.gov/ency/article/003120.htm) (kaynağın istediği: acil servis veya hemen yardım) | ☐ |
 | İki günde geçmedi mi ya da giderek sıklaşıyor mu? | 1-2 gün içinde |  |  | ["Abdominal pain that does not improve in 24 to 48 hours"](https://medlineplus.gov/ency/article/003120.htm) (kaynağın istediği: hekime görün) | ☐ |
 | Gebelikte karın ağrısı ya da kanama yaşıyor musun? | Bugün acil servis | Kadın Hastalıkları ve Doğum | Gebe veya gebelik ihtimali varsa | ["Are pregnant or could be pregnant"](https://medlineplus.gov/ency/article/003120.htm) (kaynağın istediği: acil servis veya hemen yardım) | ☐ |
@@ -233,6 +236,7 @@ Varsayılan bölüm: **İç Hastalıkları (Dahiliye)**. Diğerleri: Aile Hekiml
 | Soru ("Evet" cevabı) | Aciliyet | Öne çıkan bölüm | Kime sorulur | Dayanak | Onay |
 |---|---|---|---|---|---|
 | Göğsünde sıkışma ya da baskı da var mı, yanma hareket edince mi geliyor? | 112 |  |  | ["squeezing, crushing, or pressure in your chest"](https://medlineplus.gov/ency/article/003114.htm) (kaynağın istediği: acil servis veya hemen yardım) | ☐ |
+| Bulantı, soğuk terleme, nefes darlığı ya da ani halsizlik de var mı? | Bugün acil servis | Kardiyoloji | 40 yaş ve üzeri | ["Bad indigestion"](https://medlineplus.gov/ency/article/000195.htm) (**aciliyeti biz belirledik**) | ☐ |
 | Kan kustun mu ya da dışkın siyah, katran gibi mi? | 112 |  |  | ["You vomit material that is bloody or looks like coffee grounds"](https://medlineplus.gov/ency/article/003114.htm) (kaynağın istediği: acil servis veya hemen yardım) | ☐ |
 | Yutarken takılma, istemeden kilo kaybı ya da sürekli kusma var mı? | 1-2 gün içinde |  |  | ["You have trouble swallowing"](https://medlineplus.gov/ency/article/003114.htm) (kaynağın istediği: hekime görün) | ☐ |
 | Birkaç haftadır geçmiyor mu? | 1-2 gün içinde |  |  | ["it does not go away after a few weeks"](https://medlineplus.gov/ency/article/003114.htm) (kaynağın istediği: hekime görün) | ☐ |
@@ -248,6 +252,8 @@ Varsayılan bölüm: **Aile Hekimliği**. Diğerleri: İç Hastalıkları (Dahil
 
 | Soru ("Evet" cevabı) | Aciliyet | Öne çıkan bölüm | Kime sorulur | Dayanak | Onay |
 |---|---|---|---|---|---|
+| Göğsünde, kolunda veya çenende ağrı ya da baskı da var mı? | 112 | Kardiyoloji |  | ["Nausea and vomiting"](https://medlineplus.gov/ency/article/000195.htm) (**aciliyeti biz belirledik**) | ☐ |
+| Midenin üst kısmında, göğüs kemiğinin hemen altında ağrı da var mı? | Bugün acil servis | Kardiyoloji | 40 yaş ve üzeri | ["teeth, jaw, belly area, or back"](https://medlineplus.gov/ency/article/000195.htm) (**aciliyeti biz belirledik**) | ☐ |
 | Kusmukta veya dışkıda kan var mı? | Bugün acil servis |  |  | ["Notice blood or dark, coffee-colored material in the vomit"](https://medlineplus.gov/ency/article/003117.htm) (kaynağın istediği: acil servis veya hemen yardım) | ☐ |
 | 12 saattir ağızdan sıvı tutamıyor musun ya da 8 saattir idrara çıkmadın mı? | Bugün acil servis |  |  | ["Been unable to keep any fluids down for 12 hours or more"](https://medlineplus.gov/ency/article/003117.htm) (kaynağın istediği: hekime hemen ulaş) | ☐ |
 | Şiddetli karın ağrısı, baş ağrısı ya da ense sertliği var mı? | Bugün acil servis |  |  | ["Severe stomach or belly pain"](https://medlineplus.gov/ency/article/003117.htm) (kaynağın istediği: hekime hemen ulaş) | ☐ |

@@ -30,6 +30,7 @@ function cevir({ k, d, ilk, yas, cinsiyet }) {
   const yer = (ad, e = 'E_55') => (d[e] ?? []).some((x) => YER[ad].includes(x));
   const n = (e) => Number(d[e]?.[0] ?? 0);
   const gogus = yer('gogus');
+  const ustKarin = (d.E_55 ?? []).includes('V_197');
   const sis = (ad) => yer(ad, 'E_152');
   const kasilma = v(15, 147) && v(192, 193, 180, 168, 205);
   const bacakSis = sis('bacak');
@@ -63,6 +64,7 @@ function cevir({ k, d, ilk, yas, cinsiyet }) {
     bl_guc: v(84), bl_ates: v(91, 162), bc_nefes: v(66) || gogus, bc_ates: v(91), cl_nefes: v(66, 76, 82, 211) || sis('agiz'), kb_yut: v(190, 205), kb_nefes: v(66, 194), kb_ates: v(91) && v(9),
     bl_kalp: v(50, 148, 66) || gogus, ek_kalp: v(50, 148, 66) || gogus, uy_ilac: kasilma, ds_ilac: kasilma, bl_ilac: kasilma, gz_ilac: kasilma,
     gz_cift: v(52), ds_ates: v(91), at_ense: v(39, 192), at_nefes: v(66, 39), at_bagisik: true, at_kronik: true, at_seyahat: (d.E_204 ?? ['V_10'])[0] !== 'V_10',
+    ik_kalp: gogus, ik_ustkarin: ustKarin, ka_ustkarin: ustKarin && v(148, 50, 89), ka_aort: yer('karin') && yer('sirt', 'E_57'), mi_kalp: v(148, 50, 66),
     hl_nefes: v(66, 159) || gogus, hl_bas: v(76, 82, 39), hl_kilo: v(162), hl_kan: v(140, 178, 179),
   };
   const kronik = [v(69) && 'seker', v(104) && 'tansiyon', v(105, 106, 139, 22) && 'kalp', v(124, 123, 31) && 'akciger', v(227, 2, 34, 37) && 'bagisiklik', v(146) && 'sulandirici'].filter(Boolean);

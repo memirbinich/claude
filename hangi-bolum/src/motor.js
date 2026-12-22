@@ -27,7 +27,7 @@ export function cevapEtkisi(soru, cevap) {
  */
 export function degerlendir({ sikayetler, tehlikeler = [], profil, cevaplar = {}, tahlil }) {
   // Kan tahlilinin aciliyeti de bir etkidir: hafif şikâyet kritik sonucu gölgeleyemez.
-  const etkiler = tahlil?.seviye ? [{ seviye: tahlil.seviye, neden: `Kan tahlilin: ${tahlil.baslik.toLocaleLowerCase('tr')}` }] : [];
+  const etkiler = tahlil?.seviye ? [{ seviye: tahlil.seviye, neden: `Kan tahlilin: ${tahlil.baslik}` }] : [];
   const puan = {};
   const ekle = (b, p) => { if (b) puan[b] = (puan[b] ?? 0) + p; };
 

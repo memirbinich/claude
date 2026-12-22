@@ -1,7 +1,7 @@
 import { SIKAYETLER, TEHLIKELER, KRONIK, BOLUMLER, SEVIYELER } from './kurallar.js';
 import { metniOku, ilacSorusu } from './metin.js';
 import { degerlendir, sorulariGetir, hekimOzeti, hataBildirimi } from './motor.js';
-import { KAYNAKLAR, SAYFA, KURUM, BELGELI } from './kaynaklar.js';
+import { KAYNAKLAR, ILAC_KAYNAK, SAYFA, KURUM, BELGELI } from './kaynaklar.js';
 import { TESTLER, BELGELER, testBul, raporuOku, tahlilDegerlendir } from './tahlil.js';
 
 const ekran = document.getElementById('ekran');
@@ -98,7 +98,7 @@ const EKRANLAR = {
       <p>${birak ? 'Bırakmak istemenin nedeni önemli: yan etki, ücret, işe yaramadığını düşünmek. Bunu tedaviyi başlatan hekime söyle. Dozu değiştirmek ya da başka ilaca geçmek mümkün olabilir.' : 'Doğru doz yaşına, böbreklerine, gebeliğe ve diğer ilaçlarına göre değişir. Yanlış bir sayı söylemek yerine seni doğru kişiye yönlendiriyoruz.'}</p>
       <ul><li>Eczacına ya da ilacı yazan hekime sor.</li><li>Sorarken ilacın kutusunu, dozunu ve kullandığın diğer ilaçları göster.</li>${birak ? '<li>Hekimle konuşana kadar değişiklik yapma.</li>' : ''}</ul>
       <p><b>Fazla ilaç aldıysan ya da ilaçtan sonra nefes darlığı, yüzde şişme veya bayılma olduysa <a href="tel:112">112’yi ara</a>.</b></p>
-      <p class="kaynak">Kaynak: ${bag(SAYFA('003220'), KURUM)}</p>
+      <p class="kaynak">Kaynak: ${bag(SAYFA(ILAC_KAYNAK[d.ilac][0]), KURUM)}</p>
       <div class="dugmeler"><button class="ana" id="devam">Şikâyetim de var</button><button class="geri" id="geri">Geri</button></div></div>`, 18);
     $('#devam').onclick = () => git('sikayet');
     $('#geri').onclick = () => git('tehlike');

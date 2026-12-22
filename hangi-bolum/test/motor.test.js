@@ -121,7 +121,7 @@ test('ilaç sorusu: doz ve tedaviyi bırakma yakalanır, sıradan şikâyet yaka
 test('kritik tahlil hafif şikâyetle gölgelenmez ve özete girer', () => {
   const tahlil = { seviye: 2, baslik: 'Potasyum (K), Kritik', satirlar: ['- Potasyum (K): 6,1 mmol/L'] };
   const g = { metin: '', sikayetler: ['cilt'], profil: P, cevaplar: hepsi(['cilt'], P, 'hayir'), tahlil };
-  const r = degerlendir(g); assert.equal(r.seviye, 2); assert.match(r.nedenler[0], /potasyum/); assert.match(hekimOzeti(g, r), /6,1 mmol/);
+  const r = degerlendir(g); assert.equal(r.seviye, 2); assert.match(r.nedenler[0], /Potasyum \(K\)/); assert.match(hekimOzeti(g, r), /6,1 mmol/);
   assert.equal(degerlendir({ ...g, cevaplar: hepsi(['cilt'], P, 'hayir', { cl_nefes: 'evet' }) }).seviye, 3);
 });
 
