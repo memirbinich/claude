@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SIKAYETLER, TEHLIKELER, BOLUMLER, ORTAK_SORULAR } from '../src/kurallar.js';
 import { metniOku } from '../src/metin.js';
+import { KAYNAKLAR, BELGELI, TASARIM } from '../src/kaynaklar.js';
 import { degerlendir, sorulariGetir, hekimOzeti } from '../src/motor.js';
 
 const P = { yas: 35, cinsiyet: 'kadin', gebe: 'hayir', kronik: [], ilac: '' };
@@ -43,6 +44,18 @@ test('güvenlik: cevapsız bırakmak "hayır" sayılmaz', () => {
 
 test('her tehlike işareti 112 verir, şikâyet tanınmasa bile', () => {
   for (const t of TEHLIKELER) assert.equal(degerlendir({ sikayetler: [], tehlikeler: [t.id], profil: P }).seviye, 3);
+});
+
+test('her aciliyet kuralının kaynağı var ve kural kaynaktan daha rahat değil', () => {
+  const kurallar = [...TEHLIKELER.map((t) => ({ ...t, seviye: 3 })), ...SIKAYETLER.flatMap((s) => s.sorular), ...ORTAK_SORULAR].filter((q) => q.seviye || q.secenekler?.some((o) => o.seviye));
+  for (const q of kurallar) {
+    if (TASARIM[q.id] || BELGELI[q.id]) continue;
+    const k = KAYNAKLAR[q.id];
+    assert.ok(k, `kaynaksız kural: ${q.id}`);
+    assert.ok(k[1] == null || q.seviye >= k[1] || k[3], `${q.id} kaynaktan daha rahat`);
+  }
+  const idler = new Set(kurallar.map((q) => q.id));
+  for (const id of Object.keys(KAYNAKLAR)) assert.ok(idler.has(id), `kuralı olmayan kaynak: ${id}`);
 });
 
 const METIN = [

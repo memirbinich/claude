@@ -4,7 +4,7 @@
 // seviye: 3 = 112'yi ara, 2 = bugün acil servis, 1 = 1-2 gün içinde muayene, 0 = planlı randevu
 // evet/hayır sorusunda "Emin değilim" cevabı, sorunun seviyesinin bir altı sayılır.
 
-export const SURUM = '0.1-taslak';
+export const SURUM = '0.2-taslak';
 
 export const SEVIYELER = [
   { ad: 'Planlı randevu al', kisa: 'Planlı randevu', aciklama: 'Verdiğin cevaplarda acil bir işaret çıkmadı. Uygun ilk randevuyu alabilirsin.' },
@@ -39,7 +39,7 @@ export const TEHLIKELER = [
   { id: 't_inme', metin: 'Yüzümde kayma, bir kolumda veya bacağımda ani güçsüzlük ya da konuşma bozukluğu var', desen: /(yuz|agz|agiz)\w*( \w+)? kay(di|iyor|ma)|konusam|konusma\w* (boz|kay)|dilim (dolan|peltek)|felc|inme gecir/ },
   { id: 't_bilinc', metin: 'Bayılma, bilinç bulanıklığı ya da nöbet geçirme oldu', desen: /bayild|bayiliyor|bayilacak|bilinc|nobet gecir|havale/ },
   { id: 't_kanama', metin: 'Durmayan kanama var, kan kusuyorum ya da çok miktarda kan geliyor', desen: /kan kus|kanama\w* durm|cok kan/ },
-  { id: 't_alerji', metin: 'Dilim, dudağım veya boğazım aniden şişti', desen: /(dil|duda|bogaz)\w*( \w+)? sis(ti|iyor|me)/ },
+  { id: 't_alerji', metin: 'Dilim, dudağım, yüzüm veya boğazım aniden şişti', desen: /(dil|duda|bogaz)\w*( \w+)? sis(ti|iyor|me)/ },
   { id: 't_zehir', metin: 'Zehirlenme ya da yüksek dozda ilaç alma ihtimali var', desen: /zehirlen|(cok|fazla|asiri|bir kutu)( \w+)? (ilac|hap)|doz asimi/ },
   { id: 't_kendine', metin: 'Kendime zarar vermeyi ya da yaşamıma son vermeyi düşünüyorum', desen: /intihar|kendimi? (oldur|as(mak|aca)|kes)|kendime zarar|olmek isti|yasamak istemi|canima kiy|(hayat|yasam|omr|her sey)\w*( \w+){0,2} (son ver|bitir)|bitirmek isti\w* (hayat|yasam)/ },
 ];
@@ -64,12 +64,13 @@ const yas = (n) => ({ kosul: (p) => p.yas >= n, kosulAd: `${n} yaş ve üzeri` }
 export const SIKAYETLER = [
   {
     id: 'gogus_agrisi', ad: 'Göğüs ağrısı', bolum: 'kardiyoloji', alternatif: ['gogus', 'aile'], taban: 1,
-    desen: r('\\bgog(us|s)\\w*( \\w+){0,2} (AGRI|yan)|kalb\\w* AGRI'),
+    desen: r('\\bgog(us|s)\\w*( \\w+){0,2} (AGRI|yan)|kalb\\w* AGRI|\\bseker\\w*( \\w+){0,3} (yuks|cik|dus|olc)|insulin|\\\\bgogus\\w* rahatsiz'),
     sorular: [
-      e('ga_simdi', 'Ağrı şu anda sürüyor mu ve 10 dakikadan uzun mu?', 3, 'Şu anda süren, 10 dakikayı aşan göğüs ağrısı'),
-      e('ga_eslik', 'Ağrıyla birlikte soğuk terleme, bulantı ya da nefes darlığı oluyor mu?', 3, 'Göğüs ağrısına terleme, bulantı veya nefes darlığı eşlik ediyor'),
+      e('ga_simdi', 'Ağrı şu anda, dinlenirken de sürüyor mu?', 3, 'Dinlenirken süren göğüs ağrısı'),
+      e('ga_eslik', 'Ağrıyla birlikte terleme, bulantı, baş dönmesi, çarpıntı ya da nefes darlığı oluyor mu?', 3, 'Göğüs ağrısına terleme, bulantı, baş dönmesi, çarpıntı veya nefes darlığı eşlik ediyor'),
       e('ga_efor', 'Merdiven çıkarken ya da hızlı yürürken gelip dinlenince geçiyor mu?', 2, 'Eforla gelen göğüs ağrısı', { bolum: 'kardiyoloji' }),
       e('ga_nefesle', 'Derin nefes alınca batar gibi artıyor mu?', 2, 'Nefesle artan göğüs ağrısı', { bolum: 'gogus' }),
+      e('ga_yeni', 'Bu ağrı yeni mi başladı ve nedenini bilmiyor musun?', 2, 'Yeni başlayan, nedeni bilinmeyen göğüs ağrısı'),
       bilgi('ga_basinca', 'Göğsüne parmağınla bastırınca aynı ağrı oluyor mu?'),
     ],
     sor: ['EKG çektirmem gerekiyor mu?', 'Bu ağrı kalpten mi, kastan mı, mideden mi olabilir?', 'Hangi durumda acile gitmeliyim?'],
@@ -77,10 +78,13 @@ export const SIKAYETLER = [
   },
   {
     id: 'nefes', ad: 'Nefes darlığı', bolum: 'gogus', alternatif: ['kardiyoloji', 'aile'], taban: 1,
-    desen: /nefes\w*( \w+)? (dar|zor|tikan)|hirilti|hiriltili/,
+    desen: /nefes\w*( \w+)? (dar|zor|tikan)|hirilti|hiriltili|nefessiz|nefes nefese|nefes al\w* (zor|guc)|nefes\w* (yet|kesil)/,
     sorular: [
-      e('nf_dinlen', 'Otururken, hareketsizken de nefesin daralıyor mu?', 3, 'Dinlenirken nefes darlığı'),
-      e('nf_ani', 'Saatler içinde aniden mi başladı?', 2, 'Aniden başlayan nefes darlığı'),
+      e('nf_dinlen', 'Nefes darlığı konuşmanı zorlaştırıyor ya da otururken de sürüyor mu?', 3, 'Konuşmayı zorlaştıran veya dinlenirken süren nefes darlığı'),
+      e('nf_ani', 'Aniden mi başladı ya da boğulur gibi oldun mu?', 2, 'Aniden başlayan nefes darlığı veya boğulma hissi'),
+      e('nf_gogus', 'Göğsünde ağrı ya da baskı da var mı?', 3, 'Nefes darlığıyla birlikte göğüs ağrısı', { bolum: 'kardiyoloji' }),
+      e('nf_stridor', 'Nefes alırken tiz bir ses çıkıyor ya da boğazın daralıyor mu?', 2, 'Nefes alırken tiz ses veya boğazda daralma'),
+      e('nf_alerji', 'Yüzünde, dudağında veya vücudunda şişme, kurdeşen ya da yaygın kızarıklık da var mı?', 3, 'Nefes darlığıyla birlikte alerji belirtisi'),
       e('nf_yatinca', 'Düz yatınca artıyor mu ya da ayakların şişiyor mu?', 1, 'Yatınca artan nefes darlığı veya ayak şişmesi', { bolum: 'kardiyoloji' }),
       e('nf_bacak', 'Tek bacağında yeni şişlik veya ağrı var mı ya da yakında ameliyat, uzun yolculuk geçirdin mi?', 3, 'Nefes darlığıyla birlikte damar tıkanıklığı riski'),
       bilgi('nf_hirilti', 'Nefes alıp verirken hırıltı veya ıslık sesi oluyor mu?', { bolum: 'gogus' }),
@@ -90,12 +94,15 @@ export const SIKAYETLER = [
   },
   {
     id: 'oksuruk', ad: 'Öksürük', bolum: 'aile', alternatif: ['gogus', 'enfeksiyon'],
-    desen: /oksur|balgam/,
+    desen: /oksur|balgam|hiriltili oksur/,
     sorular: [
       e('ok_kan', 'Öksürükle kan geliyor mu?', 2, 'Öksürükle kan gelmesi', { bolum: 'gogus' }),
       e('ok_ates', '38 derecenin üstünde ateşin var mı?', 1, 'Öksürükle birlikte ateş'),
+      e('ok_dinlen', 'Otururken bile nefes almakta zorlanıyor musun?', 3, 'Öksürükle birlikte dinlenirken nefes darlığı', { bolum: 'gogus' }),
       e('ok_nefes', 'Hareket edince nefesin eskisinden çok daralıyor mu?', 2, 'Öksürükle birlikte nefes darlığı', { bolum: 'gogus' }),
-      e('ok_uzun', 'Üç haftadan uzun sürdü mü, ya da istemeden kilo verdin mi, gece terliyor musun?', 1, 'Uzun süren öksürük, kilo kaybı veya gece terlemesi', { bolum: 'gogus' }),
+      e('ok_uzun', 'İki haftadan uzun sürdü mü, istemeden kilo verdin mi ya da gece terliyor musun?', 1, 'Uzun süren öksürük, kilo kaybı veya gece terlemesi', { bolum: 'gogus' }),
+      e('ok_balgam', 'Koyu, sarı yeşil ve kötü kokulu balgam çıkarıyor musun?', 1, 'Koyu renkli, kötü kokulu balgam', { bolum: 'gogus' }),
+      e('ok_kalp', 'Yatınca artıyor mu, bacakların şişiyor mu ya da kalp hastalığın var mı?', 1, 'Yatınca artan öksürük, bacak şişmesi veya kalp hastalığı', { bolum: 'kardiyoloji' }),
       bilgi('ok_sigara', 'Sigara içiyor musun?'),
     ],
     sor: ['Akciğer filmi gerekiyor mu?', 'Kullandığım ilaçlardan biri öksürük yapıyor olabilir mi?', 'Ne kadar sürerse tekrar gelmeliyim?'],
@@ -103,12 +110,12 @@ export const SIKAYETLER = [
   },
   {
     id: 'carpinti', ad: 'Çarpıntı', bolum: 'kardiyoloji', alternatif: ['dahiliye', 'aile'],
-    desen: /carpinti|(kalb|kalp)\w*( \w+){0,2} (carp|atiyor|tekl)|nabz\w*( \w+)? (yuksek|hizli)/,
+    desen: /carpinti|(kalb|kalp)\w*( \w+){0,2} (carp|atiyor|tekl)|nabz\w*( \w+)? (yuksek|hizli)|kalp atis\w*( \w+){0,3} (duzensiz|hizlan|yavasl|artiyor)|kalbim\w*( \w+){0,2} (duzensiz|hizli)/,
     sorular: [
-      e('cr_bayil', 'Çarpıntı sırasında bayıldın mı ya da bayılacak gibi oldun mu?', 3, 'Çarpıntıyla bayılma veya bayılacak gibi olma'),
+      e('cr_bayil', 'Çarpıntıyla bayılma, baş dönmesi ya da alışılmadık terleme oluyor mu?', 3, 'Çarpıntıya bayılma, baş dönmesi veya terleme eşlik ediyor'),
       e('cr_gogus', 'Göğüs ağrısı veya nefes darlığı eşlik ediyor mu?', 3, 'Çarpıntıya göğüs ağrısı veya nefes darlığı eşlik ediyor'),
       e('cr_suruyor', 'Şu anda dinlenirken de sürüyor mu?', 2, 'Dinlenirken süren çarpıntı'),
-      e('cr_aile', 'Ailende genç yaşta ani ölüm ya da sende bilinen kalp hastalığı var mı?', 1, 'Kalp hastalığı veya ailede ani ölüm öyküsü'),
+      e('cr_aile', 'Kalp hastalığın, şekerin, yüksek tansiyonun ya da yüksek kolesterolün var mı?', 1, 'Kalp hastalığı veya kalp riski varken çarpıntı'),
       bilgi('cr_tiroid', 'Kilo kaybı, el titremesi veya sıcağa dayanamama da var mı?', { bolum: 'dahiliye' }),
     ],
     sor: ['EKG veya 24 saatlik ritim takibi gerekiyor mu?', 'Tiroit ve kansızlık tahlili yapılmalı mı?', 'Kahve ve enerji içeceği etkiliyor mu?'],
@@ -120,10 +127,13 @@ export const SIKAYETLER = [
     sorular: [
       e('ba_ani', 'Saniyeler, dakikalar içinde başlayan, hayatının en şiddetli baş ağrısı mı?', 3, 'Aniden başlayan çok şiddetli baş ağrısı'),
       e('ba_ense', 'Ateş ve ense sertliği ya da ışığa dayanamamayla birlikte uyku hâli var mı?', 3, 'Baş ağrısıyla ateş ve ense sertliği'),
-      e('ba_noro', 'Görme kaybı, çift görme, uyuşma veya denge kaybı eşlik ediyor mu?', 2, 'Baş ağrısına yeni nörolojik belirti eşlik ediyor'),
+      e('ba_noro', 'Görmede değişme, konuşma bozukluğu, kolda bacakta güçsüzlük, denge kaybı ya da kafa karışıklığı var mı?', 3, 'Baş ağrısına yeni nörolojik belirti eşlik ediyor'),
       e('ba_travma', 'Son günlerde başını çarptın mı?', 2, 'Kafa travmasından sonra baş ağrısı'),
       e('ba_gebe', 'Bulanık görme, el ve yüzde şişlik ya da yüksek tansiyon var mı?', 3, 'Gebelikte baş ağrısıyla uyarıcı belirti', gebeyse),
-      e('ba_50', 'Bu, senin için yeni başlayan ve daha önce yaşamadığın bir ağrı mı?', 1, '50 yaşından sonra yeni başlayan baş ağrısı', yas(50)),
+      e('ba_50', 'Bu, senin için yeni başlayan ve daha önce yaşamadığın bir ağrı mı?', 2, '50 yaşından sonra yeni başlayan baş ağrısı', yas(50)),
+      e('ba_bagisik', 'Bu baş ağrısı yeni mi başladı?', 2, 'Kanser veya zayıf bağışıklık varken yeni baş ağrısı', { kosul: (p) => p.yas < 50 && p.kronik.includes('bagisiklik'), kosulAd: 'Kanser tedavisi veya bağışıklığı baskılayan ilaç, 50 yaş altı' }),
+      e('ba_kotu', 'Son 24 saattir giderek kötüleşiyor mu?', 2, '24 saattir kötüleşen baş ağrısı'),
+      e('ba_goz', 'Ağrı tek gözünde çok şiddetli ve gözün kızarık mı, ya da çiğnerken ağrıyor mu?', 2, 'Tek gözde kızarıklıkla şiddetli ağrı veya çiğnerken ağrı'),
       bilgi('ba_sinus', 'Yüzünde dolgunluk, burun tıkanıklığı ve öne eğilince artan ağrı var mı?', { bolum: 'kbb' }),
     ],
     sor: ['Bu ağrının türü ne olabilir?', 'Görüntüleme gerekiyor mu?', 'Ayda kaç gün ağrı kesici kullanmam sorun olur?'],
@@ -131,11 +141,13 @@ export const SIKAYETLER = [
   },
   {
     id: 'bas_donmesi', ad: 'Baş dönmesi', bolum: 'kbb', alternatif: ['noroloji', 'dahiliye', 'aile'],
-    desen: /\b(bas|kafa)(m|im|i|in)?\b( \w+){0,2} don|vertigo|dengem|denge kayb|goz\w* karar/,
+    desen: /\b(bas|kafa)(m|im|i|in)?\b( \w+){0,2} don|vertigo|dengem|denge kayb|goz\w* karar|her sey don|dunya don|donme hissi|sersem|oda\w* don/,
     sorular: [
       e('bd_noro', 'Çift görme, yutma güçlüğü, yürüyememe ya da vücudunun bir yanında uyuşma var mı?', 3, 'Baş dönmesine inme düşündüren belirti eşlik ediyor'),
-      e('bd_bayil', 'Bayıldın mı ya da göğüs ağrısı, çarpıntı oldu mu?', 2, 'Baş dönmesiyle bayılma, göğüs ağrısı veya çarpıntı', { bolum: 'kardiyoloji' }),
+      e('bd_bayil', 'Bayıldın mı ya da göğüs ağrısı, düzensiz çarpıntı, nefes darlığı oldu mu?', 3, 'Baş dönmesiyle bayılma, göğüs ağrısı, çarpıntı veya nefes darlığı', { bolum: 'kardiyoloji' }),
       e('bd_bas', 'Yakında başını çarptın mı?', 2, 'Kafa travmasından sonra baş dönmesi'),
+      e('bd_ates', 'Yüksek ateş, şiddetli baş ağrısı ya da ense sertliği var mı?', 2, 'Baş dönmesiyle ateş, baş ağrısı veya ense sertliği'),
+      e('bd_sivi', 'Kusma yüzünden sıvı tutamıyor musun?', 2, 'Baş dönmesiyle sıvı tutamama'),
       bilgi('bd_yatak', 'Yatakta dönünce veya başını çevirince oda dönüyor gibi mi oluyor?', { bolum: 'kbb' }),
       e('bd_kulak', 'Kulak çınlaması, dolgunluk ya da yeni işitme kaybı var mı?', 1, 'Baş dönmesiyle kulak belirtisi', { bolum: 'kbb' }),
       bilgi('bd_ayaga', 'Daha çok ayağa kalkınca gözün mü kararıyor?', { bolum: 'dahiliye' }),
@@ -145,11 +157,15 @@ export const SIKAYETLER = [
   },
   {
     id: 'uyusma', ad: 'Uyuşma, güçsüzlük, titreme, unutkanlık', bolum: 'noroloji', alternatif: ['ftr', 'dahiliye', 'aile'],
-    desen: /uyus|karincalan|unutkan|(el|kol)\w* titr|(kol|bacag|bacak|el|ayag|ayak)\w*( \w+){0,2} (gucsuz|tutmuyor|hissetm)/,
+    desen: /uyus|karincalan|unutkan|(el|kol)\w* titr|(kol|bacag|bacak|el|ayag|ayak)\w*( \w+){0,2} (gucsuz|tutmuyor|hissetm)|epilep|sara hasta|kolumu kaldiram|hafiza|his kayb|hissizlik/,
     sorular: [
       e('uy_ani', 'Aniden mi başladı ve vücudunun tek yanında mı?', 3, 'Vücudun bir yanında ani uyuşma veya güçsüzlük'),
-      e('uy_ilerle', 'Ayaklardan yukarı doğru saatler, günler içinde ilerliyor mu?', 2, 'Hızla yukarı ilerleyen uyuşma veya güçsüzlük'),
-      e('uy_idrar', 'İdrar veya dışkını tutamama ya da kasık bölgesinde uyuşma var mı?', 2, 'Uyuşmayla birlikte idrar veya dışkı kontrolü sorunu'),
+      e('uy_ilerle', 'Güçsüzlük bacaklardan yukarı doğru artıyor mu?', 2, 'Hızla yukarı ilerleyen uyuşma veya güçsüzlük'),
+      e('uy_idrar', 'İdrar veya dışkını tutamama ya da kasık bölgesinde uyuşma var mı?', 3, 'Uyuşmayla birlikte idrar veya dışkı kontrolü sorunu'),
+      e('uy_guc', 'Kolunu veya bacağını oynatmakta zorlanıyor, güçsüzlük hissediyor musun?', 2, 'Uyuşmaya güçsüzlük eşlik ediyor'),
+      e('uy_yut', 'Yutma, konuşma veya nefes almada zorluk ya da çift görme var mı?', 3, 'Güçsüzlükle birlikte yutma, konuşma, nefes veya görme sorunu'),
+      e('uy_travma', 'Başını, boynunu veya belini incittikten hemen sonra mı başladı?', 2, 'Baş, boyun veya bel yaralanmasından sonra uyuşma'),
+      e('uy_ilac', 'Yeni bir psikiyatri ya da bulantı ilacından sonra boynunda, çenende, dilinde veya gözünde istemsiz kasılma başladı mı?', 2, 'İlaç sonrası istemsiz kasılma'),
       bilgi('uy_gece', 'Ellerin daha çok gece mi uyuşuyor?', { bolum: 'ftr' }),
       bilgi('uy_bel', 'Bel veya boyun ağrısıyla birlikte mi?', { bolum: 'ftr' }),
     ],
@@ -162,9 +178,14 @@ export const SIKAYETLER = [
     sorular: [
       e('ka_sert', 'Karnın tahta gibi sert mi ya da dokunulamayacak kadar ağrılı mı?', 3, 'Sertleşmiş, çok ağrılı karın'),
       e('ka_sagalt', 'Ağrı sağ alt tarafa yerleşti mi, yürürken veya zıplarken artıyor mu?', 2, 'Sağ alt karında hareketle artan ağrı', { bolum: 'cerrahi' }),
-      e('ka_kanama', 'Kusmukta kan ya da siyah, katran gibi dışkı var mı?', 3, 'Sindirim sistemi kanaması belirtisi'),
+      e('ka_kanama', 'Kusmukta kan, dışkıda kan ya da siyah, katran gibi dışkı var mı?', 3, 'Sindirim sistemi kanaması belirtisi'),
       e('ka_gaz', 'Sürekli kusma ile birlikte gaz ve dışkı çıkaramama var mı?', 2, 'Kusma, gaz ve dışkı çıkaramama', { bolum: 'cerrahi' }),
       e('ka_ates', '38 derecenin üstünde ateş ya da gözlerinde sararma var mı?', 2, 'Karın ağrısıyla ateş veya sarılık'),
+      e('ka_ani', 'Ağrı aniden, bıçak saplanır gibi mi başladı?', 2, 'Aniden başlayan keskin karın ağrısı'),
+      e('ka_gogus', 'Göğüs, boyun, omuz ağrısı ya da nefes almada zorluk da var mı?', 3, 'Karın ağrısına göğüs, omuz ağrısı veya nefes darlığı eşlik ediyor'),
+      e('ka_travma', 'Yakında karnına darbe aldın mı?', 2, 'Karına darbe sonrası ağrı'),
+      e('ka_kanser', 'Kanser tedavin sürüyor mu?', 2, 'Kanser tedavisi sırasında karın ağrısı', { kosul: (p) => p.kronik.includes('bagisiklik'), kosulAd: 'Kanser tedavisi veya bağışıklığı baskılayan ilaç' }),
+      e('ka_uzun', 'İki günde geçmedi mi ya da giderek sıklaşıyor mu?', 1, 'İki günde geçmeyen veya sıklaşan karın ağrısı'),
       e('ka_gebe', 'Gebelikte karın ağrısı ya da kanama yaşıyor musun?', 2, 'Gebelikte karın ağrısı', { ...gebeyse, bolum: 'kadin' }),
       bilgi('ka_yemek', 'Yağlı yemekten sonra sağ üst tarafta mı oluyor?', { bolum: 'cerrahi' }),
     ],
@@ -173,12 +194,12 @@ export const SIKAYETLER = [
   },
   {
     id: 'mide', ad: 'Mide yanması, hazımsızlık', bolum: 'dahiliye', alternatif: ['aile', 'cerrahi'],
-    desen: r('\\bmide\\w*( \\w+){0,2} (yan|eksi|AGRI|sis|kazin)|reflu|hazimsiz|gastrit|ulser'),
+    desen: r('\\bmide\\w*( \\w+){0,2} (yan|eksi|AGRI|sis|kazin)|reflu|hazimsiz|gastrit|ulser|\\bmide\\w*( \\w+){0,4} (yan(ma|iyor)|AGRI|gaz|eksi)|yemek\\w*( \\w+){0,2} sonra\\w*( \\w+){0,3} (eksi|gaz|yan|sis)|ac karn|agzima\\w* (aci|eksi)'),
     sorular: [
-      e('mi_efor', 'Yanma hareket edince mi geliyor, terleme veya kola yayılma oluyor mu?', 3, 'Mide yanması gibi hissedilen, kalp kaynaklı olabilecek belirti'),
+      e('mi_efor', 'Göğsünde sıkışma ya da baskı da var mı, yanma hareket edince mi geliyor?', 3, 'Mide yanması gibi hissedilen, kalp kaynaklı olabilecek belirti'),
       e('mi_kan', 'Kan kustun mu ya da dışkın siyah, katran gibi mi?', 3, 'Sindirim sistemi kanaması belirtisi'),
       e('mi_yut', 'Yutarken takılma, istemeden kilo kaybı ya da sürekli kusma var mı?', 1, 'Yutma güçlüğü, kilo kaybı veya sürekli kusma'),
-      e('mi_55', 'Bu şikâyet son aylarda yeni mi başladı?', 1, '55 yaşından sonra yeni başlayan mide şikâyeti', yas(55)),
+      e('mi_uzun', 'Birkaç haftadır geçmiyor mu?', 1, 'Haftalardır geçmeyen mide yanması'),
       bilgi('mi_ilac', 'Sık sık ağrı kesici kullanıyor musun?'),
     ],
     sor: ['Endoskopi gerekiyor mu?', 'Helikobakter testi yapılmalı mı?', 'Kullandığım ilaçlar mideme zarar veriyor olabilir mi?'],
@@ -189,9 +210,11 @@ export const SIKAYETLER = [
     desen: /ishal|kus(uyor|tum|ma|acak)|mide\w* bulan|bulanti/,
     sorular: [
       e('ik_kan', 'Kusmukta veya dışkıda kan var mı?', 2, 'Kanlı kusma veya dışkı'),
-      e('ik_susuz', 'Ağızdan sıvı alamıyor musun ya da 8 saattir çok az mı idrara çıktın?', 2, 'Sıvı kaybı belirtisi'),
-      e('ik_ates', '38,5 derecenin üstünde ateşin var mı?', 1, 'İshal veya kusmayla yüksek ateş', { bolum: 'enfeksiyon' }),
-      e('ik_65', 'Bir günden uzun sürdü mü?', 1, '65 yaş üstünde bir günü geçen ishal veya kusma', yas(65)),
+      e('ik_susuz', '12 saattir ağızdan sıvı tutamıyor musun ya da 8 saattir idrara çıkmadın mı?', 2, 'Sıvı kaybı belirtisi'),
+      e('ik_agri', 'Şiddetli karın ağrısı, baş ağrısı ya da ense sertliği var mı?', 2, 'Kusmayla şiddetli karın ağrısı, baş ağrısı veya ense sertliği'),
+      e('ik_alerji', 'Yediğin bir şeyden kısa süre sonra yüzde kızarma, kaşıntı, kurdeşen, çarpıntı ya da baş dönmesi de başladı mı?', 3, 'Yemekten sonra ciddi alerjik tepki belirtisi'),
+      e('ik_ates', '38,3 derecenin üstünde ateşin var mı?', 1, 'İshal veya kusmayla yüksek ateş', { bolum: 'enfeksiyon' }),
+      e('ik_uzun', 'Kusma bir günden ya da ishal beş günden uzun sürdü mü?', 1, 'Uzun süren kusma veya ishal'),
       bilgi('ik_gebelik', 'Âdetin gecikti mi?', { kosul: (p) => p.cinsiyet === 'kadin' && p.yas < 55 && p.gebe !== 'evet', kosulAd: '55 yaş altı kadın, gebe değilse', bolum: 'kadin' }),
     ],
     sor: ['Dışkı tahlili gerekiyor mu?', 'Sıvı kaybım var mı?', 'Düzenli ilaçlarıma devam edeyim mi?'],
@@ -199,7 +222,7 @@ export const SIKAYETLER = [
   },
   {
     id: 'makat', ad: 'Makatta ağrı, dışkıda kan, kabızlık', bolum: 'cerrahi', alternatif: ['dahiliye', 'aile'],
-    desen: /makat|hemoroid|basur|kabiz|(diski|kaka|tuvalet)\w*( \w+){0,2} kan/,
+    desen: /makat|hemoroid|basur|kabiz|(diski|kaka|tuvalet)\w*( \w+){0,2} kan|bagirsak\w*( \w+){0,3} (duzen|sorun)|diskilama/,
     sorular: [
       e('mk_cok', 'Kanama fazla mı, pıhtılı mı ya da başın dönüyor mu?', 3, 'Fazla miktarda makattan kanama'),
       e('mk_siyah', 'Dışkın siyah, katran gibi mi?', 2, 'Siyah dışkı'),
@@ -212,7 +235,7 @@ export const SIKAYETLER = [
   },
   {
     id: 'idrar', ad: 'İdrarda yanma, sık idrara çıkma', bolum: 'uroloji', alternatif: ['aile', 'dahiliye'],
-    desen: /idrar|\bcis\w*( \w+){0,2} (yan|yap)|iserken|bobrek|sistit|prostat/,
+    desen: /idrar|\bcis\w*( \w+){0,2} (yan|yap)|iserken|bobrek|sistit|prostat|bogur\w*|bogru\w*|yan agri|bobre[kg]|pelvi[ks]/,
     sorular: [
       e('id_ates', 'Ateş, titreme ya da böğür ağrısı var mı?', 2, 'İdrar şikâyetiyle ateş, titreme veya böğür ağrısı'),
       e('id_yapam', 'Saatlerdir idrarını hiç yapamıyor musun?', 2, 'İdrar yapamama'),
@@ -226,10 +249,14 @@ export const SIKAYETLER = [
   },
   {
     id: 'kadin', ad: 'Âdet, gebelik, vajinal şikâyet', bolum: 'kadin', alternatif: ['aile'],
-    desen: /\badet|regl|(hamile|gebe)\w*|vajin|rahim|menopoz|yumurtalik/,
+    desen: /\badet|regl|(hamile|gebe)\w*|vajin|rahim|menopoz|yumurtalik|bebeg\w*( \w+){0,2} (hareket|oyna|tekme)|lohusa/,
     sorular: [
       e('kd_cok', 'Saatte bir pedi dolduracak kadar kanaman var mı?', 2, 'Çok yoğun vajinal kanama'),
-      e('kd_gebe', 'Kanaman veya şiddetli kasık ağrın var mı?', 3, 'Gebelikte kanama veya şiddetli kasık ağrısı', gebeyse),
+      e('kd_gebe', 'Kanaman veya şiddetli karın, kasık ağrın var mı?', 3, 'Gebelikte kanama veya şiddetli ağrı', gebeyse),
+      e('kd_bebek', 'Gebeliğinin ikinci yarısındaysan: bebeğin daha az mı oynuyor ya da hiç mi hissetmiyorsun?', 2, 'Bebek hareketlerinde azalma', gebeyse),
+      e('kd_su', 'Suyun geldi mi?', 2, 'Gebelikte suyun gelmesi', gebeyse),
+      e('kd_tansiyon', 'Geçmeyen baş ağrısı, görme değişikliği ya da yüzünde, ellerinde şişme var mı?', 3, 'Gebelik zehirlenmesi (preeklampsi) belirtisi olabilir', gebeyse),
+      e('kd_gebates', 'Ateş, titreme ya da idrarda yanma var mı?', 1, 'Gebelikte ateş veya idrarda yanma', gebeyse),
       e('kd_ates', 'Ateşle birlikte kasık ağrısı veya kötü kokulu akıntı var mı?', 2, 'Ateşle birlikte kasık ağrısı veya akıntı'),
       e('kd_menopoz', 'Menopozdan sonra yeniden kanama oldu mu?', 1, 'Menopoz sonrası kanama', yas(45)),
       bilgi('kd_gecik', 'Âdetin beklediğinden bir haftadan fazla gecikti mi?'),
@@ -239,12 +266,15 @@ export const SIKAYETLER = [
   },
   {
     id: 'bel', ad: 'Bel, sırt, boyun ağrısı', bolum: 'ftr', alternatif: ['ortopedi', 'noroloji', 'aile'],
-    desen: r('\\b(bel(im|i|imde|den)?|sirt\\w*|boyn\\w*|boyun|ense\\w*)( \\w+){0,3} (AGRI|tutul)|\\bfiti[kg]|siyatik'),
+    desen: r('\\b(bel(im|i|imde|den)?|sirt\\w*|boyn\\w*|boyun|ense\\w*)( \\w+){0,3} (AGRI|tutul)|\\bfiti[kg]|siyatik|kurek kemi'),
     sorular: [
+      e('bl_kalp', 'Ağrıyla birlikte soğuk terleme, bulantı, nefes darlığı ya da göğüste baskı var mı?', 3, 'Kalp krizi olabilecek ağrı: terleme, bulantı veya nefes darlığı eşlik ediyor', { bolum: 'kardiyoloji' }),
       e('bl_idrar', 'İdrar veya dışkını tutamama ya da kasıkta uyuşma başladı mı?', 3, 'Bel ağrısıyla idrar, dışkı kontrolü kaybı veya kasıkta uyuşma'),
+      e('bl_ilac', 'Yeni bir psikiyatri ya da bulantı ilacından sonra boynunda, çenende, dilinde veya gözünde istemsiz kasılma başladı mı?', 2, 'İlaç sonrası istemsiz kasılma'),
       e('bl_guc', 'Bacağında veya kolunda güç kaybı var mı, ayağın takılıyor mu?', 2, 'Bel veya boyun ağrısıyla güç kaybı', { bolum: 'noroloji' }),
       e('bl_travma', 'Düşme veya kazadan sonra mı başladı?', 2, 'Travma sonrası omurga ağrısı', { bolum: 'ortopedi' }),
       e('bl_ates', 'Ateş, istemeden kilo kaybı ya da geçirilmiş kanser var mı?', 1, 'Bel ağrısıyla ateş, kilo kaybı veya kanser öyküsü', { bolum: 'dahiliye' }),
+      e('bl_gece', 'Ağrı seni gece uyandırıyor, yatınca artıyor ya da dizinin altına iniyor mu?', 1, 'Gece uyandıran veya diz altına inen bel ağrısı'),
       e('bl_yirt', 'Ağrı aniden, yırtılır gibi mi başladı?', 3, 'Ani, yırtılır gibi sırt veya bel ağrısı'),
       bilgi('bl_sabah', 'Sabahları yarım saatten uzun tutukluk olup hareketle açılıyor mu?', { bolum: 'ftr' }),
     ],
@@ -253,8 +283,9 @@ export const SIKAYETLER = [
   },
   {
     id: 'eklem', ad: 'Eklem, kas ağrısı, burkulma', bolum: 'ortopedi', alternatif: ['ftr', 'dahiliye', 'aile'],
-    desen: r('(diz|omuz|omz|kol|dirse|bile[kg]|kalca|parma[kg]|topu[kg]|eklem|kas)\\w*( \\w+){0,3} (AGRI|sis|burk)|burk(tum|uldu)|romatizma|(bacag|baldir)\\w*( \\w+){0,3} AGRI'),
+    desen: r('(diz|omuz|omz|kol|dirse|bile[kg]|kalca|parma[kg]|topu[kg]|eklem|kas)\\w*( \\w+){0,3} (AGRI|sis|burk)|burk(tum|uldu)|romatizma|(bacag|baldir)\\w*( \\w+){0,3} AGRI|(diz|omuz|omz|kalca|bile[kg]|dirse[kg])\\w*( \\w+){0,3} (kilit|citir|takil|ses|bosal)|kirik|\\bcikik|uzerine (dus|carp)|kaza sonrasi|dustum|deformit|sabah tutuk'),
     sorular: [
+      e('ek_kalp', 'Ağrıyla birlikte soğuk terleme, bulantı, nefes darlığı ya da göğüste baskı var mı?', 3, 'Kalp krizi olabilecek ağrı: terleme, bulantı veya nefes darlığı eşlik ediyor', { bolum: 'kardiyoloji' }),
       e('ek_sekil', 'Kaza sonrası şekil bozukluğu var mı ya da üstüne hiç basamıyor musun?', 2, 'Kırık veya çıkık ihtimali', { bolum: 'ortopedi' }),
       e('ek_sicak', 'Tek bir eklem aniden kızarıp şişti ve ateşin var mı?', 2, 'Ateşle birlikte şiş, kızarık eklem'),
       e('ek_soguk', 'Kolunun veya bacağının ucu soğuk, soluk ya da hissiz mi?', 3, 'Kol veya bacakta dolaşım bozukluğu belirtisi'),
@@ -278,9 +309,9 @@ export const SIKAYETLER = [
   },
   {
     id: 'cilt', ad: 'Döküntü, kaşıntı, ben', bolum: 'cildiye', alternatif: ['aile'],
-    desen: /dokuntu|kasin(ti|iyor)|kizarik|sivilce|egzama|\bben(im|ler)?\w*( \w+){0,2} (buyu|kan|renk)|\bcil(t|d)|kurdesen|mantar|sac\w* dokul/,
+    desen: /dokuntu|kasin(ti|iyor)|kizarik|sivilce|egzama|\bben(im|ler)?\w*( \w+){0,2} (buyu|kan|renk)|\bcil(t|d)|kurdesen|mantar|sac\w* dokul|\bleke|vucud\w* yayil|yiyecek ald|tirna[kg]|soyul|kabarik|kabarcik|kabuk/,
     sorular: [
-      e('cl_nefes', 'Döküntüyle birlikte nefes darlığı, dudak veya dil şişmesi var mı?', 3, 'Ciddi alerjik tepki belirtisi'),
+      e('cl_nefes', 'Nefes darlığı, boğazda daralma, yüzde veya dudakta şişme ya da baş dönmesi, kusma da var mı?', 3, 'Döküntüyle birlikte ciddi alerjik tepki belirtisi'),
       e('cl_mor', 'Bastırınca solmayan mor, kırmızı noktalar ve ateş var mı?', 3, 'Ateşle birlikte bastırınca solmayan döküntü'),
       e('cl_soyul', 'Cildin su toplayıp soyuluyor mu, ağzında veya gözünde yara var mı?', 2, 'Yaygın soyulma veya ağız, göz yaraları'),
       e('cl_yayil', 'Sıcak, ağrılı bir kızarıklık hızla yayılıyor mu?', 2, 'Hızla yayılan ağrılı kızarıklık'),
@@ -292,12 +323,15 @@ export const SIKAYETLER = [
   },
   {
     id: 'kbb', ad: 'Boğaz, kulak, burun şikâyeti', bolum: 'kbb', alternatif: ['aile'],
-    desen: r('(bogaz|kula[kg]|bademci[kg])\\w*( \\w+){0,3} (AGRI|tikan|cinl|akin|yan|duy)|burn\\w*( \\w+){0,2} (tik|ak|kan)|burun|sinuzit|geniz|nezle|grip|cinlama|ses\\w* kisil'),
+    desen: r('(bogaz|kula[kg]|bademci[kg])\\w*( \\w+){0,3} (AGRI|tikan|cinl|akin|yan|duy)|burn\\w*( \\w+){0,2} (tik|ak|kan)|burun|sinuzit|geniz|nezle|grip|cinlama|ses\\w* kisil|bademci[kg]\\w* sis|yutkun|yutma|koku\\w* alam|boyn\\w*( \\w+){0,2} (sis|kitle)|yuz\\w*( \\w+){0,2} basinc|horla|bas\\w*( \\w+){0,2} sinus'),
     sorular: [
       e('kb_yut', 'Tükürüğünü yutamıyor musun ya da ağzını açamıyor musun?', 3, 'Yutamama veya ağız açamama'),
+      e('kb_nefes', 'Nefes almakta zorlanıyor ya da nefes alırken tiz bir ses çıkarıyor musun?', 3, 'Boğaz şikâyetiyle nefes darlığı'),
+      e('kb_yutzor', 'Yutmak belirgin biçimde zorlaştı mı?', 2, 'Boğaz şikâyetiyle yutma güçlüğü'),
       e('kb_duy', 'Son üç günde bir kulağında aniden duyma kaybı oldu mu?', 2, 'Ani işitme kaybı', { bolum: 'kbb' }),
-      e('kb_kan', 'Burun kanaman 20 dakika bastırmana rağmen durmuyor mu?', 2, 'Durmayan burun kanaması'),
-      e('kb_kulakarka', 'Kulağının arkası şiş ve ağrılı mı ya da ateşin 39’un üstünde mi?', 2, 'Kulak arkasında şişlik veya yüksek ateş'),
+      e('kb_kan', 'Burun kanaman 20 dakikadır durmuyor mu, ya da kan sulandırıcı kullanırken veya başını çarpınca mı başladı?', 2, 'Durmayan veya riskli burun kanaması'),
+      e('kb_kulakarka', 'Kulağının arkası şiş ve ağrılı mı?', 2, 'Kulak arkasında ağrılı şişlik'),
+      e('kb_ates', 'Yüksek ateşin, boynunda şiş bezeler ya da döküntün var mı?', 1, 'Boğaz şikâyetiyle yüksek ateş, bezeler veya döküntü'),
       e('kb_ses', 'Ses kısıklığı veya boyunda şişlik üç haftayı geçti mi?', 1, 'Üç haftayı geçen ses kısıklığı veya boyunda şişlik', { bolum: 'kbb' }),
     ],
     sor: ['Boğaz kültürü gerekiyor mu?', 'İşitme testi yapılmalı mı?', 'Antibiyotik gerçekten gerekli mi?'],
@@ -305,12 +339,14 @@ export const SIKAYETLER = [
   },
   {
     id: 'goz', ad: 'Göz şikâyeti', bolum: 'goz', alternatif: ['aile'],
-    desen: r('\\bgoz(um|umde|umun|lerim|lerimde|un|de)?\\b( \\w+){0,3} (AGRI|kizar|kasin|yan|bulan|gorm|sulan|sis|cap)|bulanik gor|goremi|gormem|arpacik|isik cak'),
+    desen: r('\\bgoz(um|umde|umun|lerim|lerimde|un|de)?\\b( \\w+){0,3} (AGRI|kizar|kasin|yan|bulan|gorm|sulan|sis|cap)|bulanik gor|goremi|gormem|arpacik|isik cak|\\bgoz\\w*( \\w+){0,3} (acam|basinc|kapa[kg]|AGRI|kizar|yan|bulan|sulan)|gorus\\w*|gorme\\w*( \\w+){0,3} (bulan|kara|azal|kayb|nokta)|kor nokta'),
     sorular: [
-      e('gz_kayip', 'Görmen aniden azaldı ya da kayboldu mu?', 2, 'Ani görme kaybı'),
+      e('gz_kayip', 'Görmen aniden azaldı, kayboldu ya da kör nokta mı oluştu? Geçmiş olsa da evet de.', 2, 'Ani görme kaybı'),
+      e('gz_cift', 'Çift görüyor musun ya da göz kapağın düştü mü?', 2, 'Çift görme veya göz kapağı düşmesi', { bolum: 'noroloji' }),
+      e('gz_ilac', 'Yeni bir psikiyatri ya da bulantı ilacından sonra boynunda, çenende, dilinde veya gözünde istemsiz kasılma başladı mı?', 2, 'İlaç sonrası istemsiz kasılma'),
       e('gz_kimya', 'Göze kimyasal sıçradı ya da bir şey battı mı?', 2, 'Göze kimyasal veya yabancı cisim teması'),
       e('gz_perde', 'Işık çakması, uçuşan noktalar ya da perde inmesi yeni mi başladı?', 2, 'Yeni başlayan ışık çakması veya perde inmesi'),
-      e('gz_agri', 'Gözün kızarık ve şiddetli ağrıyor, ışıkların çevresinde haleler görüyor musun?', 2, 'Şiddetli ağrılı kırmızı göz'),
+      e('gz_agri', 'Gözün hem kızarık hem ağrılı mı, ışıkların çevresinde haleler görüyor ya da miden bulanıyor mu?', 2, 'Ağrılı kırmızı göz'),
       e('gz_lens', 'Kontakt lens kullanıyor musun ve gözün kızardı mı?', 1, 'Lens kullanımında kırmızı göz'),
     ],
     sor: ['Göz tansiyonum ölçülmeli mi?', 'Göz dibi muayenesi gerekiyor mu?', 'Lens takmaya devam edebilir miyim?'],
@@ -321,7 +357,8 @@ export const SIKAYETLER = [
     desen: r('\\bdis(im|ler|lerim|i|imde)?\\b( \\w+){0,3} (AGRI|kir|sis|kan)|dis et|cene\\w*( \\w+)? (AGRI|sis)|\\bapse'),
     sorular: [
       e('ds_sis', 'Yüzün veya boynun şişti ve yutkunmakta zorlanıyor musun?', 3, 'Diş enfeksiyonunun yayılma belirtisi'),
-      e('ds_ates', 'Yüzünde şişlik veya ateş var mı?', 2, 'Diş ağrısıyla yüzde şişlik veya ateş'),
+      e('ds_ilac', 'Yeni bir psikiyatri ya da bulantı ilacından sonra boynunda, çenende, dilinde veya gözünde istemsiz kasılma başladı mı?', 2, 'İlaç sonrası istemsiz kasılma'),
+      e('ds_ates', 'Yüzünde şişlik, ateş ya da ağzını açarken ağrı var mı?', 2, 'Diş ağrısıyla yüzde şişlik, ateş veya ağız açarken ağrı'),
       e('ds_travma', 'Diş darbeyle kırıldı ya da yerinden mi çıktı?', 2, 'Travmayla diş kırılması veya çıkması'),
       e('ds_kalp', 'Çene ağrısı hareketle gelip dinlenince geçiyor mu ya da göğsüne yayılıyor mu?', 3, 'Kalp kaynaklı olabilecek çene ağrısı'),
     ],
@@ -332,21 +369,24 @@ export const SIKAYETLER = [
     id: 'ates', ad: 'Ateş', bolum: 'aile', alternatif: ['dahiliye', 'enfeksiyon'],
     desen: /\bates(im|i|li|len\w*)?\b|titreme|usume/,
     sorular: [
-      e('at_ense', 'Ense sertliği, bilinç bulanıklığı ya da solmayan mor döküntü var mı?', 3, 'Ateşle birlikte ense sertliği, bilinç bulanıklığı veya döküntü'),
+      e('at_ense', 'Ense sertliği, bilinç bulanıklığı, çok şiddetli baş ağrısı ya da solmayan mor döküntü var mı?', 3, 'Ateşle birlikte ense sertliği, bilinç bulanıklığı, şiddetli baş ağrısı veya döküntü'),
+      e('at_nefes', 'Nefes almakta zorlanıyor, yürüyemiyor ya da dudaklarında morarma görüyor musun?', 3, 'Ateşle birlikte nefes darlığı, yürüyememe veya morarma'),
       e('at_bagisik', 'Ateşin 38 veya üstünde mi ölçüldü?', 2, 'Bağışıklığı baskılanmış kişide ateş', { kosul: (p) => p.kronik.includes('bagisiklik'), kosulAd: 'Kanser tedavisi veya bağışıklığı baskılayan ilaç' }),
-      e('at_39', 'Ateşin 39,5’in üstünde mi ya da ateş düşürücüyle inmiyor mu?', 2, 'Çok yüksek veya düşmeyen ateş'),
-      e('at_uc', 'Üç günden uzun sürdü mü?', 1, 'Üç günü geçen ateş', { bolum: 'enfeksiyon' }),
-      e('at_65', 'Ateşle birlikte halsizlik veya iştahsızlık belirgin mi?', 1, '65 yaş üstünde ateş ve halsizlik', yas(65)),
-      e('at_seyahat', 'Son haftalarda kene ısırığı, yurt dışı seyahati veya hayvanla temas oldu mu?', 2, 'Kene ısırığı, seyahat veya hayvan teması sonrası ateş', { bolum: 'enfeksiyon' }),
+      e('at_39', 'Ateşin 39,4’ün üstünde kalıyor ya da ateş düşürücüyle inmiyor mu?', 2, 'Çok yüksek veya düşmeyen ateş'),
+      e('at_uc', 'İki üç günden uzun sürdü mü ya da gelip gidiyor mu?', 1, 'Üç günü geçen veya tekrarlayan ateş', { bolum: 'enfeksiyon' }),
+      e('at_kronik', 'Ateşin 38 veya üstünde mi ölçüldü?', 1, 'Süregelen hastalık varken ateş', { kosul: (p) => !p.kronik.includes('bagisiklik') && ['seker', 'kalp', 'akciger'].some((k) => p.kronik.includes(k)), kosulAd: 'Şeker, kalp veya akciğer hastalığı' }),
+      e('at_65', 'Ateşinin nedenini bilmiyor musun?', 1, '65 yaş üstünde nedeni bilinmeyen ateş', yas(65)),
+      e('at_seyahat', 'Son haftalarda yurt dışına çıktın mı ya da kene ısırdı mı?', 2, 'Seyahat veya kene ısırığı sonrası ateş', { bolum: 'enfeksiyon' }),
     ],
     sor: ['Kan ve idrar tahlili gerekiyor mu?', 'Ateşin kaynağı ne olabilir?', 'Ne zaman tekrar gelmeliyim?'],
     izle: ['Uyku hâli, bilinç bulanıklığı', 'Mor döküntü', 'Nefes darlığı'],
   },
   {
     id: 'halsizlik', ad: 'Halsizlik, yorgunluk', bolum: 'dahiliye', alternatif: ['aile', 'psikiyatri'],
-    desen: /halsiz|yorgun|bitkin|enerjim yok|kilo (ver|kayb|al)|kansizlik|tiroi|guatr/,
+    desen: /halsiz|yorgun|bitkin|enerjim yok|kilo (ver|kayb|al)|kansizlik|tiroi|guatr|metabolizma|karaciger|sarilik|sararma|kilom|bmi|terleme|istahsiz/,
     sorular: [
       e('hl_nefes', 'Nefes darlığı, göğüs ağrısı veya bayılma eşlik ediyor mu?', 2, 'Halsizliğe nefes darlığı, göğüs ağrısı veya bayılma eşlik ediyor'),
+      e('hl_bas', 'Baş dönmesi, kafa karışıklığı, bulanık görme ya da çok az idrar var mı?', 1, 'Halsizliğe baş dönmesi, kafa karışıklığı, bulanık görme veya az idrar eşlik ediyor'),
       e('hl_seker', 'Çok susama, sık idrara çıkma ve hızlı kilo kaybı var mı?', 1, 'Yüksek şeker belirtileri', { bolum: 'dahiliye' }),
       e('hl_kilo', 'İstemeden kilo verdin mi ya da gece terliyor musun?', 1, 'İstemsiz kilo kaybı veya gece terlemesi', { bolum: 'dahiliye' }),
       e('hl_kan', 'Siyah dışkı ya da alışılmadık kanama var mı?', 2, 'Halsizlikle birlikte kanama belirtisi'),
@@ -357,7 +397,7 @@ export const SIKAYETLER = [
   },
   {
     id: 'ruh', ad: 'Kaygı, mutsuzluk, uykusuzluk', bolum: 'psikiyatri', alternatif: ['aile'],
-    desen: /kaygi|anksiyete|panik|depres|mutsuz|uyuyam|uykusuz|stres|bunal|agliyorum|takinti/,
+    desen: /kaygi|anksiyete|panik|depres|mutsuz|uyuyam|uykusuz|stres|bunal|agliyorum|takinti|zevk ala|hayattan kop|endise|uyku\w*( \w+){0,2} (duzen|bozul|sorun)|gece\w*( \w+){0,3} uyan|ofke|umutsuz|icim\w* sik/,
     sorular: [
       e('rh_zarar', 'Kendine zarar vermeyi ya da yaşamına son vermeyi düşündüğün oluyor mu?', 3, 'Kendine zarar verme düşüncesi'),
       e('rh_gercek', 'Başkalarının duymadığı sesler duyma ya da takip edildiğini hissetme oluyor mu?', 2, 'Gerçeklik algısında değişme'),
@@ -397,7 +437,8 @@ export const SIKAYETLER = [
     sorular: [
       e('tn_belirti', 'Şiddetli baş ağrısı, göğüs ağrısı, görme bozukluğu veya bilinç bulanıklığı var mı?', 3, 'Yüksek tansiyon veya şekerle birlikte ciddi belirti'),
       e('tn_180', 'Dinlenip yeniden ölçtüğünde büyük tansiyon 180, küçük 120 veya üstünde mi?', 2, 'Tekrar ölçümde çok yüksek tansiyon'),
-      e('tn_seker', 'Şekerin 300’ün üstünde ya da 70’in altında mı ölçüldü?', 2, 'Çok yüksek veya düşük şeker ölçümü', { bolum: 'dahiliye' }),
+      e('tn_seker', 'Şekerin 400 veya üstünde ya da 50 veya altında mı ölçüldü?', 2, 'Kritik sınırda şeker ölçümü', { bolum: 'dahiliye' }),
+      e('tn_seker2', 'Şekerin 240’ın üstünde ya da 70’in altında mı ölçüldü?', 1, 'Yüksek veya düşük şeker ölçümü', { bolum: 'dahiliye' }),
       e('tn_gebe', 'Tansiyonun 140’a 90 veya üstünde mi ölçüldü?', 2, 'Gebelikte yüksek tansiyon', { ...gebeyse, bolum: 'kadin' }),
       bilgi('tn_ilac', 'Bunun için düzenli ilaç kullanıyor musun?'),
     ],
@@ -409,9 +450,11 @@ export const SIKAYETLER = [
     desen: /kesildi|kestim|\byan(ik|di|digim)|haslan|isir|sokt[u]|\byara(m|landi|landim)?\b/,
     sorular: [
       e('yr_kan', 'On dakika bastırmana rağmen kanıyor mu?', 3, 'Bastırmakla durmayan kanama'),
-      e('yr_derin', 'Yara derin mi, kenarları açık mı ya da parmağını oynatamıyor musun?', 2, 'Derin yara veya hareket kaybı'),
+      e('yr_derin', 'Yara derin mi ya da kenarları açık mı?', 2, 'Derin veya açık yara'),
+      e('yr_his', 'Yaralı yeri hissetmiyor ya da oynatamıyor musun?', 3, 'Yaralı bölgede his veya hareket kaybı'),
       e('yr_isirik', 'Hayvan ısırdı veya tırmaladı mı?', 2, 'Hayvan ısırığı. Kuduz aşısı gerekebilir'),
-      e('yr_yanik', 'Yanık avuç içinden büyük mü ya da yüz, el veya cinsel bölgede mi?', 2, 'Büyük ya da hassas bölgede yanık'),
+      e('yr_yanik', 'Yanık avuç içi kadar ya da daha büyük mü?', 3, 'Avuç içi büyüklüğünde veya daha büyük yanık'),
+      e('yr_kimya', 'Yanık kimyasal madde ya da elektrikle mi oldu, yoksa duman mı soludun?', 3, 'Kimyasal, elektrik yanığı veya duman soluma'),
       e('yr_iltihap', 'Kızarıklık yayılıyor, iltihap akıyor veya ateşin var mı?', 2, 'Yarada enfeksiyon belirtisi'),
     ],
     sor: ['Tetanos aşısı gerekiyor mu?', 'Dikiş veya pansuman gerekiyor mu?', 'Ne zaman kontrole gelmeliyim?'],

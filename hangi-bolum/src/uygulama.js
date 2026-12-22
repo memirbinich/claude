@@ -1,6 +1,8 @@
 import { SIKAYETLER, TEHLIKELER, KRONIK, BOLUMLER, SEVIYELER } from './kurallar.js';
 import { metniOku } from './metin.js';
 import { degerlendir, sorulariGetir, hekimOzeti } from './motor.js';
+import { KAYNAKLAR, SAYFA, KURUM, BELGELI } from './kaynaklar.js';
+import { TESTLER, BELGELER, testBul, raporuOku, tahlilDegerlendir } from './tahlil.js';
 
 const ekran = document.getElementById('ekran');
 const cubuk = document.getElementById('ilerleme');
@@ -9,7 +11,7 @@ const $ = (s) => ekran.querySelector(s);
 const $$ = (s) => [...ekran.querySelectorAll(s)];
 
 // Bilerek yalnızca bellekte: sağlık verisi localStorage'a yazılmaz.
-const bos = () => ({ adim: 'giris', metin: '', sikayetler: [], tehlikeler: [], profil: { yas: '', cinsiyet: '', gebe: undefined, kronik: [], ilac: '' }, cevaplar: {}, soru: 0 });
+const bos = () => ({ adim: 'giris', metin: '', sikayetler: [], tehlikeler: [], profil: { yas: '', cinsiyet: '', gebe: undefined, kronik: [], ilac: '' }, cevaplar: {}, soru: 0, rapor: '', satirlar: [], okunan: 0 });
 let d = bos();
 
 function goster(html, yuzde) {
@@ -31,16 +33,40 @@ const zeminCizgileri = () => `<svg viewBox="0 0 600 420" preserveAspectRatio="xM
 
 const ORNEKLER = ['Başım dönüyor', 'Karnım ağrıyor', 'Döküntüm var', 'İdrarda yanma', 'Çarpıntım var'];
 
+const ORNEK_RAPOR = `Hemoglobin (HGB)  10,2  g/dL  12 - 16
+Trombosit (PLT)  250  10^3/µL  150 - 400
+Glukoz (Açlık)  112  mg/dL  70 - 100
+Kreatinin  0,8  mg/dL  0,5 - 0,9
+Potasyum  6,1  mmol/L  3,5 - 5,1
+Ferritin  6  ng/mL  13 - 150`;
+
+const secimGrubu = (ad, secenekler, secili) => `<div class="cipler" data-grup="${ad}">${secenekler.map(([k, v]) => `<button type="button" data-k="${k}" aria-pressed="${secili === k}">${v}</button>`).join('')}</div>`;
+const CINS = [['kadin', 'Kadın'], ['erkek', 'Erkek'], ['belirtmedi', 'Belirtmek istemiyorum']];
+const GEBELIK = [['hayir', 'Hayır'], ['evet', 'Evet'], ['belki', 'Olabilir']];
+const gebelikSorulur = (p, yas) => p.cinsiyet && p.cinsiyet !== 'erkek' && !(Number(yas) > 55);
+const bag = (url, ad) => `<a href="${url}" target="_blank" rel="noopener">${kacir(ad)}</a>`;
+
 const EKRANLAR = {
   giris() {
-    goster(`<section class="giris"><form id="f">
-      <h1>Hangi bölüme gitmeliyim?</h1>
-      <label for="metin">Şikâyetini kendi cümlelerinle yaz.</label>
+    goster(`<section class="giris"><form id="tf">
+      <h1>Kan tahlilin tehlikeli mi?</h1>
+      <label for="rapor">Sonuçlarını raporundan ya da e-Nabız’dan kopyalayıp yapıştır.</label>
+      <textarea id="rapor" maxlength="8000" rows="5" placeholder="Hemoglobin  10,2  g/dL  12 - 16&#10;Potasyum  4,3  mmol/L  3,5 - 5,1">${kacir(d.rapor)}</textarea>
+      <div class="dugmeler"><button class="ana" id="tdevam">Tahlilimi yorumla</button><button type="button" class="ikincil" id="elle">Elle gir</button></div>
+      <button type="button" class="metindugme" id="ornek">Örnek raporla dene</button>
+    </form>${zeminCizgileri()}</section>
+    <form id="f" class="dar">
+      <h2>Tahlilin yok, şikâyetin mi var?</h2>
+      <label for="metin" class="not">Kendi cümlelerinle yaz. Ne kadar acil olduğunu ve hangi bölüme gideceğini söyleyelim.</label>
       <textarea id="metin" maxlength="500" placeholder="Örneğin: İki gündür başım dönüyor, midem bulanıyor">${kacir(d.metin)}</textarea>
       <div class="cipler">${ORNEKLER.map((o) => `<button type="button" data-o="${o}">${o}</button>`).join('')}</div>
       <button class="ana" id="devam">Devam et</button>
-      <small>18 yaş ve üzeri için. Birkaç dakika sürer, üyelik gerekmez.</small>
-    </form>${zeminCizgileri()}</section>`);
+      <p class="not altnot">18 yaş ve üzeri için. Üyelik gerekmez.</p>
+    </form>`);
+    const tahlileGit = (satirlar) => { d.rapor = $('#rapor').value; d.satirlar = satirlar; d.okunan = satirlar.length; git('tahlil'); };
+    $('#ornek').onclick = () => { $('#rapor').value = ORNEK_RAPOR; $('#rapor').focus(); };
+    $('#elle').onclick = () => tahlileGit([]);
+    $('#tf').addEventListener('submit', (ev) => { ev.preventDefault(); tahlileGit(raporuOku($('#rapor').value)); });
     tikla('[data-o]', (b) => { $('#metin').value = b.dataset.o; $('#metin').focus(); });
     $('#f').addEventListener('submit', (ev) => {
       ev.preventDefault();
@@ -93,16 +119,15 @@ const EKRANLAR = {
 
   profil() {
     const p = d.profil;
-    const grup = (ad, secenekler, secili) => `<div class="cipler" data-grup="${ad}">${secenekler.map(([k, v]) => `<button type="button" data-k="${k}" aria-pressed="${secili === k}">${v}</button>`).join('')}</div>`;
     goster(`<form id="f" class="dar" novalidate>
       <h2>Seni biraz tanıyalım</h2><p class="not">Aynı belirti, yaşa ve hastalıklara göre farklı önem taşır.</p>
       <label class="etiket" for="yas">Yaşın</label><input type="number" id="yas" inputmode="numeric" min="0" max="120" value="${kacir(p.yas)}"><br><br>
-      <fieldset><legend>Cinsiyetin</legend>${grup('cinsiyet', [['kadin', 'Kadın'], ['erkek', 'Erkek'], ['belirtmedi', 'Belirtmek istemiyorum']], p.cinsiyet)}</fieldset>
-      <fieldset id="gebelik"><legend>Gebe misin?</legend>${grup('gebe', [['hayir', 'Hayır'], ['evet', 'Evet'], ['belki', 'Olabilir']], p.gebe)}</fieldset>
+      <fieldset><legend>Cinsiyetin</legend>${secimGrubu('cinsiyet', CINS, p.cinsiyet)}</fieldset>
+      <fieldset id="gebelik"><legend>Gebe misin?</legend>${secimGrubu('gebe', GEBELIK, p.gebe)}</fieldset>
       <fieldset><legend>Sende olanlar</legend><div class="liste">${KRONIK.map((k) => `<label><input type="checkbox" id="k_${k.id}" value="${k.id}" ${p.kronik.includes(k.id) ? 'checked' : ''}>${k.ad}</label>`).join('')}</div></fieldset>
       <label class="etiket" for="ilac">Kullandığın ilaçlar ve alerjilerin (isteğe bağlı)</label><input type="text" id="ilac" maxlength="200" value="${kacir(p.ilac)}">
       <p class="hata" id="hata" role="alert" hidden></p>${dugmeler('Sorulara geç')}</form>`, 32);
-    const gebelikSor = () => p.cinsiyet && p.cinsiyet !== 'erkek' && !(Number($('#yas').value) > 55);
+    const gebelikSor = () => gebelikSorulur(p, $('#yas').value);
     const tazele = () => { $('#gebelik').hidden = !gebelikSor(); };
     tazele();
     $('#yas').addEventListener('input', tazele);
@@ -149,8 +174,92 @@ const EKRANLAR = {
     $('#geri').onclick = () => { if (d.soru) { d.soru -= 1; git('sorular'); } else git('profil'); };
   },
 
+  tahlil() {
+    const p = d.profil;
+    if (!d.satirlar.length) d.satirlar = [{ test: 'hb', deger: '', birim: 0, alt: '', ust: '' }];
+    const satir = (x, i) => { const t = testBul(x.test); return `<fieldset class="satir" data-i="${i}"><legend class="gizli">${t.ad}</legend>
+      <label class="g2">Test<select data-a="test">${TESTLER.map((y) => `<option value="${y.id}" ${y.id === x.test ? 'selected' : ''}>${y.ad}</option>`).join('')}</select></label>
+      <label>Sonuç<input type="text" inputmode="decimal" data-a="deger" value="${kacir(x.deger)}"></label>
+      <label>Birim<select data-a="birim">${t.birimler.map((b, j) => `<option value="${j}" ${j === x.birim ? 'selected' : ''}>${b.ad || 'birimsiz'}</option>`).join('')}</select></label>
+      <label>Aralık, alt<input type="text" inputmode="decimal" data-a="alt" value="${kacir(x.alt)}"></label>
+      <label>Aralık, üst<input type="text" inputmode="decimal" data-a="ust" value="${kacir(x.ust)}"></label>
+      <button type="button" class="sil" data-sil="${i}">Kaldır</button></fieldset>`; };
+    goster(`<form id="f" class="dar" novalidate>
+      <h2>Değerler raporunla aynı mı?</h2>
+      <p class="not">${d.okunan ? `${d.okunan} test okuduk. Raporundakiyle karşılaştır, yanlışı düzelt.` : d.rapor.trim() ? 'Metinden test okuyamadık. Değerleri elle yaz.' : 'Raporundaki sonucu, birimi ve referans aralığını yaz.'} Okuyamadığımız testler listede görünmez.</p>
+      <div id="satirlar">${d.satirlar.map(satir).join('')}</div>
+      <button type="button" class="ikincil" id="ekle">Test ekle</button>
+      <h3 class="ara-baslik">Yorum için gerekenler</h3>
+      <label class="etiket" for="yas">Yaşın</label><input type="number" id="yas" inputmode="numeric" min="0" max="120" value="${kacir(p.yas)}"><br><br>
+      <fieldset><legend>Cinsiyetin</legend>${secimGrubu('cinsiyet', CINS, p.cinsiyet)}</fieldset>
+      <fieldset id="gebelik"><legend>Gebe misin?</legend>${secimGrubu('gebe', GEBELIK, p.gebe)}</fieldset>
+      <div class="liste"><label><input type="checkbox" id="suland" ${p.kronik.includes('sulandirici') ? 'checked' : ''}>Kan sulandırıcı kullanıyorum</label></div>
+      <p class="hata" id="hata" role="alert" hidden></p>${dugmeler('Yorumla')}</form>`);
+    const oku = () => {
+      p.yas = $('#yas').value;
+      p.kronik = [...p.kronik.filter((x) => x !== 'sulandirici'), ...($('#suland').checked ? ['sulandirici'] : [])];
+      d.satirlar = $$('.satir').map((f) => Object.fromEntries([...f.querySelectorAll('[data-a]')].map((g) => [g.dataset.a, g.dataset.a === 'birim' ? Number(g.value) : g.value.trim()])));
+    };
+    const yenile = () => { const y = scrollY; EKRANLAR.tahlil(); scrollTo(0, y); };
+    const tazele = () => { $('#gebelik').hidden = !gebelikSorulur(p, $('#yas').value); };
+    tazele();
+    $('#yas').addEventListener('input', tazele);
+    tikla('[data-grup] button', (b) => { p[b.parentElement.dataset.grup] = b.dataset.k; [...b.parentElement.children].forEach((x) => x.setAttribute('aria-pressed', x === b)); tazele(); });
+    $$('[data-a=test]').forEach((x) => x.addEventListener('change', () => { oku(); const s = d.satirlar[x.closest('.satir').dataset.i]; Object.assign(s, { birim: 0, alt: '', ust: '' }); yenile(); }));
+    tikla('[data-sil]', (b) => { oku(); d.satirlar.splice(Number(b.dataset.sil), 1); yenile(); });
+    $('#ekle').onclick = () => { oku(); const var_ = d.satirlar.map((x) => x.test); d.satirlar.push({ test: (TESTLER.find((t) => !var_.includes(t.id)) ?? TESTLER[0]).id, deger: '', birim: 0, alt: '', ust: '' }); yenile(); };
+    $('#geri').onclick = () => { oku(); git('giris'); };
+    $('#f').addEventListener('submit', (ev) => {
+      ev.preventDefault(); oku();
+      const yas = Number(p.yas); const idler = d.satirlar.map((x) => x.test);
+      const hata = d.satirlar.some((x) => !x.deger) ? 'Boş kalan sonuçları yaz ya da satırı kaldır.' : new Set(idler).size < idler.length ? 'Aynı test iki kez yazılmış. Birini kaldır.'
+        : !p.yas || !Number.isInteger(yas) || yas < 0 || yas > 120 ? 'Yaşını tam sayı olarak yaz.' : !p.cinsiyet ? 'Cinsiyet için bir seçenek işaretle.' : yas >= 18 && gebelikSorulur(p, yas) && !p.gebe ? 'Gebelik sorusunu cevapla.' : '';
+      if (hata) { $('#hata').textContent = hata; $('#hata').hidden = false; return; }
+      if (!gebelikSorulur(p, yas)) p.gebe = undefined;
+      git(yas < 18 ? 'cocukTahlil' : 'tahlilSonuc');
+    });
+  },
+
+  cocukTahlil() {
+    goster(`<div class="dar"><h2>Çocuk tahlillerini yorumlamıyoruz</h2><p>Çocuklarda normal değerler yaşa göre değişir. Sonucu isteyen hekime ya da Çocuk Sağlığı ve Hastalıkları bölümüne gösterin.</p>
+      <div class="dugmeler"><button class="geri" id="geri">Geri</button></div></div>`);
+    $('#geri').onclick = () => git('tahlil');
+  },
+
+  tahlilSonuc() {
+    const r = tahlilDegerlendir(d.satirlar, d.profil);
+    const ETIKET = { kritik: 'Tehlikeli olabilir', disinda: 'Sınır dışında', hata: 'Kontrol et', belirsiz: 'Yorumlanamadı', icinde: 'Sınır içinde' };
+    const yesil = r.hukum === 'icinde';
+    const kart = (x) => { const yer = d.satirlar.find((y) => y.test === x.test.id); return `<article class="deger ${x.durum}${x.durum === 'disinda' && x.seviye === 2 ? ' kritik' : ''}">
+      <div class="ust"><h3>${x.test.ad}</h3><span class="rozet">${x.seviye === 2 ? ETIKET.kritik : ETIKET[x.durum]}</span></div>
+      <p class="sayi"><b>${kacir(yer.deger)}</b> ${x.birim}${yer.alt || yer.ust ? ` <small>Raporundaki aralık: ${yer.alt && yer.ust ? `${kacir(yer.alt)} - ${kacir(yer.ust)}` : yer.ust ? `${kacir(yer.ust)} altı` : `${kacir(yer.alt)} üstü`}</small>` : ''}</p>
+      <p><b>${x.baslik}.</b> ${x.aciklama}</p>
+      <p class="kaynak">Kaynak: ${[...new Set(x.belgeler)].filter((b) => b !== 'nlm').map((b) => bag(BELGELER[b].url, BELGELER[b].ad)).concat(bag(`https://medlineplus.gov/lab-tests/${x.test.nlm}/`, KURUM)).join('; ')}</p></article>`; };
+    goster(`<section class="tabela ${yesil ? 's0' : r.seviye === 2 ? 's3' : 's1'}"><div>
+        <h1>${r.baslik}</h1><p>${r.aciklama}</p>
+        ${r.eksik && r.hukum !== 'hata' && r.hukum !== 'bos' ? `<p class="ek">${r.eksik} değeri yorumlayamadık. Aşağıda nedeni yazıyor.</p>` : ''}
+        <p class="ek"><b>Göğüs ağrısı, nefes darlığı, bayılma, kafa karışıklığı, felç belirtisi veya durmayan kanama varsa sonucu bekleme, 112’yi ara.</b></p>
+        ${r.seviye === 2 ? '<a class="ara" href="tel:112">112’yi ara</a>' : ''}
+      </div></section>
+      <div class="sonuc tek"><section>${r.sonuclar.map(kart).join('')}</section>
+      <section><h3>Bu yorum neye göre yapıldı?</h3><p>Kritik sınırlar Sağlık Bakanlığı ve bir devlet hastanesinin listesinden alındı. İkisi farklıysa daha temkinli olanı kullandık. Normal aralık laboratuvara göre değiştiği için raporundaki aralığı esas aldık. Tek bir sonuç tanı koydurmaz.</p></section>
+      <div class="dugmeler"><button class="ana" id="sikayetim">Şikâyetim de var</button><button class="geri" id="geri">Değerlere dön</button><button class="ikincil" id="yeni">Baştan başla</button></div></div>`);
+    $('#geri').onclick = () => git('tahlil');
+    $('#yeni').onclick = () => { d = bos(); git('giris'); };
+    $('#sikayetim').onclick = () => { d.otomatik = []; git('tehlike'); };
+  },
+
   sonuc() { sonucTabelasi(degerlendir(d), true); },
 };
+
+/** Kararı veren kuralların ve sorulan diğer soruların kaynakları. */
+function dayanakBolumu(r, profilVar) {
+  const sorulan = profilVar ? sorulariGetir(d.sikayetler, d.profil) : TEHLIKELER.filter((t) => d.tehlikeler.includes(t.id)).map((t) => ({ ...t, neden: t.metin }));
+  const satir = (q) => { const k = KAYNAKLAR[q.id]; const b = BELGELER[BELGELI[q.id]]; return `<li>${kacir(q.neden)}: ${b ? bag(b.url, b.ad) : bag(SAYFA(k[0]), KURUM)}</li>`; };
+  const kaynakli = sorulan.filter((q) => KAYNAKLAR[q.id] || BELGELI[q.id]);
+  const ana = kaynakli.filter((q) => r.dayanak.includes(q.id)); const diger = kaynakli.filter((q) => !r.dayanak.includes(q.id));
+  return `<section class="tam"><h3>Kaynaklar</h3>${ana.length ? `<ul>${ana.map(satir).join('')}</ul>` : ''}${diger.length ? `<details><summary>Sorduğumuz diğer işaretlerin kaynakları (${diger.length})</summary><ul>${diger.map(satir).join('')}</ul></details>` : ''}</section>`;
+}
 
 function sonucTabelasi(r, profilVar) {
   const sv = SEVIYELER[r.seviye];
@@ -168,6 +277,7 @@ function sonucTabelasi(r, profilVar) {
       <section class="tam"><h3>Randevu</h3><p>MHRS uygulamasından ya da ALO 182’den randevu alabilirsin. Kararsızsan aile hekimin de iyi bir başlangıç.</p></section>`}
       ${profilVar ? `<section class="tam ozet"><h3>${acil ? 'Sağlık ekibine göster' : 'Hekime göstereceğin özet'}</h3><pre id="ozet">${kacir(hekimOzeti(d, r))}</pre>
         <div class="dugmeler"><button class="ana" id="kopya">Özeti kopyala</button>${self === top ? '<button class="ikincil" id="yazdir">Yazdır</button>' : ''}</div><p id="durum" role="status"></p></section>` : ''}
+      ${dayanakBolumu(r, profilVar)}
       <div class="tam dugmeler"><button class="geri" id="geri">Cevaplara dön</button><button class="ikincil" id="yeni">Yeni şikâyet</button></div>
     </div>`);
   $('#geri').onclick = () => git(profilVar ? 'sorular' : 'tehlike');

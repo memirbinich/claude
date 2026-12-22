@@ -30,7 +30,7 @@ export function degerlendir({ sikayetler, tehlikeler = [], profil, cevaplar = {}
   const puan = {};
   const ekle = (b, p) => { if (b) puan[b] = (puan[b] ?? 0) + p; };
 
-  for (const id of tehlikeler) etkiler.push({ seviye: 3, neden: TEHLIKELER.find((t) => t.id === id).metin });
+  for (const id of tehlikeler) etkiler.push({ id, seviye: 3, neden: TEHLIKELER.find((t) => t.id === id).metin });
 
   sikayetler.map(sikayetBul).forEach((s, sira) => {
     if (s.taban) etkiler.push({ seviye: s.taban, neden: `${s.ad} bekletilmemeli` });
@@ -40,7 +40,7 @@ export function degerlendir({ sikayetler, tehlikeler = [], profil, cevaplar = {}
   // Tehlike işaretlendiyse sorular atlanır; cevapsızlar ayrıca hesaba katılmaz.
   if (!tehlikeler.length) {
     for (const soru of sorulariGetir(sikayetler, profil)) {
-      const etki = cevapEtkisi(soru, cevaplar[soru.id]);
+      const etki = { id: soru.id, ...cevapEtkisi(soru, cevaplar[soru.id]) };
       etkiler.push(etki);
       ekle(etki.bolum, 3);
     }
@@ -57,6 +57,7 @@ export function degerlendir({ sikayetler, tehlikeler = [], profil, cevaplar = {}
   return {
     seviye,
     nedenler,
+    dayanak: seviye ? etkiler.filter((x) => x.seviye === seviye && x.id).map((x) => x.id) : [],
     bolum: sirali[0],
     digerBolumler: sirali.slice(1, 3),
     kendineZarar: tehlikeler.includes('t_kendine') || cevaplar.rh_zarar === 'evet',

@@ -70,5 +70,21 @@ await yaz(p, 'tuhaf hissediyorum'); await p.click('#devam'); await p.click('#dev
 while (await p.locator('[data-c]').count()) await p.locator('[data-c]').nth(1).click();
 assert.match(await p.textContent('.tabela'), /Aile Hekimliği/); await cek(p, '9-koyu-sonuc');
 
+// 5. Kan tahlili: yapıştır, doğrula, yorumla
+p = await sayfa(); await p.click('#ornek'); await p.click('#tdevam');
+assert.equal(await p.locator('.satir').count(), 6); await cek(p, '10-tahlil');
+await p.click('#devam'); assert.match(await p.textContent('#hata'), /Yaşını/);
+await p.fill('#yas', '34'); await p.click('[data-k=kadin]'); await p.click('[data-k=hayir]'); await p.click('#devam');
+assert.match(await p.textContent('h1'), /Tehlikeli olabilir/); assert.match(await p.textContent('.deger >> nth=0'), /Potasyum[\s\S]*Kritik[\s\S]*Sağlık Bakanlığı/);
+assert.equal(await p.locator('.deger').count(), await p.locator('.kaynak:has(a[href^=https])').count(), 'her değerin kaynağı var'); await cek(p, '11-tahlil-sonuc');
+await p.click('#geri'); await p.click('[data-sil="4"]'); assert.equal(await p.locator('.satir').count(), 5); await p.click('#devam');
+assert.match(await p.textContent('h1'), /Acil sınırda değil/); await cek(p, '12-tahlil-orta');
+await p.click('#sikayetim'); assert.match(await p.textContent('h2'), /Şu anda bunlardan/);
+p = await sayfa({ colorScheme: 'dark' }); await p.click('#elle'); await p.selectOption('[data-a=test]', 'tsh'); await p.fill('[data-a=deger]', '3<b>'); await p.fill('#yas', '40'); await p.click('[data-k=erkek]'); await p.click('#devam');
+assert.match(await p.textContent('h1'), /kontrol et/); assert.equal(await p.locator('.sayi b b').count(), 0); await p.click('#geri');
+await p.fill('[data-a=deger]', '3'); await p.click('#devam'); assert.match(await p.textContent('h1'), /rapor aralığı/); await p.click('#geri');
+await p.fill('[data-a=alt]', '0,3'); await p.fill('[data-a=ust]', '4,2'); await p.click('#devam'); assert.match(await p.textContent('h1'), /sınırların içinde/); await cek(p, '13-tahlil-koyu');
+await p.click('#geri'); await p.fill('#yas', '9'); await p.click('#devam'); assert.match(await p.textContent('h2'), /Çocuk/);
+
 assert.deepEqual(hatalar, []); assert.deepEqual(istekler, [], 'dış istek olmamalı');
 await b.close(); srv.close(); console.log('e2e tamam');

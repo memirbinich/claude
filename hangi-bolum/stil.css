@@ -74,3 +74,25 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--alan);border-ra
 @media(max-width:640px){.sonuc{grid-template-columns:minmax(0,1fr)}.dugmeler button{flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{header,footer,.tabela,.sonuc>:not(.ozet),.dugmeler{display:none!important}body{background:#fff;color:#000}pre{background:none;padding:0}}
+
+select{font:inherit;color:inherit;width:100%;min-height:50px;border:2px solid var(--cizgi);border-radius:8px;background:var(--bg);padding:10px 8px}
+.giris .ikincil{border-color:var(--murekkep);color:var(--murekkep)}.giris .dugmeler{margin-top:16px}
+.giris textarea::placeholder{color:#5d616a}
+.metindugme{background:none;border:0;padding:10px 0;min-height:44px;margin-top:6px;text-decoration:underline;text-underline-offset:3px}
+#f .altnot{margin:14px 0 0;font-size:15px}label.not{display:block;margin-bottom:10px}
+.satir{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px 12px;border-top:1.5px solid var(--cizgi);padding:18px 0;margin:0}
+.satir label{font-size:14px;color:var(--soluk)}.satir input,.satir select{color:var(--ink);font-size:17px;height:50px}
+.satir .sil{align-self:end;justify-self:start;background:none;border:0;min-height:50px;padding:0 4px;text-decoration:underline;text-underline-offset:3px;grid-column:1;grid-row:2}
+.satir label:nth-of-type(4){grid-column:2}
+.gizli{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ara-baslik{margin:40px 0 16px;font-size:22px}
+.tabela .ek{margin-top:14px}
+.tek{grid-template-columns:minmax(0,1fr);max-width:752px}
+.deger{border-top:1.5px solid var(--cizgi);padding:20px 0}.deger:first-child{border-top:0;padding-top:0}
+.deger p{margin:6px 0 0}.ust{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 14px}.ust h3{margin:0;font-size:21px}
+.rozet{font-size:15px;font-weight:600;border-radius:6px;padding:4px 10px;background:var(--alan)}
+.disinda .rozet{background:var(--sari);color:var(--murekkep)}.kritik .rozet{background:var(--kirmizi);color:#fff}.icinde .rozet{background:var(--mavi);color:#fff}
+.sayi b{font-size:28px;font-variant-numeric:tabular-nums}.sayi small{color:var(--soluk);font-size:15px;margin-left:8px}
+.kaynak{font-size:14px;color:var(--soluk)}a{color:var(--vurgu)}.kaynak a{overflow-wrap:anywhere}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+@media(max-width:560px){.satir{grid-template-columns:1fr 1fr}.satir .g2{grid-column:1/-1}.satir label:nth-of-type(4){grid-column:1}.satir .sil{grid-column:1/-1;grid-row:auto}}
